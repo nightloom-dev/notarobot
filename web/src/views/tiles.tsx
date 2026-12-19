@@ -29,6 +29,11 @@ export function size(bytes: number): string {
 /** "1,284" in every locale, so the number on screen is the number to type. */
 export const count = (n: number) => n.toLocaleString("en-US");
 
+/** A file name that wraps at its dots, slashes, dashes and underscores, not mid-word. */
+export function breakable(text: string) {
+  return text.split(/(?<=[/_-])|(?=\.)/).flatMap((part, i) => (i ? [<wbr key={i} />, part] : [part]));
+}
+
 export function firstName(author: string): string {
   return author.trim().split(/\s+/)[0] ?? author;
 }
@@ -73,8 +78,8 @@ function FileCard({ fact }: { fact: FileFact }) {
         {fact.secret && <span className="chip chip-secret">secret</span>}
       </span>
       <span className="tile-main">
-        <span className="file-base mono">{base}</span>
-        {dir && <span className="file-dir mono">{dir}</span>}
+        <span className="file-base mono">{breakable(base)}</span>
+        {dir && <span className="file-dir mono">{breakable(dir)}</span>}
       </span>
       <span className="tile-meta">
         <span className="chip" data-git={fact.git}>

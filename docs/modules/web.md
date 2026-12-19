@@ -8,7 +8,7 @@ Owner: stream E. Map: `docs/architecture/ARCHITECTURE.md`. Spec: SPEC §4.2, §7
 |---|---|
 | `src/main.tsx` | Fonts, CSS, mounts `screens` (no StrictMode: one SSE connection per page) |
 | `src/styles/` | `tokens.css` (colours, type, buttons, the tick stroke), `app.css` (shell, states, command panel), `challenge.css` (card, tiles), `tick.tsx` (`Tick`, `Checkbox`, `Logo`) |
-| `src/views/` | `library` (packages/screen specs + React renderers), `FactsProvider({ facts, frame?, children })`, `ChallengeFrame`; `Challenge.tsx`, `TileGrid.tsx`, `tiles.tsx` (cards per fact kind) |
+| `src/views/` | `library` (packages/screen specs + React renderers), `FactsProvider({ facts, frame?, children })`, `ChallengeFrame`; `Challenge.tsx` (a form: Enter verifies), `TileGrid.tsx`, `tiles.tsx` (cards per fact kind), `entries.tsx` (`WarpedNumber`, `NumberEntry`, `TypeBack`, `Note`), `FactList.tsx`, `warp.tsx` (distorted SVG text) |
 | `src/live/` | `connectDaemon()`, `currentChallenge(state)`; `state.ts` is the pure reducer of SSE events; `playground()` comes in M2 |
 | `src/screens/` | `App` (live or playground build), `Live.tsx` (state routing, buzz), `ChallengeScreen.tsx`, `states.tsx` (unpaired, offline, connecting, waiting, verdicts), `alert.ts` (vibrate, sound, title) |
 
@@ -38,6 +38,13 @@ Cut 1 of TASKS.md is not needed.
 
 - The waiting screen has "Tap to turn on buzz and sound": that tap unlocks `AudioContext` and gives the page the user activation `navigator.vibrate` needs. A new challenge then calls `navigator.vibrate([180, 90, 180])` (where it exists: Android Chrome; iPhone Safari has none) and plays two short tones; the tab title flashes while the page is hidden.
 - Checked in Chromium (vibrate called on a new challenge, AC-18 test). **Not yet checked on the owner's phone over plain HTTP on the LAN** (M, needs the phone and stream C's daemon).
+
+## Typed kinds
+
+- `WarpedNumber(set, unit)` draws the set's `total` from the facts (never a model number) as `1,284` in SVG glyphs with per-glyph rotation, skew, size and offset, seeded by the text (stable across renders). `TypeBack(fact, $typed)` draws the text fact's `value` the same way, broken into lines of 14 characters at `/ . - _`. Both put the plain value in `aria-label` and are not selectable.
+- `NumberEntry` and `TypeBack` bind `$typed`; the answer goes out as `{ typed }` exactly as typed (`1,284` included: the core strips separators).
+- The notes are shown only by the program's `Note` components (stream D's default screen writes one per note code), not again in the command panel.
+- `e2e/ui/kinds.spec.ts` renders stream D's real `defaultScreen(facts, plan(facts))` for a DELETE without WHERE (type-number), a force push after the remote moved (type-back with the note, AC-07), npm publish (file tiles with the secret badge) and npm install (package tiles with the Monid cost).
 
 ## Checks
 

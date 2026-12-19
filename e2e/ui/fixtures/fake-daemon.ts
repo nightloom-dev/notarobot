@@ -7,7 +7,13 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { AnswerResult, ChallengeView, DaemonEvent, Facts, LogResponse } from "../../../packages/api/src/index.ts";
+import { plan } from "../../../packages/core/src/index.ts";
+import { defaultScreen } from "../../../packages/screen/src/index.ts";
 import gitPushJson from "./git-push.json" with { type: "json" };
+import npmInstall from "./npm-install.json" with { type: "json" };
+import npmPublish from "./npm-publish.json" with { type: "json" };
+import remoteMoved from "./remote-moved.json" with { type: "json" };
+import sqlite from "./sqlite.json" with { type: "json" };
 
 const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 const DIST = join(ROOT, "web/dist");
@@ -17,18 +23,30 @@ const COOKIE = "notarobot=paired-session";
 /** Demo-like git-push facts (Maria's 3 commits are lost) and the canonical program of SPEC 7.1. */
 export const gitPush = gitPushJson as { facts: Facts; program: string };
 
+/** Facts per kind of screen, for stream D's default screens. */
+export const scenes = {
+  sqlite: sqlite as Facts,
+  remoteMoved: remoteMoved as Facts,
+  npmPublish: npmPublish as Facts,
+  npmInstall: npmInstall as Facts,
+};
+
+/** The default screen (stream D) for these facts, as the daemon sends it without a model. */
+export const screenFor = (facts: Facts) => defaultScreen(facts, plan(facts)).program;
+
 /** A challenge as the daemon first sends it: facts read, screen not written yet. */
 export function challenge(id: string, over: Partial<ChallengeView> = {}): ChallengeView {
   const now = Date.now();
+  const facts = over.facts ?? gitPush.facts;
   return {
     id,
-    command: gitPush.facts.command.raw,
-    cwd: gitPush.facts.cwd,
-    analyzer: "git-push",
+    command: facts.command.raw,
+    cwd: facts.cwd,
+    analyzer: facts.analyzer,
     createdAt: new Date(now).toISOString(),
     expiresAt: new Date(now + 300_000).toISOString(),
     attemptsLeft: 3,
-    facts: gitPush.facts,
+    facts,
     screen: { text: "", done: false, source: "model" },
     status: "open",
     ...over,

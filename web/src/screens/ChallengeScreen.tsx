@@ -7,17 +7,6 @@ import type { ChallengeView, DaemonClient } from "../live/index.ts";
 import { Checkbox } from "../styles/tick.tsx";
 import { FactsProvider, library, type ChallengeFrame } from "../views/index.ts";
 
-const NOTES: Record<ChallengeView["facts"]["notes"][number], string> = {
-  "remote-moved": "The remote moved since your last fetch.",
-  "as-of-last-fetch": "As of your last fetch: the remote did not answer.",
-  "reflog-recoverable": "Recoverable from the reflog, if you know to look.",
-  "scripts-not-run": "Files a build script would add are not listed.",
-  "no-dry-run": "No dry run for this command.",
-  "sample-only": "A sample: the totals are real counts.",
-  "outside-project": "The target is outside the project.",
-  partial: "Too many to read in time: there are at least this many.",
-};
-
 /** The terminal line the agent typed and what the dry run read, beside or above the challenge. */
 export function CommandPanel({ view }: { view: Pick<ChallengeView, "command" | "cwd" | "facts"> }) {
   const { facts } = view;
@@ -41,13 +30,6 @@ export function CommandPanel({ view }: { view: Pick<ChallengeView, "command" | "
         ))}
         {units.size === 1 && <li className="command-unit">{[...units][0]}</li>}
       </ul>
-      {facts.notes.length > 0 && (
-        <ul className="command-notes">
-          {facts.notes.map((n) => (
-            <li key={n}>{NOTES[n]}</li>
-          ))}
-        </ul>
-      )}
       <p className="command-foot mono">
         dry run · {facts.analyzer} · {Math.round(facts.ms)} ms
       </p>

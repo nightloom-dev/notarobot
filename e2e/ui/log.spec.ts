@@ -23,7 +23,7 @@ test("the log shows each challenge, solve times, first-try flags, verdicts and t
   await expect(rows.nth(1)).toContainText(/Stopped.*9\.4 s.*careless answer caught/);
   await expect(rows.nth(2)).toContainText("Passed in silence");
 
-  await page.screenshot({ path: info.outputPath("log.png"), fullPage: true });
+  await page.screenshot({ path: info.outputPath("log.png"), fullPage: true, animations: "disabled" });
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
 

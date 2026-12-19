@@ -1,5 +1,7 @@
 // @look: screenshots of every live state at the project's width, for checking by eye
 // (test-results/), and an axe scan of each (AC-26: no serious or critical violations).
+// The screenshot finishes CSS animations first: the card fades in (arrive, 220 ms), and a scan
+// mid-fade measures half-transparent text, not what the human reads.
 // Run: npx playwright test -c e2e/ui --grep @look
 import AxeBuilder from "@axe-core/playwright";
 import { expect } from "@playwright/test";
@@ -8,7 +10,7 @@ import { challenge, gitPush, scenes, screenFor, test, TOKEN } from "./fixtures/f
 test("live states @look", async ({ page, daemon }, info) => {
   test.setTimeout(90_000);
   const shot = async (name: string) => {
-    await page.screenshot({ path: info.outputPath(`${name}.png`), fullPage: true });
+    await page.screenshot({ path: info.outputPath(`${name}.png`), fullPage: true, animations: "disabled" });
     const { violations } = await new AxeBuilder({ page }).analyze();
     const bad = violations.filter((v) => v.impact === "serious" || v.impact === "critical");
     expect(bad.map((v) => `${name}: ${v.id} ${v.nodes.map((n) => n.target).join(" ")}`)).toEqual([]);
@@ -49,7 +51,7 @@ test("typed kinds and tile kinds @look", async ({ page, daemon }, info) => {
   for (const [name, facts] of Object.entries(scenes)) {
     daemon.send({ event: "challenge", data: challenge(name, { facts, screen: { text: screenFor(facts), done: true, source: "default" } }) });
     await expect(page.locator(".challenge-title")).toBeVisible();
-    await page.screenshot({ path: info.outputPath(`${name}.png`), fullPage: true });
+    await page.screenshot({ path: info.outputPath(`${name}.png`), fullPage: true, animations: "disabled" });
     const { violations } = await new AxeBuilder({ page }).analyze();
     const bad = violations.filter((v) => v.impact === "serious" || v.impact === "critical");
     expect(bad.map((v) => `${name}: ${v.id} ${v.nodes.map((n) => n.target).join(" ")}`)).toEqual([]);

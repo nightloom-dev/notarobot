@@ -156,7 +156,7 @@ test("playground pages @look", async ({ page, pg }, info) => {
   for (const [name, path] of shots) {
     await page.goto(`${pg.url}${path}`);
     await expect(page.locator("main h1").first()).toBeVisible();
-    await page.screenshot({ path: info.outputPath(`${name}.png`), fullPage: true });
+    await page.screenshot({ path: info.outputPath(`${name}.png`), fullPage: true, animations: "disabled" });
     const { violations } = await new AxeBuilder({ page }).analyze();
     const bad = violations.filter((v) => v.impact === "serious" || v.impact === "critical");
     expect(bad.map((v) => `${name}: ${v.id} ${v.nodes.map((n) => n.target).join(" ")}`)).toEqual([]);

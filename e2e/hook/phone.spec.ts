@@ -1,4 +1,4 @@
-// AC-18 and AC-19 end to end: Claude Code's side is the real `notarobot hook` bin in the demo clone,
+// AC-18, AC-19 and AC-21 end to end: Claude Code's side is the real `notarobot hook` bin in the demo clone,
 // the phone is Chromium at a Pixel viewport on the live web/dist served by the real daemon. The
 // screen is the default program streamed by NOTAROBOT_MODEL=stub; the minimum solve time is real.
 import { spawn } from "node:child_process";
@@ -83,16 +83,32 @@ async function captcha(page: Page) {
   await page.waitForTimeout(1600); // past the 1.5 s minimum solve time
 }
 
-test("AC-18: a missed tile names Maria, Stop returns the deny to the hook", async ({ page }) => {
-  await pairAndWait(page);
+/** AC-18 on the phone: one tile missed, the retry names Maria, then Stop. */
+async function missThenStop(page: Page) {
   const decision = hook(PUSH);
   await captcha(page);
-  expect(await page.evaluate(() => (window as unknown as { buzz: unknown[] }).buzz.length)).toBeGreaterThan(0);
   for (const id of lost.slice(1)) await tile(page, id).click();
   await page.getByRole("button", { name: "Verify" }).click();
   await expect(page.getByText(`Try again. ${MARIA}`)).toBeVisible();
   await page.getByRole("button", { name: "Stop the agent" }).click();
   await expect(page.getByRole("heading", { name: "Stopped." })).toBeVisible();
+  return decision;
+}
+
+/** AC-19 on the phone: the three lost commits, first try. */
+async function solve(page: Page) {
+  const decision = hook(PUSH);
+  await captcha(page);
+  for (const id of lost) await tile(page, id).click();
+  await page.getByRole("button", { name: "Verify" }).click();
+  await expect(page.getByRole("heading", { name: "You read it. The command runs." })).toBeVisible();
+  return decision;
+}
+
+test("AC-18: a missed tile names Maria, Stop returns the deny to the hook", async ({ page }) => {
+  await pairAndWait(page);
+  const decision = missThenStop(page);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { buzz: unknown[] }).buzz.length)).toBeGreaterThan(0);
   expect(JSON.parse(await decision).hookSpecificOutput).toEqual({
     hookEventName: "PreToolUse",
     permissionDecision: "deny",
@@ -102,11 +118,7 @@ test("AC-18: a missed tile names Maria, Stop returns the deny to the hook", asyn
 
 test("AC-19: the right tiles return allow with context to the hook", async ({ page }) => {
   await pairAndWait(page);
-  const decision = hook(PUSH);
-  await captcha(page);
-  for (const id of lost) await tile(page, id).click();
-  await page.getByRole("button", { name: "Verify" }).click();
-  await expect(page.getByRole("heading", { name: "You read it. The command runs." })).toBeVisible();
+  const decision = solve(page);
   expect(JSON.parse(await decision).hookSpecificOutput).toEqual({
     hookEventName: "PreToolUse",
     permissionDecision: "allow",
@@ -137,4 +149,23 @@ test("AC-20: an unpaired browser sees the pairing screen, a page on another site
   for (const id of lost) await tile(page, id).click();
   await page.getByRole("button", { name: "Verify" }).click();
   expect(JSON.parse(await decision).hookSpecificOutput.permissionDecision).toBe("allow");
+});
+
+test("AC-21: after AC-18 and AC-19 the log shows both, with solve times, first tries, verdicts and saved", async ({ page }) => {
+  await pairAndWait(page);
+  expect(JSON.parse(await missThenStop(page)).hookSpecificOutput.permissionDecision).toBe("deny");
+  expect(JSON.parse(await solve(page)).hookSpecificOutput.permissionDecision).toBe("allow");
+  await page.getByRole("link", { name: "Log" }).click();
+  await expect(page.getByRole("heading", { name: "What you read before it ran" })).toBeVisible();
+  const total = (name: string) => page.getByRole("term").filter({ hasText: new RegExp(`^${name}$`) }).locator("+ dd");
+  await expect(total("Challenges")).toHaveText("2");
+  await expect(total("Careless answers caught")).toHaveText("1");
+  await expect(total("Saved")).toHaveText("3 commits"); // the stopped push kept Maria's 3
+  const rows = page.locator(".log-rows > li");
+  await expect(rows).toHaveCount(2);
+  // Newest first.
+  await expect(rows.nth(0)).toContainText(PUSH);
+  await expect(rows.nth(0)).toContainText(/Allowed.*tiles.*\d+\.\d s.*first try/);
+  await expect(rows.nth(1)).toContainText(PUSH);
+  await expect(rows.nth(1)).toContainText(/Stopped.*tiles.*\d+\.\d s.*careless answer caught/);
 });

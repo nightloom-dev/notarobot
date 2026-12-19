@@ -10,6 +10,12 @@ const VALUE_OPTS = new Set(["-w", "--workspace", "--prefix", "--registry", "--ta
 const NAME = /^(@[a-z0-9-~][a-z0-9-._~]*\/)?[a-z0-9-~][a-z0-9-._~]*$/;
 /** At most this many project dependencies are looked up as decoys (each may cost Monid calls). */
 const DECOYS = 3;
+/**
+ * The lookups' share of the 8 s npm budget. Asked names and decoys are looked up side by side; decoys
+ * not back in time are dropped, an asked name not back in time is the fallback (a live lookup of two
+ * names took 4.6 s).
+ */
+const LOOKUP_MS = 6000;
 
 /** Registry package names among the install arguments; paths, git, URL and `user/repo` specs are skipped. */
 export function packageNames(argv: string[]): string[] {
@@ -39,11 +45,27 @@ async function projectDeps(cwd: string, skip: string[]): Promise<string[]> {
   return names.filter((n) => !skip.includes(n) && NAME.test(n)).slice(0, DECOYS);
 }
 
+async function lookup(ctx: Ctx, names: string[], deps: string[], maxCostUsd: number) {
+  const late = new AbortController();
+  const timer = setTimeout(() => late.abort(new Error(`the package lookup took over ${LOOKUP_MS / 1000} s`)), LOOKUP_MS);
+  const signal = AbortSignal.any([ctx.signal, late.signal]);
+  const timeUp = new Promise<never>((_, reject) => signal.addEventListener("abort", () => reject(signal.reason), { once: true }));
+  try {
+    const [asked, installed] = await Promise.all([
+      Promise.race([ctx.lookupPackages(names, { maxCostUsd, signal }), timeUp]),
+      deps.length ? Promise.race([ctx.lookupPackages(deps, { maxCostUsd, signal, owner: false }), timeUp]).catch(() => []) : [],
+    ]);
+    return [...asked, ...installed];
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function npmInstall(c: Command, ctx: Ctx): Promise<Body> {
   const names = packageNames(c.argv);
   const deps = await projectDeps(ctx.cwd, names);
   const maxCostUsd = Number(process.env.MONID_MAX_COST_USD) || 0.01;
-  const found = names.length ? await ctx.lookupPackages([...names, ...deps], { maxCostUsd, signal: ctx.signal }) : [];
+  const found = names.length ? await lookup(ctx, names, deps, maxCostUsd) : [];
   const asked = found.filter((p) => names.includes(p.name));
   const flagged = (p: (typeof found)[number]) => flaggedPackage(p, ctx.now().getTime());
   const groups = {

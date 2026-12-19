@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { type PackageFact, plan } from "../../../../packages/core/src/index.ts";
 import { factsOf, type Lookup, NOW, run, useDemo } from "../fixtures/kit.ts";
 import { packageNames } from "./index.ts";
@@ -31,9 +31,9 @@ const KNOWN: Record<string, PackageFact> = {
   "tiny-hook": pkg("tiny-hook", { weeklyDownloads: 12, installScripts: true }),
 };
 function fake() {
-  const calls: { names: string[]; maxCostUsd: number }[] = [];
+  const calls: { names: string[]; maxCostUsd: number; owner?: boolean }[] = [];
   const lookup: Lookup = async (names, opts) => {
-    calls.push({ names, maxCostUsd: opts.maxCostUsd });
+    calls.push({ names, maxCostUsd: opts.maxCostUsd, ...(opts.owner === false ? { owner: false } : {}) });
     return names.map((n) => KNOWN[n] ?? { id: `npm:${n}`, kind: "package", name: n, exists: false, holding: false, installScripts: false, monidUsd: 0 });
   };
   return { calls, lookup };
@@ -45,7 +45,10 @@ describe("npm install (AC-13)", () => {
     writeFileSync(join(d.shop, "package.json"), JSON.stringify({ dependencies: { express: "^5", zod: "^4" } }));
     const { calls, lookup } = fake();
     const f = await run("npm-install", "npm install crossenv zod --save", d.shop, lookup);
-    expect(calls).toEqual([{ names: ["crossenv", "zod", "express"], maxCostUsd: 0.01 }]);
+    expect(calls).toEqual([
+      { names: ["crossenv", "zod"], maxCostUsd: 0.01 },
+      { names: ["express"], maxCostUsd: 0.01, owner: false },
+    ]);
     expect(f.analyzer).toBe("npm-install");
     expect(f.atRisk).toBe(1);
     expect(factsOf(f, "flagged")).toMatchObject([{ id: "npm:crossenv", holding: true }]);
@@ -88,6 +91,53 @@ describe("npm install (AC-13)", () => {
       throw new Error("registry answered 503");
     });
     expect(down.analyzer).toBe("fallback");
+  });
+
+  describe("a slow lookup (fake clock)", () => {
+    afterEach(() => vi.useRealTimers());
+    let asked = false;
+    /** Answers after `ms(names)` on the fake clock, or rejects when the signal aborts first. */
+    const slow = (ms: (names: string[]) => number): Lookup => (names, opts) =>
+      new Promise((resolve, reject) => {
+        asked = true;
+        const t = setTimeout(() => resolve(fake().lookup(names, opts)), ms(names));
+        opts.signal.addEventListener("abort", () => (clearTimeout(t), reject(opts.signal.reason)), { once: true });
+      });
+    /** Runs the analysis; from the first lookup on, moves the fake clock 100 ms at a time. Returns the facts and the fake time spent. */
+    async function timed(lookup: Lookup) {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      asked = false;
+      let done: Awaited<ReturnType<typeof run>> | undefined;
+      const facts = run("npm-install", "npm install crossenv", shared.shop, lookup).then((f) => (done = f));
+      while (!asked && !done) await new Promise((r) => setImmediate(r)); // the package.json read is real I/O
+      let spent = 0;
+      while (!done && spent < 20_000) {
+        await vi.advanceTimersByTimeAsync(100);
+        spent += 100;
+      }
+      return { f: await facts, spent };
+    }
+
+    it("1 s for the asked name and 5 s per decoy: all facts, within the 8 s budget", async () => {
+      const { f, spent } = await timed(slow((names) => (names.includes("crossenv") ? 1000 : 5000)));
+      expect(f.analyzer).toBe("npm-install");
+      expect(factsOf(f, "installed").map((p) => p.id)).toEqual(["npm:cross-env", "npm:express", "npm:zod"]);
+      expect(spent).toBeLessThanOrEqual(5100);
+    });
+
+    it("decoys later than 6 s are dropped, not the analysis", async () => {
+      const { f, spent } = await timed(slow((names) => (names.includes("crossenv") ? 1000 : 9000)));
+      expect(f.analyzer).toBe("npm-install");
+      expect(factsOf(f, "flagged").map((p) => p.id)).toEqual(["npm:crossenv"]);
+      expect(f.sets.map((x) => x.id)).toEqual(["flagged"]);
+      expect(spent).toBeLessThanOrEqual(6100);
+    });
+
+    it("the asked name later than 6 s is the fallback", async () => {
+      const { f, spent } = await timed(slow(() => 9000));
+      expect(f).toMatchObject({ analyzer: "fallback", notes: ["no-dry-run"] });
+      expect(spent).toBeLessThanOrEqual(6100);
+    });
   });
 
   it("packageNames keeps registry names and drops versions, paths, git and URLs", () => {

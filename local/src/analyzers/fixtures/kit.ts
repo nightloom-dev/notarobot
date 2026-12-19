@@ -22,7 +22,7 @@ export function cmd(raw: string | string[], cwd: string | null): Command {
   return { raw: argv.join(" "), argv, verb: argv[0]!, sub, cwd, opaque: false };
 }
 
-export type Lookup = (names: string[], opts: { maxCostUsd: number; signal: AbortSignal }) => Promise<PackageFact[]>;
+export type Lookup = (names: string[], opts: { maxCostUsd: number; signal: AbortSignal; owner?: boolean }) => Promise<PackageFact[]>;
 
 export function run(analyzer: AnalyzerName, raw: string | string[], cwd: string, lookup?: Lookup): Promise<Facts> {
   return analyze(

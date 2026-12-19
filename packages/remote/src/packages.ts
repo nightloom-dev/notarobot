@@ -27,7 +27,9 @@ export function githubRepo(repository: unknown): { owner: string; repo: string }
   return match ? { owner: match[1]!, repo: match[2]! } : null;
 }
 
-async function lookupOne(name: string, maxCostUsd: number, signal: AbortSignal): Promise<PackageFact> {
+type LookupOpts = { maxCostUsd: number; signal: AbortSignal; owner?: boolean };
+
+async function lookupOne(name: string, { maxCostUsd, signal, owner = true }: LookupOpts): Promise<PackageFact> {
   const id = `npm:${name}`;
   const path = name.replace("/", "%2f"); // a scoped name is one path segment
   const [doc, downloads] = await Promise.all([getJson(REGISTRY + path, signal), getJson(DOWNLOADS + name, signal).catch(() => null)]);
@@ -56,10 +58,8 @@ async function lookupOne(name: string, maxCostUsd: number, signal: AbortSignal):
     ["issues", { provider: "anyapi", endpoint: "/github.search_issues", input: { body: { query: `"${name}" malicious OR typosquat` } }, maxCost: MONID_PRICE.issues }],
   ];
   if (github && !holding) {
-    calls.push(
-      ["repo", { provider: "litescrape", endpoint: "/github/repository", input: { queryParams: { owner: github.owner, repo: github.repo } }, maxCost: MONID_PRICE.repo }],
-      ["user", { provider: "litescrape", endpoint: "/github/user", input: { queryParams: { username: github.owner } }, maxCost: MONID_PRICE.user }],
-    );
+    calls.push(["repo", { provider: "litescrape", endpoint: "/github/repository", input: { queryParams: { owner: github.owner, repo: github.repo } }, maxCost: MONID_PRICE.repo }]);
+    if (owner) calls.push(["user", { provider: "litescrape", endpoint: "/github/user", input: { queryParams: { username: github.owner } }, maxCost: MONID_PRICE.user }]);
   }
   const affordable: typeof calls = [];
   let left = maxCostUsd;
@@ -92,13 +92,26 @@ async function lookupOne(name: string, maxCostUsd: number, signal: AbortSignal):
   return fact;
 }
 
+/** Names looked up at once; each takes 2 registry requests and up to 3 Monid calls. */
+const PARALLEL = 4;
+
 /**
  * Registry facts (exists, created, latest, holding version, install scripts, weekly downloads) and
- * Monid GitHub facts (repository, owner, issues calling it malicious) per name. Monid spend per
- * package stays at or under `maxCostUsd` (INV-13). A name npm does not know costs no Monid call.
+ * Monid GitHub facts (repository, owner, issues calling it malicious) per name, in order. Monid spend
+ * per package stays at or under `maxCostUsd` (INV-13). A name npm does not know costs no Monid call;
+ * `owner: false` skips the owner call (decoys: no screen shows the owner).
  * Rejects when the registry fails or the signal aborts before it answers; a failed or aborted Monid
  * call only leaves its facts out.
  */
-export function lookupPackages(names: string[], opts: { maxCostUsd: number; signal: AbortSignal }): Promise<PackageFact[]> {
-  return Promise.all(names.map((name) => lookupOne(name, opts.maxCostUsd, opts.signal)));
+export async function lookupPackages(names: string[], opts: LookupOpts): Promise<PackageFact[]> {
+  const out: PackageFact[] = [];
+  let next = 0;
+  const worker = async () => {
+    while (next < names.length) {
+      const i = next++;
+      out[i] = await lookupOne(names[i]!, opts);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(PARALLEL, names.length) }, worker));
+  return out;
 }

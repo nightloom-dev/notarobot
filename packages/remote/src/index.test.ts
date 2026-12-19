@@ -149,6 +149,14 @@ describe("lookupPackages (AC-13)", () => {
     expect(monidCalls().find((c) => c.endpoint === "/github/repository")?.input).toEqual({ queryParams: { owner: "kentcdodds", repo: "cross-env" } });
   });
 
+  it("owner: false skips the owner call (decoys)", async () => {
+    npmAndMonid();
+    const [decoy] = await lookupPackages(["cross-env"], { ...opts(), owner: false });
+    expect(monidCalls().map((c) => c.endpoint).sort()).toEqual(["/github.search_issues", "/github/repository"]);
+    expect(decoy).toMatchObject({ repo: { stars: 6500 } });
+    expect(decoy!.owner).toBeUndefined();
+  });
+
   it("spends nothing on a name npm does not know", async () => {
     npmAndMonid();
     const [missing] = await lookupPackages(["no-such-package-xyz"], opts());

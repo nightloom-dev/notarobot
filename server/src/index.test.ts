@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Health } from "../../packages/api/src/index.ts";
-import { createHandler, type Deps } from "./index.ts";
+import { allowedOriginFrom, createHandler, type Deps } from "./index.ts";
 
 const ORIGIN = "https://notarobot.example";
 
@@ -13,7 +13,7 @@ describe("router", () => {
   it("GET /api/health says which keys are set, and never a key", async () => {
     const response = await setup({ modelConfigured: true })("/api/health");
     expect(response.status).toBe(200);
-    expect(Health.parse(await response.json())).toEqual({ ok: true, model: true, monid: false, allowance: null });
+    expect(Health.parse(await response.json())).toEqual({ ok: true, model: true, monid: false, allowance: null, origin: ORIGIN });
   });
 
   it("POST from another origin, or with no Origin, is refused on every path", async () => {
@@ -31,5 +31,14 @@ describe("router", () => {
     const response = await setup()("/api/nope");
     expect(response.status).toBe(404);
     expect(await response.json()).toEqual({ error: { code: "not-found", message: "No route for /api/nope" } });
+  });
+});
+
+describe("allowed origin", () => {
+  it("is ALLOWED_ORIGIN, else Vercel's production domain, else the local Vite origin", () => {
+    const vercel = { VERCEL_PROJECT_PRODUCTION_URL: "notarobot.example" };
+    expect(allowedOriginFrom({ ALLOWED_ORIGIN: ORIGIN, ...vercel })).toBe(ORIGIN);
+    expect(allowedOriginFrom(vercel)).toBe("https://notarobot.example");
+    expect(allowedOriginFrom({ ALLOWED_ORIGIN: "", VERCEL_PROJECT_PRODUCTION_URL: "" })).toBe("http://127.0.0.1:5283");
   });
 });

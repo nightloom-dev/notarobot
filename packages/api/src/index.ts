@@ -163,6 +163,8 @@ export const Health = z.object({
   model: z.boolean(),
   monid: z.boolean(),
   allowance: z.object({ screens: z.number().int(), packages: z.number().int() }).nullable(),
+  /** The one origin whose POST requests the server accepts. */
+  origin: z.string(),
 });
 export type Health = z.infer<typeof Health>;
 

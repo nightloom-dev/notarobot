@@ -133,7 +133,8 @@ export function createHandler(deps: Deps): (request: Request) => Promise<Respons
       method: "GET",
       run: async () => {
         const left = day ? { screens: await day.left("screen", limits.screen), packages: await day.left("package", limits.package) } : null;
-        return Response.json({ ok: true, model: deps.modelConfigured, monid: deps.monidConfigured, allowance: left } satisfies Health);
+        const health: Health = { ok: true, model: deps.modelConfigured, monid: deps.monidConfigured, allowance: left, origin: deps.allowedOrigin };
+        return Response.json(health);
       },
     },
     "/api/screen": {
@@ -192,13 +193,22 @@ export function createHandler(deps: Deps): (request: Request) => Promise<Respons
   };
 }
 
+/**
+ * `ALLOWED_ORIGIN`, else the production domain Vercel sets on every deployment
+ * (`VERCEL_PROJECT_PRODUCTION_URL`, a host without the scheme), else the local Vite origin.
+ */
+export function allowedOriginFrom(env: Record<string, string | undefined>): string {
+  if (env.ALLOWED_ORIGIN) return env.ALLOWED_ORIGIN;
+  if (env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${env.VERCEL_PROJECT_PRODUCTION_URL}`;
+  return "http://127.0.0.1:5283";
+}
+
 const env = process.env;
 const num = (value: string | undefined, fallback: number) => (value && Number.isFinite(Number(value)) ? Number(value) : fallback);
 const modelEnv = env.NOTAROBOT_MODEL;
 
 export const handle: (request: Request) => Promise<Response> = createHandler({
-  // Unset means local dev (the Vite origin); production sets it, or every POST is refused.
-  allowedOrigin: env.ALLOWED_ORIGIN || "http://127.0.0.1:5283",
+  allowedOrigin: allowedOriginFrom(env),
   modelConfigured: Boolean(env.ANTHROPIC_API_KEY),
   monidConfigured: Boolean(env.MONID_API_KEY),
   model: modelEnv === "off" || modelEnv === "stub" ? modelEnv : env.ANTHROPIC_API_KEY ? "on" : "off",

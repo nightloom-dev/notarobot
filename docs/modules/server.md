@@ -4,11 +4,11 @@ Owner: stream D. Map: `docs/architecture/ARCHITECTURE.md`. Spec: SPEC §4.2, §8
 
 ## Routes
 
-Every POST must come from `ALLOWED_ORIGIN` (else 403 `forbidden-origin`, checked before anything else). Errors are JSON `{ error: { code, message } }`.
+Every POST must come from the allowed origin (else 403 `forbidden-origin`, checked before anything else): `ALLOWED_ORIGIN` if set, else `https://${VERCEL_PROJECT_PRODUCTION_URL}` (a system variable Vercel sets on every deployment, so the first deploy works with nothing set by hand), else `http://127.0.0.1:5283` (local dev). A preview deployment's own URL is not the production domain: its page's POSTs are refused unless `ALLOWED_ORIGIN` names it. Errors are JSON `{ error: { code, message } }`.
 
 | Route | Body | Answer |
 |---|---|---|
-| `GET /api/health` | | `{ ok, model, monid, allowance: { screens, packages } }`: what is left today for everyone |
+| `GET /api/health` | | `{ ok, model, monid, allowance: { screens, packages }, origin }`: what is left today for everyone, and the origin in effect |
 | `POST /api/screen` | `{ slug }` of a recorded scenario | Event stream: `facts { facts, plan }`, `delta { text }`…, `done { program, choice, source }`. 400 bad body, 404 unknown slug, 429 `allowance-spent` |
 | `POST /api/package-check` | `{ names }`, 1 to 3 npm names | Event stream: `facts`, then `delta`… and `done`, unless nothing is flagged. 400, 429 as above; a failed registry lookup ends the stream with `error { code: "upstream" }` |
 

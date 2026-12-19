@@ -9,5 +9,5 @@
     "moduleResolution": "bundler",
     "types": ["node"]
   },
-  "include": ["api", "server", "packages", "local", "demo", "web/vite.config.ts", "vitest.config.ts"]
+  "include": ["api", "server", "packages", "local", "demo", "scripts", "web/vite.config.ts", "vitest.config.ts"]
 }

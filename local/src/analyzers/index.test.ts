@@ -31,7 +31,7 @@ describe("analyzer facts through core and screen", () => {
     expect(p.kinds).toContain(kind);
     const screen = defaultScreen(f, p);
     const linted = lint(screen.program, f, p);
-    expect(linted).toEqual({ ok: true, choice: screen.choice });
+    expect(linted).toEqual({ ok: true, choice: screen.choice, consequence: screen.consequence });
     expect(() => answerKey(f, p, screen.choice)).not.toThrow();
     const text = JSON.stringify(brief(f));
     for (const secret of [CAST.maria.name, CAST.maria.email, "Liam Rossi", "DEMO_ONLY_NOT_A_REAL_KEY", "Fix VAT rounding"]) expect(text).not.toContain(secret);

@@ -5,9 +5,12 @@ import { createLibrary, defineComponent, type ComponentRenderer } from "@openuid
 import { ChallengeView } from "./Challenge.tsx";
 import { NoteView, NumberEntryView, TypeBackView, WarpedNumberView } from "./entries.tsx";
 import { FactListView } from "./FactList.tsx";
+import { LogScreenView } from "./LogScreen.tsx";
 import { TileGridView } from "./TileGrid.tsx";
 
 export { FactsProvider, type ChallengeFrame } from "./context.tsx";
+export { LOG_SCREEN } from "@notarobot/screen";
+export { LogScreenView };
 
 const renderers: Record<string, ComponentRenderer<any>> = {
   Challenge: ChallengeView,
@@ -17,6 +20,7 @@ const renderers: Record<string, ComponentRenderer<any>> = {
   TypeBack: TypeBackView,
   FactList: FactListView,
   Note: NoteView,
+  LogScreen: LogScreenView,
 };
 
 /** The library `Renderer` gets: packages/screen's specs with React renderers. */

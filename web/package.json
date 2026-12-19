@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "build:playground": "VITE_PLAYGROUND=1 vite build"
+    "build:playground": "VITE_PLAYGROUND=1 vite build",
+    "build:ui-checks": "vite build && VITE_PLAYGROUND=1 vite build --outDir dist/playground"
   },
   "dependencies": {
     "@fontsource-variable/geist": "5.3.1",

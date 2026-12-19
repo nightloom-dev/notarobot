@@ -7,6 +7,8 @@ import "./styles/command.css";
 import "./styles/challenge.css";
 import "./styles/tiles.css";
 import "./styles/entries.css";
+import "./styles/playground.css";
+import "./styles/log.css";
 import { createRoot } from "react-dom/client";
 import { App } from "./screens/index.tsx";
 

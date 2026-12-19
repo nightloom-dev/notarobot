@@ -3,7 +3,7 @@
 import { Renderer } from "@openuidev/react-lang";
 import { Hand, Terminal } from "lucide-react";
 import { useMemo, useState } from "react";
-import type { ChallengeView, DaemonClient } from "../live/index.ts";
+import type { ChallengeView, DaemonClient, ToolProvider } from "../live/index.ts";
 import { Checkbox } from "../styles/tick.tsx";
 import { FactsProvider, library, type ChallengeFrame } from "../views/index.ts";
 
@@ -62,9 +62,44 @@ function Placeholder(props: { title: string; detail: string; onStop: () => void;
   );
 }
 
+/** The challenge itself: a program rendered on its facts, or a placeholder until it arrives. */
+export function Stage(props: {
+  id: string;
+  facts: ChallengeView["facts"];
+  program: string;
+  done: boolean;
+  tools: ToolProvider;
+  frame: ChallengeFrame & { onStop: () => void };
+  /** What the human should do if the program does not render. */
+  brokenHint: string;
+}) {
+  const [rendered, setRendered] = useState(true);
+  const target = props.facts.sets.find((s) => s.id === props.facts.target);
+  const read = target ? `Read ${target.total.toLocaleString("en-US")} ${target.unit} at risk.` : "";
+  if (!props.program) {
+    return <Placeholder busy title="Writing the screen" detail={`${read} The captcha is on its way.`} onStop={props.frame.onStop} />;
+  }
+  return (
+    <>
+      <FactsProvider facts={props.facts} frame={props.frame}>
+        <Renderer
+          key={props.id}
+          response={props.program}
+          library={library}
+          isStreaming={!props.done}
+          toolProvider={props.tools}
+          onParseResult={(r) => setRendered(Boolean(r?.root))}
+        />
+      </FactsProvider>
+      {props.done && !rendered && (
+        <Placeholder busy={false} title="This screen did not render" detail={props.brokenHint} onStop={props.frame.onStop} />
+      )}
+    </>
+  );
+}
+
 export function ChallengeScreen({ view, client }: { view: ChallengeView; client: DaemonClient }) {
   const [stopError, setStopError] = useState("");
-  const [rendered, setRendered] = useState(true);
   const tools = useMemo(() => client.toolProvider(view.id), [client, view.id]);
   const onStop = useMemo(
     () => () => {
@@ -73,46 +108,24 @@ export function ChallengeScreen({ view, client }: { view: ChallengeView; client:
     },
     [client, view.id],
   );
-  const frame: ChallengeFrame = useMemo(
+  const frame = useMemo(
     () => ({ expiresAt: view.expiresAt, attemptsLeft: view.attemptsLeft, onStop, closed: view.status !== "open" }),
     [view.expiresAt, view.attemptsLeft, view.status, onStop],
   );
-  const target = view.facts.sets.find((s) => s.id === view.facts.target);
-  const read = target ? `Read ${target.total.toLocaleString("en-US")} ${target.unit} at risk.` : "";
-
-  let body;
-  if (!view.screen.text) {
-    body = <Placeholder busy title="Writing the screen" detail={`${read} The captcha is on its way.`} onStop={onStop} />;
-  } else {
-    body = (
-      <>
-        <FactsProvider facts={view.facts} frame={frame}>
-          <Renderer
-            key={view.id}
-            response={view.screen.text}
-            library={library}
-            isStreaming={!view.screen.done}
-            toolProvider={tools}
-            onParseResult={(r) => setRendered(Boolean(r?.root))}
-          />
-        </FactsProvider>
-        {view.screen.done && !rendered && (
-          <Placeholder
-            busy={false}
-            title="This screen did not render"
-            detail="The program for this command is broken. Stop the agent, or wait for the timeout."
-            onStop={onStop}
-          />
-        )}
-      </>
-    );
-  }
 
   return (
     <div className="challenge-layout">
       <CommandPanel view={view} />
       <div className="challenge-col">
-        {body}
+        <Stage
+          id={view.id}
+          facts={view.facts}
+          program={view.screen.text}
+          done={view.screen.done}
+          tools={tools}
+          frame={frame}
+          brokenHint="The program for this command is broken. Stop the agent, or wait for the timeout."
+        />
         {stopError && (
           <p className="inline-error" role="alert">
             {stopError}

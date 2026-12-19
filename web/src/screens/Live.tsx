@@ -1,9 +1,11 @@
 // The live app the daemon serves: pairing, waiting, the challenge on screen, verdicts.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { connectDaemon, currentChallenge, type DaemonClient, type LiveState } from "../live/index.ts";
 import { Logo } from "../styles/tick.tsx";
 import { arm, buzz, flashTitle } from "./alert.ts";
 import { ChallengeScreen } from "./ChallengeScreen.tsx";
+import { useRoute } from "./hash.ts";
+import { LogPage } from "./LogPage.tsx";
 import { Connecting, Offline, Unpaired, Waiting } from "./states.tsx";
 
 function useLive(client: DaemonClient): LiveState {
@@ -27,6 +29,8 @@ export function LiveApp() {
   const s = useLive(client);
   const [armed, setArmed] = useState(false);
   const open = currentChallenge(s);
+  const route = useRoute();
+  const logTools = useMemo(() => client.toolProvider(""), [client]);
   const seen = useRef(new Set<string>());
 
   useEffect(() => {
@@ -41,6 +45,7 @@ export function LiveApp() {
   let page;
   if (!s.paired) page = <Unpaired />;
   else if (open) page = <ChallengeScreen view={open} client={client} />;
+  else if (route === "log" && s.connection !== "offline") page = <LogPage tools={logTools} />;
   else if (s.connection === "offline") page = <Offline />;
   else if (s.connection === "connecting" && s.challenges.length === 0) page = <Connecting />;
   else page = <Waiting last={last} armed={armed} onArm={() => setArmed(arm())} />;
@@ -48,8 +53,15 @@ export function LiveApp() {
   return (
     <div className="app">
       <header className="topbar">
-        <Logo />
+        <a href="#/" className="logo-link">
+          <Logo />
+        </a>
         <span className="topbar-right">
+          {s.paired && !open && (
+            <nav className="nav" aria-label="Pages">
+              <a href={route === "log" ? "#/" : "#/log"}>{route === "log" ? "Back" : "Log"}</a>
+            </nav>
+          )}
           {s.waiting > 0 && s.connection === "open" && (
             <span className="queue" role="status">
               {s.waiting} more waiting

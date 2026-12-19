@@ -3,8 +3,8 @@
 import type { AnswerResult, ChallengeView, PlaygroundEvent, PlaygroundEvents, Scenario } from "@notarobot/api";
 import type { z } from "zod";
 
-/** What one challenge looks like on the phone (re-exported: screens read the wire types through live). */
-export type { ChallengeView };
+/** Wire types the screens read (re-exported: screens may not import packages/api). */
+export type { AnswerResult, ChallengeView, PlaygroundEvent, Scenario };
 
 /** The `toolProvider` the OpenUI `Renderer` gets: `answer` (Mutation) and `log` (Query). */
 export type ToolProvider = Record<string, (args: Record<string, unknown>) => Promise<unknown>>;
@@ -47,6 +47,4 @@ export type PlaygroundClient = {
   checkPackages(names: string[], onEvent: (e: PlaygroundEvent) => void): Promise<void>;
 };
 
-export function playground(): PlaygroundClient {
-  throw new Error("not implemented: E");
-}
+export { localLog, playground, RouteError } from "./playground.ts";

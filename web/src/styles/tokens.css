@@ -142,8 +142,10 @@ kbd,
   border: 1px solid var(--line-strong);
   border-radius: var(--r);
   background: var(--surface-2);
+  color: var(--text);
   font-weight: 560;
   letter-spacing: -0.005em;
+  text-decoration: none;
   transition: background 120ms, border-color 120ms, opacity 120ms;
 }
 

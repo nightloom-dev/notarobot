@@ -1,6 +1,5 @@
 import type { ChallengeView } from "@notarobot/api";
 import { describe, expect, it } from "vitest";
-import { playground } from "./index.ts";
 import { afterAnswer, apply, current, initialState, parseEvent } from "./state.ts";
 
 const view = (id: string, over: Partial<ChallengeView> = {}): ChallengeView => ({
@@ -63,9 +62,5 @@ describe("live state from daemon events", () => {
     expect(parseEvent("queue", '{"waiting":-1}')).toBeNull();
     expect(parseEvent("queue", "not json")).toBeNull();
     expect(parseEvent("toString", "{}")).toBeNull();
-  });
-
-  it("keeps the playground stub until M2", () => {
-    expect(() => playground()).toThrow("not implemented: E");
   });
 });

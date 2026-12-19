@@ -15,7 +15,7 @@ import npmPublish from "./npm-publish.json" with { type: "json" };
 import remoteMoved from "./remote-moved.json" with { type: "json" };
 import sqlite from "./sqlite.json" with { type: "json" };
 
-const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
+export const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 const DIST = join(ROOT, "web/dist");
 export const TOKEN = "pair-token-for-tests";
 const COOKIE = "notarobot=paired-session";
@@ -81,15 +81,16 @@ const TYPES: Record<string, string> = {
   ".svg": "image/svg+xml",
 };
 
-function serveStatic(req: IncomingMessage, res: ServerResponse) {
+/** Files of a build, with index.html for every other path. */
+export function serveStatic(req: IncomingMessage, res: ServerResponse, dist = DIST) {
   const path = normalize(decodeURIComponent(new URL(req.url ?? "/", "http://x").pathname));
-  let file = join(DIST, path);
-  if (!file.startsWith(DIST) || !statSync(file, { throwIfNoEntry: false })?.isFile()) file = join(DIST, "index.html");
+  let file = join(dist, path);
+  if (!file.startsWith(dist) || !statSync(file, { throwIfNoEntry: false })?.isFile()) file = join(dist, "index.html");
   res.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream" });
   res.end(readFileSync(file));
 }
 
-const json = (res: ServerResponse, status: number, body: unknown) => {
+export const json = (res: ServerResponse, status: number, body: unknown) => {
   res.writeHead(status, { "content-type": "application/json" });
   res.end(JSON.stringify(body));
 };

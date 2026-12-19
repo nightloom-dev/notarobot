@@ -120,7 +120,7 @@
     ],
     "severity": "high",
     "atRisk": 4,
-    "ms": 2099
+    "ms": 497
   },
   "plan": {
     "kinds": [
@@ -149,6 +149,6 @@
     },
     "consequence": "This would publish {n:uploaded} {what:uploaded}"
   },
-  "recordedAt": "2026-12-19T14:27:42.391Z",
+  "recordedAt": "2026-12-19T14:32:46.222Z",
   "model": "default"
 }

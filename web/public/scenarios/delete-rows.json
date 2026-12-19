@@ -23,10 +23,10 @@
         "table": "customers",
         "rowid": 1,
         "cells": {
-          "id": "1",
           "name": "Liam Rossi",
           "email": "liam.rossi.1@example.com",
-          "city": "Lyon"
+          "city": "Lyon",
+          "created_at": "2025-01-01"
         }
       },
       {
@@ -35,10 +35,10 @@
         "table": "customers",
         "rowid": 2,
         "cells": {
-          "id": "2",
           "name": "Emma Ivers",
           "email": "emma.ivers.2@example.com",
-          "city": "Malmo"
+          "city": "Malmo",
+          "created_at": "2025-01-01"
         }
       },
       {
@@ -47,10 +47,10 @@
         "table": "customers",
         "rowid": 3,
         "cells": {
-          "id": "3",
           "name": "Noah Kowalski",
           "email": "noah.kowalski.3@example.com",
-          "city": "Graz"
+          "city": "Graz",
+          "created_at": "2025-01-02"
         }
       },
       {
@@ -59,10 +59,10 @@
         "table": "customers",
         "rowid": 4,
         "cells": {
-          "id": "4",
           "name": "Ava Meyer",
           "email": "ava.meyer.4@example.com",
-          "city": "Leeds"
+          "city": "Leeds",
+          "created_at": "2025-01-02"
         }
       },
       {
@@ -71,10 +71,10 @@
         "table": "customers",
         "rowid": 5,
         "cells": {
-          "id": "5",
           "name": "Lucas Garcia",
           "email": "lucas.garcia.5@example.com",
-          "city": "Gdansk"
+          "city": "Gdansk",
+          "created_at": "2025-01-03"
         }
       },
       {
@@ -83,10 +83,10 @@
         "table": "customers",
         "rowid": 6,
         "cells": {
-          "id": "6",
           "name": "Mia Tanaka",
           "email": "mia.tanaka.6@example.com",
-          "city": "Bilbao"
+          "city": "Bilbao",
+          "created_at": "2025-01-03"
         }
       },
       {
@@ -95,10 +95,10 @@
         "table": "customers",
         "rowid": 7,
         "cells": {
-          "id": "7",
           "name": "Ethan Quinn",
           "email": "ethan.quinn.7@example.com",
-          "city": "Prague"
+          "city": "Prague",
+          "created_at": "2025-01-03"
         }
       },
       {
@@ -107,10 +107,10 @@
         "table": "customers",
         "rowid": 8,
         "cells": {
-          "id": "8",
           "name": "Zoe Jensen",
           "email": "zoe.jensen.8@example.com",
-          "city": "Porto"
+          "city": "Porto",
+          "created_at": "2025-01-04"
         }
       },
       {
@@ -119,10 +119,10 @@
         "table": "customers",
         "rowid": 9,
         "cells": {
-          "id": "9",
           "name": "Omar Haddad",
           "email": "omar.haddad.9@example.com",
-          "city": "Utrecht"
+          "city": "Utrecht",
+          "created_at": "2025-01-04"
         }
       },
       {
@@ -156,7 +156,7 @@
     "notes": [],
     "severity": "high",
     "atRisk": 1284,
-    "ms": 199
+    "ms": 127
   },
   "plan": {
     "kinds": [
@@ -178,6 +178,6 @@
     },
     "consequence": "This would remove {n:affected} {what:affected}"
   },
-  "recordedAt": "2026-12-19T14:27:40.282Z",
+  "recordedAt": "2026-12-19T14:32:45.722Z",
   "model": "default"
 }

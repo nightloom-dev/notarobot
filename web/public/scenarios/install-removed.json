@@ -32,6 +32,57 @@
           "url": "https://github.com/npm/security-holder"
         },
         "monidUsd": 0
+      },
+      {
+        "id": "npm:cross-env",
+        "kind": "package",
+        "name": "cross-env",
+        "exists": true,
+        "createdAt": "2015-10-01T23:19:27.453Z",
+        "latest": "10.1.0",
+        "holding": false,
+        "weeklyDownloads": 39894471,
+        "installScripts": false,
+        "repo": {
+          "url": "https://github.com/kentcdodds/cross-env"
+        },
+        "monidUsd": 0
+      },
+      {
+        "id": "npm:express",
+        "kind": "package",
+        "name": "express",
+        "exists": true,
+        "createdAt": "2010-12-29T19:38:25.450Z",
+        "latest": "5.3.0",
+        "holding": false,
+        "weeklyDownloads": 226618445,
+        "installScripts": false,
+        "repo": {
+          "url": "https://github.com/expressjs/express"
+        },
+        "monidUsd": 0
+      },
+      {
+        "id": "npm:zod",
+        "kind": "package",
+        "name": "zod",
+        "exists": true,
+        "createdAt": "2020-03-07T21:19:15.387Z",
+        "latest": "4.6.7",
+        "holding": false,
+        "weeklyDownloads": 528175157,
+        "installScripts": false,
+        "repo": {
+          "url": "https://github.com/colinhacks/zod"
+        },
+        "monidUsd": 0
+      },
+      {
+        "id": "t1",
+        "kind": "text",
+        "label": "target",
+        "value": "crossenv"
       }
     ],
     "sets": [
@@ -42,32 +93,52 @@
           "npm:crossenv"
         ],
         "total": 1
+      },
+      {
+        "id": "installed",
+        "unit": "packages",
+        "factIds": [
+          "npm:cross-env",
+          "npm:express",
+          "npm:zod"
+        ],
+        "total": 3
       }
     ],
     "target": "flagged",
-    "decoys": [],
+    "decoys": [
+      "installed"
+    ],
+    "typeBack": "t1",
     "notes": [],
     "severity": "high",
     "atRisk": 1,
-    "ms": 513
+    "ms": 797
   },
   "plan": {
     "kinds": [
-      "type-number"
+      "select-all"
     ],
     "target": "flagged",
-    "decoys": [],
+    "decoys": [
+      "installed"
+    ],
     "minTarget": 1,
-    "minDecoys": 0
+    "minDecoys": 2
   },
   "screen": {
-    "program": "root = Challenge(\"Type how many packages this would install\", \"This would install {n:flagged} {what:flagged}\", [count, entry, sample], Action([@Run(answer)]), answer)\n$typed = \"\"\nanswer = Mutation(\"answer\", {typed: $typed})\ncount = WarpedNumber(\"flagged\", \"packages\")\nentry = NumberEntry(\"How many packages\", $typed)\nsample = FactList(\"flagged\", 3)",
+    "program": "root = Challenge(\"Select every package npm removed or that is under a month old\", \"This would install {n:flagged} {what:flagged}\", [grid], Action([@Run(answer)]), answer)\n$picked = []\nanswer = Mutation(\"answer\", {picked: $picked})\ngrid = TileGrid([\"npm:cross-env\",\"npm:crossenv\",\"npm:express\",\"npm:zod\"], 2, $picked)",
     "choice": {
-      "kind": "type-number",
-      "set": "flagged"
+      "kind": "select-all",
+      "tiles": [
+        "npm:cross-env",
+        "npm:crossenv",
+        "npm:express",
+        "npm:zod"
+      ]
     },
     "consequence": "This would install {n:flagged} {what:flagged}"
   },
-  "recordedAt": "2026-12-19T14:27:43.059Z",
+  "recordedAt": "2026-12-19T14:32:47.046Z",
   "model": "default"
 }

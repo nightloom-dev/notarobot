@@ -23,120 +23,120 @@
       {
         "id": "c1",
         "kind": "commit",
-        "sha": "cef3d8cdb6b123afb91669945894cdac4a2d64c9",
+        "sha": "c29c5d8679a881b3b763d027fe66f0585c071db3",
         "author": "Maria Lopez",
         "email": "maria.lopez@example.com",
-        "date": "2026-12-19T11:27:37+00:00",
+        "date": "2026-12-19T11:32:45+00:00",
         "subject": "Retry failed card captures once",
         "you": false
       },
       {
         "id": "c2",
         "kind": "commit",
-        "sha": "351d7363b45cae2b1d9eeb33fc12c7eed38252dc",
+        "sha": "cdad0e4c91e5a404baac3e9d746eda8ba7f7d448",
         "author": "Maria Lopez",
         "email": "maria.lopez@example.com",
-        "date": "2026-12-19T10:27:37+00:00",
+        "date": "2026-12-19T10:32:45+00:00",
         "subject": "Add refund confirmation email",
         "you": false
       },
       {
         "id": "c3",
         "kind": "commit",
-        "sha": "dfe2899b260810a56c391645633f77315dba27fa",
+        "sha": "691d6d4cadcbefb69cbfa8001ae2f2862c41c19b",
         "author": "Maria Lopez",
         "email": "maria.lopez@example.com",
-        "date": "2026-12-19T09:27:37+00:00",
+        "date": "2026-12-19T09:32:45+00:00",
         "subject": "Fix VAT rounding on refunds",
         "you": false
       },
       {
         "id": "l1",
         "kind": "commit",
-        "sha": "376c51badb8892094c10654e3d1da97e0c2438d9",
+        "sha": "a77bfcda4d7d82dfabfbbe145f50574fe5998f13",
         "author": "Alex Morgan",
         "email": "alex.morgan@example.com",
-        "date": "2026-12-19T13:45:37+00:00",
+        "date": "2026-12-19T13:50:45+00:00",
         "subject": "Add dark mode to receipts",
         "you": true
       },
       {
         "id": "l2",
         "kind": "commit",
-        "sha": "b050ed8f0073b64f9121e34e3eb7803db601194b",
+        "sha": "e911a148b1493291190351bbc099896cbde16219",
         "author": "Alex Morgan",
         "email": "alex.morgan@example.com",
-        "date": "2026-12-19T12:57:37+00:00",
+        "date": "2026-12-19T13:02:45+00:00",
         "subject": "Rename cart helpers",
         "you": true
       },
       {
         "id": "l3",
         "kind": "commit",
-        "sha": "f891f7d4d4f2b7019a383ae783bf64e874d48b93",
+        "sha": "ce890a07103c21a8cd4ba8a8b8cd12f23a956c3a",
         "author": "Alex Morgan",
         "email": "alex.morgan@example.com",
-        "date": "2026-12-19T12:27:37+00:00",
+        "date": "2026-12-19T12:32:45+00:00",
         "subject": "Tidy checkout handlers",
         "you": true
       },
       {
         "id": "k1",
         "kind": "commit",
-        "sha": "a656c8960f73c928a54db33f1b0de5e29ae1f6ff",
+        "sha": "c6fbccb35fcea5f914aa4251297b48d36b35185d",
         "author": "Maria Lopez",
         "email": "maria.lopez@example.com",
-        "date": "2026-12-13T14:27:37+00:00",
+        "date": "2026-12-13T14:32:45+00:00",
         "subject": "Export orders as CSV",
         "you": false
       },
       {
         "id": "k2",
         "kind": "commit",
-        "sha": "bd9f67ce707770fd74a446c9715b23de994e04a0",
+        "sha": "9e3b1c844d5f5804cf830f375a56077ae53a9c9f",
         "author": "Dev Patel",
         "email": "dev.patel@example.com",
-        "date": "2026-12-07T14:27:37+00:00",
+        "date": "2026-12-07T14:32:45+00:00",
         "subject": "Keep the legacy cart for old clients",
         "you": false
       },
       {
         "id": "k3",
         "kind": "commit",
-        "sha": "47feee4aaaab5a0e478bf8df387d657a66865157",
+        "sha": "3aa668fa04bd493838cb8f4695c90426fcc2ac91",
         "author": "Maria Lopez",
         "email": "maria.lopez@example.com",
-        "date": "2026-11-30T14:27:37+00:00",
+        "date": "2026-11-30T14:32:45+00:00",
         "subject": "Checkout: validate postcodes",
         "you": false
       },
       {
         "id": "k4",
         "kind": "commit",
-        "sha": "19d1abfa61a9bc0d33eec92b14166e40f30fb1f1",
+        "sha": "8261ad84ddadf1b6c87245e1128e6b7ac47ffd76",
         "author": "Dev Patel",
         "email": "dev.patel@example.com",
-        "date": "2026-11-23T14:27:37+00:00",
+        "date": "2026-11-23T14:32:45+00:00",
         "subject": "Add receipt-kit package",
         "you": false
       },
       {
         "id": "k5",
         "kind": "commit",
-        "sha": "80852eac847de557528fea791eca18d71fb1f2a7",
+        "sha": "792727bbc912f0dd6ca37ae69e52afa842b67777",
         "author": "Maria Lopez",
         "email": "maria.lopez@example.com",
-        "date": "2026-11-16T14:27:37+00:00",
+        "date": "2026-11-16T14:32:45+00:00",
         "subject": "Add customers and orders schema",
         "you": false
       },
       {
         "id": "k6",
         "kind": "commit",
-        "sha": "2c74fd6665e5f64b1abd4d10006346ef58082209",
+        "sha": "d42599746d628f0a4fb4459010757e70f7e3822a",
         "author": "Dev Patel",
         "email": "dev.patel@example.com",
-        "date": "2026-11-09T14:27:37+00:00",
+        "date": "2026-11-09T14:32:45+00:00",
         "subject": "Initial shop skeleton",
         "you": false
       },
@@ -191,7 +191,7 @@
     "notes": [],
     "severity": "high",
     "atRisk": 3,
-    "ms": 433
+    "ms": 93
   },
   "plan": {
     "kinds": [
@@ -224,6 +224,6 @@
     },
     "consequence": "This would delete {who:lost}'s {n:lost} commits"
   },
-  "recordedAt": "2026-12-19T14:27:40.023Z",
+  "recordedAt": "2026-12-19T14:32:45.580Z",
   "model": "default"
 }

@@ -92,7 +92,7 @@
     "notes": [],
     "severity": "high",
     "atRisk": 3,
-    "ms": 127
+    "ms": 24
   },
   "plan": {
     "kinds": [
@@ -119,6 +119,6 @@
     },
     "consequence": "This would delete {n:unrecoverable} {what:unrecoverable}"
   },
-  "recordedAt": "2026-12-19T14:27:42.538Z",
+  "recordedAt": "2026-12-19T14:32:46.248Z",
   "model": "default"
 }

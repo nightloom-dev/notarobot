@@ -96,7 +96,9 @@ export type NoteCode =
   | "scripts-not-run"
   | "no-dry-run"
   | "sample-only"
-  | "outside-project";
+  | "outside-project"
+  /** A cap was hit: totals are lower bounds. */
+  | "partial";
 
 export type Facts = {
   analyzer: AnalyzerName;

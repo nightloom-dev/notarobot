@@ -102,6 +102,7 @@ export const NoteCode = z.enum([
   "no-dry-run",
   "sample-only",
   "outside-project",
+  "partial",
 ]) satisfies z.ZodType<core.NoteCode>;
 export type NoteCode = z.infer<typeof NoteCode>;
 

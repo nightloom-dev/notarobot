@@ -36,6 +36,10 @@ describe("plan", () => {
     expect(plan(dropped).kinds).toEqual(["type-back", "type-number"]); // one tile is not a grid
     expect(plan({ ...publish, typeBack: undefined }).kinds).toEqual(["select-all"]);
   });
+  it("never asks for a number when a cap made the totals lower bounds", () => {
+    expect(plan(deleteRows).kinds).toContain("type-number");
+    expect(plan({ ...deleteRows, notes: ["partial"] }).kinds).not.toContain("type-number");
+  });
   it("gives every demo scenario at least one kind", () => {
     for (const f of Object.values(DEMO)) expect(plan(f).kinds.length).toBeGreaterThan(0);
   });

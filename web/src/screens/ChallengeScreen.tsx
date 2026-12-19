@@ -15,6 +15,7 @@ const NOTES: Record<ChallengeView["facts"]["notes"][number], string> = {
   "no-dry-run": "No dry run for this command.",
   "sample-only": "A sample: the totals are real counts.",
   "outside-project": "The target is outside the project.",
+  partial: "Too many to read in time: there are at least this many.",
 };
 
 /** The terminal line the agent typed and what the dry run read, beside or above the challenge. */

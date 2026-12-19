@@ -22,7 +22,7 @@ const set = (facts: Facts, id: string): FactSet | undefined => facts.sets.find((
  * there is no honest dry run: the fallback analyzer, a `no-dry-run` or `remote-moved` note, or a
  * critical severity (paths outside the project). Dropped tables are typed back before counted.
  * A kind is kept only if the facts can carry it: tiles need at least 2 facts with 1 target,
- * a number needs a target total, type-back needs `facts.typeBack`.
+ * a number needs a target total that is exact (no `partial` note), type-back needs `facts.typeBack`.
  */
 export function plan(facts: Facts): Plan {
   const target = set(facts, facts.target);
@@ -35,7 +35,7 @@ export function plan(facts: Facts): Plan {
   if (target?.unit === "tables") kinds = ["type-back", ...kinds.filter((k) => k !== "type-back")];
   kinds = kinds.filter((k) =>
     k === "type-back" ? facts.typeBack !== undefined
-    : k === "type-number" ? (target?.total ?? 0) > 0
+    : k === "type-number" ? (target?.total ?? 0) > 0 && !facts.notes.includes("partial")
     : targetIds.length > 0 && targetIds.length + decoyIds.length >= 2,
   );
   // ponytail: nothing feasible is an analyzer bug; the type-back of the default screen then fails lint loudly.

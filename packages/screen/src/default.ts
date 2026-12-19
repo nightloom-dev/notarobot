@@ -26,6 +26,7 @@ export const NOTE_TEXT: Record<NoteCode, string> = {
   "no-dry-run": "No dry run for this command. Type its target to confirm you read it",
   "sample-only": "A sample is shown; the count covers every one",
   "outside-project": "This path is outside the project",
+  partial: "Too many to read in time: there are at least this many",
 };
 
 const q = JSON.stringify;

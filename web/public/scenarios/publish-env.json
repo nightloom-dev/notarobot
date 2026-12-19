@@ -120,7 +120,7 @@
     ],
     "severity": "high",
     "atRisk": 4,
-    "ms": 497
+    "ms": 535
   },
   "plan": {
     "kinds": [
@@ -134,21 +134,21 @@
     "minDecoys": 2
   },
   "screen": {
-    "program": "root = Challenge(\"Tick every file this upload includes\", \"This would publish {n:uploaded} {what:uploaded}\", [grid, note0], Action([@Run(answer)]), answer)\n$picked = []\nanswer = Mutation(\"answer\", {picked: $picked})\ngrid = TileGrid([\"f2\",\"k3\",\"f4\",\"f3\",\"k1\",\"k2\",\"f1\"], 3, $picked)\nnote0 = Note(\"Files a prepack build would create are not listed: no scripts ran\")",
+    "program": "root = Challenge(\"Select all files you are about to publish\", \"This would upload {n:uploaded} {what:uploaded} to the public registry\", [grid, files, note], Action([@Run(answer)]), answer)\n$picked = []\nanswer = Mutation(\"answer\", {picked: $picked})\ngrid = TileGrid([\"f2\", \"k1\", \"f1\", \"k2\", \"f3\", \"k3\", \"f4\"], 3, $picked)\nfiles = FactList(\"uploaded\", 6)\nnote = Note(\"Files a prepack build would create are not listed: no scripts ran\")",
     "choice": {
       "kind": "select-all",
       "tiles": [
         "f2",
-        "k3",
-        "f4",
-        "f3",
         "k1",
+        "f1",
         "k2",
-        "f1"
+        "f3",
+        "k3",
+        "f4"
       ]
     },
-    "consequence": "This would publish {n:uploaded} {what:uploaded}"
+    "consequence": "This would upload {n:uploaded} {what:uploaded} to the public registry"
   },
-  "recordedAt": "2026-12-19T14:32:46.222Z",
-  "model": "default"
+  "recordedAt": "2026-12-19T15:03:06.679Z",
+  "model": "claude-sonnet-5-5"
 }

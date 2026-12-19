@@ -156,7 +156,7 @@
     "notes": [],
     "severity": "high",
     "atRisk": 1284,
-    "ms": 127
+    "ms": 171
   },
   "plan": {
     "kinds": [
@@ -171,13 +171,13 @@
     "typeBack": "t1"
   },
   "screen": {
-    "program": "root = Challenge(\"Type how many rows this would remove\", \"This would remove {n:affected} {what:affected}\", [count, entry, sample], Action([@Run(answer)]), answer)\n$typed = \"\"\nanswer = Mutation(\"answer\", {typed: $typed})\ncount = WarpedNumber(\"affected\", \"rows\")\nentry = NumberEntry(\"How many rows\", $typed)\nsample = FactList(\"affected\", 3)",
+    "program": "root = Challenge(\"Type how many rows you are about to destroy\", \"This would delete {n:affected} {what:affected} from the table\", [total, entry, list], Action([@Run(answer)]), answer)\n$typed = \"\"\nanswer = Mutation(\"answer\", {typed: $typed})\ntotal = WarpedNumber(\"affected\", \"rows\")\nentry = NumberEntry(\"Number of rows affected\", $typed)\nlist = FactList(\"affected\", 6)",
     "choice": {
       "kind": "type-number",
       "set": "affected"
     },
-    "consequence": "This would remove {n:affected} {what:affected}"
+    "consequence": "This would delete {n:affected} {what:affected} from the table"
   },
-  "recordedAt": "2026-12-19T14:32:45.722Z",
-  "model": "default"
+  "recordedAt": "2026-12-19T15:03:03.891Z",
+  "model": "claude-sonnet-5-5"
 }

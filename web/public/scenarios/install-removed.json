@@ -34,51 +34,6 @@
         "monidUsd": 0
       },
       {
-        "id": "npm:cross-env",
-        "kind": "package",
-        "name": "cross-env",
-        "exists": true,
-        "createdAt": "2015-10-01T23:19:27.453Z",
-        "latest": "10.1.0",
-        "holding": false,
-        "weeklyDownloads": 39894471,
-        "installScripts": false,
-        "repo": {
-          "url": "https://github.com/kentcdodds/cross-env"
-        },
-        "monidUsd": 0
-      },
-      {
-        "id": "npm:express",
-        "kind": "package",
-        "name": "express",
-        "exists": true,
-        "createdAt": "2010-12-29T19:38:25.450Z",
-        "latest": "5.3.0",
-        "holding": false,
-        "weeklyDownloads": 226618445,
-        "installScripts": false,
-        "repo": {
-          "url": "https://github.com/expressjs/express"
-        },
-        "monidUsd": 0
-      },
-      {
-        "id": "npm:zod",
-        "kind": "package",
-        "name": "zod",
-        "exists": true,
-        "createdAt": "2020-03-07T21:19:15.387Z",
-        "latest": "4.6.7",
-        "holding": false,
-        "weeklyDownloads": 528175157,
-        "installScripts": false,
-        "repo": {
-          "url": "https://github.com/colinhacks/zod"
-        },
-        "monidUsd": 0
-      },
-      {
         "id": "t1",
         "kind": "text",
         "label": "target",
@@ -93,52 +48,34 @@
           "npm:crossenv"
         ],
         "total": 1
-      },
-      {
-        "id": "installed",
-        "unit": "packages",
-        "factIds": [
-          "npm:cross-env",
-          "npm:express",
-          "npm:zod"
-        ],
-        "total": 3
       }
     ],
     "target": "flagged",
-    "decoys": [
-      "installed"
-    ],
+    "decoys": [],
     "typeBack": "t1",
     "notes": [],
     "severity": "high",
     "atRisk": 1,
-    "ms": 797
+    "ms": 6003
   },
   "plan": {
     "kinds": [
-      "select-all"
+      "type-back"
     ],
     "target": "flagged",
-    "decoys": [
-      "installed"
-    ],
+    "decoys": [],
     "minTarget": 1,
-    "minDecoys": 2
+    "minDecoys": 0,
+    "typeBack": "t1"
   },
   "screen": {
-    "program": "root = Challenge(\"Select every package npm removed or that is under a month old\", \"This would install {n:flagged} {what:flagged}\", [grid], Action([@Run(answer)]), answer)\n$picked = []\nanswer = Mutation(\"answer\", {picked: $picked})\ngrid = TileGrid([\"npm:cross-env\",\"npm:crossenv\",\"npm:express\",\"npm:zod\"], 2, $picked)",
+    "program": "root = Challenge(\"Type back the package this install would pull in\", \"This installs {n:flagged} flagged {what:flagged}\", [tb, facts], Action([@Run(answer)]), answer)\n$typed = \"\"\nanswer = Mutation(\"answer\", {typed: $typed})\ntb = TypeBack(\"t1\", $typed)\nfacts = FactList(\"flagged\", 3)",
     "choice": {
-      "kind": "select-all",
-      "tiles": [
-        "npm:cross-env",
-        "npm:crossenv",
-        "npm:express",
-        "npm:zod"
-      ]
+      "kind": "type-back",
+      "fact": "t1"
     },
-    "consequence": "This would install {n:flagged} {what:flagged}"
+    "consequence": "This installs {n:flagged} flagged {what:flagged}"
   },
-  "recordedAt": "2026-12-19T14:32:47.046Z",
-  "model": "default"
+  "recordedAt": "2026-12-19T15:03:16.784Z",
+  "model": "claude-sonnet-5-5"
 }

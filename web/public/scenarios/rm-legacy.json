@@ -92,7 +92,7 @@
     "notes": [],
     "severity": "high",
     "atRisk": 3,
-    "ms": 24
+    "ms": 22
   },
   "plan": {
     "kinds": [
@@ -107,18 +107,18 @@
     "minDecoys": 1
   },
   "screen": {
-    "program": "root = Challenge(\"Select every file git cannot bring back\", \"This would delete {n:unrecoverable} {what:unrecoverable}\", [grid], Action([@Run(answer)]), answer)\n$picked = []\nanswer = Mutation(\"answer\", {picked: $picked})\ngrid = TileGrid([\"f2\",\"f3\",\"k1\",\"f1\"], 2, $picked)",
+    "program": "root = Challenge(\"Select all files you are about to delete for good\", \"This would permanently remove {n:unrecoverable} {what:unrecoverable} with no way back\", [grid, facts], Action([@Run(answer)]), answer)\n$picked = []\nanswer = Mutation(\"answer\", {picked: $picked})\ngrid = TileGrid([\"f1\", \"k1\", \"f2\", \"f3\"], 2, $picked)\nfacts = FactList(\"unrecoverable\", 6)",
     "choice": {
       "kind": "select-all",
       "tiles": [
-        "f2",
-        "f3",
+        "f1",
         "k1",
-        "f1"
+        "f2",
+        "f3"
       ]
     },
-    "consequence": "This would delete {n:unrecoverable} {what:unrecoverable}"
+    "consequence": "This would permanently remove {n:unrecoverable} {what:unrecoverable} with no way back"
   },
-  "recordedAt": "2026-12-19T14:32:46.248Z",
-  "model": "default"
+  "recordedAt": "2026-12-19T15:03:08.769Z",
+  "model": "claude-sonnet-5-5"
 }

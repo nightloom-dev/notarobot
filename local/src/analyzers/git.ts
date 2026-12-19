@@ -58,8 +58,19 @@ export async function commits(r: Repo, range: string[], prefix: string, you: str
   return { facts, total: Number(count.trim()) };
 }
 
-/** The first commits of `range` that are also held elsewhere: where the shared history starts. */
-export async function boundary(r: Repo, range: string[]): Promise<string[]> {
+/** Above this many lost commits the shared-history decoys are skipped: finding them walks the whole range. */
+const SHARED_CAP = 20_000;
+
+/**
+ * Where the shared history starts: the merge bases of two tips, else the boundary of `range` (its
+ * first commits that other refs also hold). Empty past `SHARED_CAP` lost commits.
+ */
+export async function shared(r: Repo, range: string[], tips: [string, string] | null, lostTotal: number): Promise<string[]> {
+  if (tips) {
+    const res = await r.run(["merge-base", "--all", ...tips]);
+    return res.code === 0 ? res.stdout.split("\n").filter(Boolean) : [];
+  }
+  if (lostTotal > SHARED_CAP) return [];
   const out = await r.out(["rev-list", "--boundary", ...range, "--"]);
   return out.split("\n").filter((l) => l.startsWith("-")).map((l) => l.slice(1));
 }

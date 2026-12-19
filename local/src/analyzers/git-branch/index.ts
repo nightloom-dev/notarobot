@@ -1,7 +1,7 @@
 // git branch -D / --delete --force (SPEC §5): the commits that only the deleted branch holds;
 // commits other refs also hold are decoys.
 import type { Command } from "../../../../packages/core/src/index.ts";
-import { boundary, commitBody, commits, type Found, repo, subArgs } from "../git.ts";
+import { commitBody, commits, type Found, repo, shared, subArgs } from "../git.ts";
 import type { Body } from "../index.ts";
 
 export async function gitBranch(c: Command, cwd: string, signal: AbortSignal): Promise<Body> {
@@ -19,7 +19,7 @@ export async function gitBranch(c: Command, cwd: string, signal: AbortSignal): P
     const lost = await commits(r, range, "c", you);
     if (lost.total > 0) shown ??= name;
     found.lost.push(lost);
-    found.staying.push(await commits(r, await boundary(r, range), "k", you));
+    found.staying.push(await commits(r, await shared(r, range, null, lost.total), "k", you));
   }
   return commitBody(found, { id: "t1", kind: "text", label: "branch", value: shown ?? names[0] ?? "" }, []);
 }

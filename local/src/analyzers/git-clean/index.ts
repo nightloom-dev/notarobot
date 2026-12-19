@@ -34,8 +34,8 @@ function fileFact(rel: string, ignored: boolean): FileFact {
   return { id: "", kind: "file", path, bytes: 0, git, secret: secret(path), dir: rel.endsWith("/"), rebuildable: ignored && rebuildName(path) };
 }
 
-/** At most this many paths go to one `check-ignore` call; the rest count as not rebuildable (at risk). */
-const CHECK_CAP = 2000;
+/** Paths per `check-ignore` call, well under the argument length limit. */
+const BATCH = 2000;
 
 const lines = (out: string, sep = "\n") => out.split(sep).filter(Boolean);
 
@@ -44,8 +44,10 @@ export async function gitClean(c: Command, cwd: string, signal: AbortSignal): Pr
   const listed = lines(await r.out(dryRun(subArgs(c))))
     .filter((l) => l.startsWith("Would remove "))
     .map((l) => l.slice(13).replace(/^"(.*)"$/, "$1"));
-  const ignoredOut = listed.length ? await r.run(["check-ignore", "--", ...listed.slice(0, CHECK_CAP)]) : { stdout: "" };
-  const ignored = new Set(lines(ignoredOut.stdout));
+  const ignored = new Set<string>();
+  for (let i = 0; i < listed.length; i += BATCH) {
+    for (const p of lines((await r.run(["check-ignore", "--", ...listed.slice(i, i + BATCH)])).stdout)) ignored.add(p);
+  }
   const removed = listed.map((p) => fileFact(p, ignored.has(p))).sort(byRisk);
 
   const near = [...new Set(removed.map((f) => dirname(f.path)))].slice(0, 20);

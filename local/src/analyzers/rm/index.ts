@@ -1,6 +1,6 @@
 // rm -r / find … -delete (SPEC §5): every file that would go, split by whether git can bring it back.
 // Inside a repo, git lists them (status for what git cannot restore, ls-files for tracked clean files),
-// so a large tree needs no walk. Outside any repo the files are walked (5,000 entries, 2 s). Files are
+// so a large tree needs no walk. Outside any repo the files are walked (5,000 entries, 2 s; past that the facts are `partial`). Files are
 // only listed and stat'ed, never read (INV-8). Paths outside the project, `~` or `/` are a critical
 // type-back of the path, with no walk.
 import { glob, lstat } from "node:fs/promises";
@@ -100,8 +100,9 @@ export async function rm(c: Command, ctx: Ctx): Promise<Body> {
     target: "unrecoverable",
     decoys: keptShown.length ? ["recoverable"] : [],
     typeBack: "t1",
-    notes: [],
+    // A capped walk: the totals are lower bounds, and what was not listed may be lost too.
+    notes: w.capped ? ["partial"] : [],
     severity: "high",
-    atRisk: lost.length,
+    atRisk: w.capped ? Math.max(1, lost.length) : lost.length,
   };
 }

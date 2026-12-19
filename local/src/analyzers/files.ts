@@ -54,13 +54,9 @@ export async function statusOf(r: Repo, pathspecs: string[]): Promise<{ entries:
 
 export type Entry = { abs: string; bytes: number; dir: boolean };
 
-/** Walk limits (SPEC §5): at most 5,000 entries and 2 s. */
-export type Walk = { left: number; deadline: number };
-export const newWalk = (now = Date.now()): Walk => ({ left: 5000, deadline: now + 2000 });
-
-function spend(w: Walk) {
-  if (--w.left < 0 || Date.now() > w.deadline) throw new Error("more than 5,000 files or 2 s to walk");
-}
+/** Walk limits (SPEC §5): at most 5,000 entries and 2 s; `capped` once either is hit. */
+export type Walk = { left: number; deadline: number; capped: boolean };
+export const newWalk = (now = Date.now(), entries = 5000): Walk => ({ left: entries, deadline: now + 2000, capped: false });
 
 /** Total bytes under `abs`, stopping quietly at `cap` entries (a lower bound for huge folders). */
 export async function du(abs: string, cap = 5000): Promise<number> {
@@ -78,13 +74,19 @@ export async function du(abs: string, cap = 5000): Promise<number> {
   return bytes;
 }
 
-/** Every file under `abs` (or `abs` itself), with sizes. Throws past the walk limits. */
+/** Files under `abs` (or `abs` itself), with sizes; past the walk limits it stops and sets `w.capped`. */
 export async function walk(abs: string, w: Walk): Promise<Entry[]> {
-  spend(w);
+  if (--w.left < 0 || Date.now() > w.deadline) {
+    w.capped = true;
+    return [];
+  }
   const st = await lstat(abs);
   if (!st.isDirectory()) return [{ abs, bytes: st.size, dir: false }];
   const out: Entry[] = [];
-  for (const d of await readdir(abs)) out.push(...(await walk(join(abs, d), w)));
+  for (const d of await readdir(abs)) {
+    if (w.capped) break;
+    out.push(...(await walk(join(abs, d), w)));
+  }
   return out;
 }
 

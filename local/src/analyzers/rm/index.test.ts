@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import type { FileFact } from "../../../../packages/core/src/index.ts";
+import { type FileFact, plan } from "../../../../packages/core/src/index.ts";
 import { cmd, factsOf, run, setOf, sh, useDemo } from "../fixtures/kit.ts";
 import { analyze } from "../index.ts";
 import { operands } from "./index.ts";
@@ -40,6 +40,18 @@ describe("rm (AC-11)", () => {
     writeFileSync(join(d.root, "loose", "a.txt"), "a");
     const loose = await run("rm", "rm -rf loose", d.root);
     expect(factsOf(loose, "unrecoverable")).toMatchObject([{ path: "loose/a.txt", git: "none" }]);
+  });
+
+  it("outside any repo, a walk past 5,000 entries gives partial facts: lower-bound totals, no count to type", async () => {
+    const d = fresh();
+    const big = join(d.root, "big");
+    mkdirSync(big);
+    for (let i = 0; i < 5100; i++) writeFileSync(join(big, `f${i}.txt`), "x");
+    const f = await run("rm", "rm -rf big", d.root);
+    expect(f.notes).toEqual(["partial"]);
+    expect(setOf(f, "unrecoverable")!.total).toBeGreaterThan(4000);
+    expect(setOf(f, "unrecoverable")!.total).toBeLessThan(5100);
+    expect(plan(f).kinds).not.toContain("type-number");
   });
 
   it("find … -delete lists what find matches", async () => {

@@ -2,7 +2,7 @@
 // which land and which stay. The remote is read with `ls-remote` (no fetch: a fetch writes refs).
 import type { Command, NoteCode } from "../../../../packages/core/src/index.ts";
 import type { Body } from "../index.ts";
-import { boundary, commitBody, commits, type Found, type Repo, repo, subArgs } from "../git.ts";
+import { commitBody, commits, type Found, type Repo, repo, shared, subArgs } from "../git.ts";
 
 /** Options whose value is the next word. */
 const VALUE = new Set(["-o", "--push-option", "--repo", "--receive-pack", "--exec"]);
@@ -173,7 +173,7 @@ export async function gitPush(c: Command, cwd: string, signal: AbortSignal): Pro
       ? [base, `^${newTip}`]
       : [base, "--not", ...(track ? [`--exclude=${track}`] : []), `--exclude=refs/remotes/${remote}/HEAD`, "--all"];
     found.lost.push(await commits(r, range, "c", you));
-    found.staying.push(await commits(r, await boundary(r, range), "k", you));
+    found.staying.push(await commits(r, await shared(r, range, newTip ? [base, newTip] : null, found.lost.at(-1)!.total), "k", you));
     if (newTip) found.landing.push(await commits(r, [newTip, `^${base}`], "l", you));
   }
 

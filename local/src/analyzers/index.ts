@@ -4,6 +4,7 @@
 import type { AnalyzerName, Classified, Command, Facts } from "../../../packages/core/src/index.ts";
 import type { lookupPackages } from "../../../packages/remote/src/index.ts";
 import { gitPush } from "./git-push/index.ts";
+import { gitReset } from "./git-reset/index.ts";
 
 /** A command the hook could not pass on its own. */
 export type AnalyzeInput = Extract<Classified, { kind: "check" | "unknown-danger" }>;
@@ -32,7 +33,7 @@ const notYet = (name: string): Analyzer => async () => {
 
 const ANALYZERS: Record<Exclude<AnalyzerName, "fallback">, Analyzer> = {
   "git-push": (c, ctx) => gitPush(c, ctx.cwd, ctx.signal),
-  "git-reset": notYet("git-reset"),
+  "git-reset": (c, ctx) => gitReset(c, ctx.cwd, ctx.signal),
   "git-branch": notYet("git-branch"),
   "git-clean": notYet("git-clean"),
   sqlite: notYet("sqlite"),

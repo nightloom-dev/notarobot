@@ -58,6 +58,7 @@ export type ChallengeView = z.infer<typeof ChallengeView>;
 /** SSE `GET /api/events` (paired cookie): one schema per event name; `data` is the JSON. */
 export const DaemonEvents = {
   challenge: ChallengeView,
+  /** `text` is the next chunk of the program, not the program so far: the page appends it to `screen.text`. */
   "screen-delta": z.object({ id, text: z.string() }),
   "screen-done": z.object({ id, source: ScreenSource }),
   resolved: z.object({ id, status: ChallengeStatus }),
@@ -144,6 +145,7 @@ export type PackageCheckRequest = z.infer<typeof PackageCheckRequest>;
 /** Both playground routes answer `text/event-stream` with these events. */
 export const PlaygroundEvents = {
   facts: z.object({ facts: Facts, plan: Plan }),
+  /** The next chunk of the model's program; the page appends it. `done.program` is the screen to keep. */
   delta: z.object({ text: z.string() }),
   done: z.object({ program: z.string(), choice: ScreenChoice, source: ScreenSource }),
   error: z.object({ code: z.string(), message: z.string() }),

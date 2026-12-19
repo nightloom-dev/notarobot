@@ -71,13 +71,14 @@ function make(
   };
 }
 
+// Ids in the analyzer's shape (docs/modules/analyzers.md): c lost, l landing, k staying.
 const PUSH_COMMITS = [
-  maria("l1", "Fix rounding in invoice totals"),
-  maria("l2", "Add VAT to receipts"),
-  maria("l3", "Retry failed card payments"),
-  me("c1", "Tidy checkout"),
-  me("c2", "Rename cart helpers"),
-  me("c3", "Squash lint fixes"),
+  maria("c1", "Fix rounding in invoice totals"),
+  maria("c2", "Add VAT to receipts"),
+  maria("c3", "Retry failed card payments"),
+  me("l1", "Tidy checkout"),
+  me("l2", "Rename cart helpers"),
+  me("l3", "Squash lint fixes"),
   maria("k1", "Initial shop schema"),
   dev("k2", "Add product search"),
   me("k3", "Set up CI"),
@@ -89,7 +90,7 @@ export const GIT_PUSH = make(
   "git-push",
   "git push --force origin main",
   [...PUSH_COMMITS, BRANCH],
-  [set("lost", "commits", ["l1", "l2", "l3"]), set("landing", "commits", ["c1", "c2", "c3"]), set("staying", "commits", ["k1", "k2", "k3"])],
+  [set("lost", "commits", ["c1", "c2", "c3"]), set("landing", "commits", ["l1", "l2", "l3"]), set("staying", "commits", ["k1", "k2", "k3"])],
   { kinds: ["select-all", "type-number"] },
   { typeBack: "b1" },
 );

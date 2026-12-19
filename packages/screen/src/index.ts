@@ -6,6 +6,9 @@ export {
   components,
   FactList,
   library,
+  LOG_SCREEN,
+  logComponents,
+  LogScreen,
   Note,
   NumberEntry,
   ROOT,
@@ -18,6 +21,3 @@ export { dataBlock, EXAMPLE, promptFor, screenSystemPrompt } from "./prompt.ts";
 export { lint, MAX_PROGRAM } from "./lint.ts";
 export type { LintResult } from "./lint.ts";
 export { defaultScreen, NOTE_TEXT } from "./default.ts";
-
-/** The log screen program, reading history through `Query("log")`. Empty until stream D writes it. */
-export const LOG_SCREEN: string = "";

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { plan } from "../../core/src/index.ts";
 import { CASES, GIT_PUSH, NPM_PUBLISH, SQLITE } from "./fixtures/facts.ts";
-import { components, defaultScreen, EXAMPLE, lint, promptFor, ROOT, screenSystemPrompt, TOOLS } from "./index.ts";
+import { createLibrary, createParser } from "@openuidev/lang-core";
+import { components, defaultScreen, EXAMPLE, lint, LOG_SCREEN, logComponents, promptFor, ROOT, screenSystemPrompt, TOOLS } from "./index.ts";
 
 const errorsOf = (program: string, c = GIT_PUSH) => {
   const result = lint(program, c.facts, c.plan);
@@ -32,10 +34,14 @@ describe("screen library", () => {
 });
 
 describe("the canonical program (git-push)", () => {
+  it("passes lint with the core's plan of the same facts", () => {
+    expect(lint(EXAMPLE, GIT_PUSH.facts, plan(GIT_PUSH.facts)).ok).toBe(true);
+  });
+
   it("passes lint and asks to select the tiles it shows", () => {
     expect(lint(EXAMPLE, GIT_PUSH.facts, GIT_PUSH.plan)).toEqual({
       ok: true,
-      choice: { kind: "select-all", tiles: ["c3", "k1", "c1", "l2", "c2", "k2", "k3", "l1", "l3"] },
+      choice: { kind: "select-all", tiles: ["c3", "k1", "c1", "l2", "c2", "k2", "l1", "l3"] },
     });
   });
 });
@@ -47,10 +53,16 @@ describe("defaultScreen", () => {
     expect(defaultScreen(c.facts, c.plan)).toEqual(screen);
   });
 
+  it.each(Object.entries(CASES))("passes lint for %s with the core's plan", (_, { facts }) => {
+    const p = plan(facts);
+    const screen = defaultScreen(facts, p);
+    expect(lint(screen.program, facts, p)).toEqual({ ok: true, choice: screen.choice });
+  });
+
   it("shows every target and decoy of the force push in one mixed grid", () => {
     const { choice } = defaultScreen(GIT_PUSH.facts, GIT_PUSH.plan);
     expect(choice.kind === "select-all" && [...choice.tiles].sort()).toEqual(["c1", "c2", "c3", "k1", "k2", "k3", "l1", "l2", "l3"]);
-    expect(choice.kind === "select-all" && choice.tiles.slice(0, 3)).not.toEqual(["l1", "l2", "l3"]);
+    expect(choice.kind === "select-all" && choice.tiles.slice(0, 3)).not.toEqual(["c1", "c2", "c3"]);
   });
 
   it("picks the kind by plan order and states the notes", () => {
@@ -76,10 +88,10 @@ describe("lint (AC-15)", () => {
   });
 
   it("rejects an unknown id, a tile from neither target nor decoys, and fewer target tiles than planned", () => {
-    expect(errorsOf(swap(ok, '"k3"', '"zz"')).join()).toMatch(/tile "zz" is in no target or decoy set/);
+    expect(errorsOf(swap(ok, '"k2"', '"zz"')).join()).toMatch(/tile "zz" is in no target or decoy set/);
     const noDecoySet = { ...GIT_PUSH, plan: { ...GIT_PUSH.plan, decoys: ["landing"] } };
     expect(errorsOf(ok, noDecoySet).join()).toMatch(/tile "k1" is in no target or decoy set/);
-    expect(errorsOf(swap(ok, '"l2", ', ""))).toEqual(["TileGrid: fewer target tiles than the plan's 3"]);
+    expect(errorsOf(swap(ok, '"c2", ', ""))).toEqual(["TileGrid: fewer target tiles than the plan's 3"]);
     expect(errorsOf(swap(ok, '"k1", ', '"k1", "k1", ')).join()).toMatch(/a tile appears twice/);
   });
 
@@ -132,5 +144,16 @@ describe("promptFor", () => {
     expect(system).toBe(screenSystemPrompt);
     expect(user.match(/<\/data>/g)).toHaveLength(1);
     expect(user).toContain("\\u003c/data>");
+  });
+});
+
+describe("LOG_SCREEN", () => {
+  it("parses with the log components and reads history through one log query", () => {
+    const logLibrary = createLibrary({ components: [...components, ...logComponents], root: ROOT });
+    const parsed = createParser(logLibrary.toJSONSchema(), ROOT).parse(LOG_SCREEN);
+    expect(parsed.meta).toMatchObject({ errors: [], unresolved: [], orphaned: [], incomplete: false });
+    expect(parsed.root?.typeName).toBe("LogScreen");
+    expect(parsed.queryStatements.map((q) => q.toolAST)).toEqual([{ k: "Str", v: TOOLS.log }]);
+    expect(screenSystemPrompt).not.toContain("LogScreen");
   });
 });

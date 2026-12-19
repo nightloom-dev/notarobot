@@ -2,7 +2,7 @@
 // zod objects (positional in key order) and tool names. The web gives each component a React
 // renderer under the same name and props; the prompt and the parser use `library`, whose
 // components render nothing.
-import { action, createLibrary, defineComponent } from "@openuidev/lang-core";
+import { action, createLibrary, defineComponent, tagSchemaId } from "@openuidev/lang-core";
 import { reactive } from "@openuidev/lang-core/runtime";
 import { z } from "zod";
 
@@ -79,3 +79,23 @@ export const TOOLS = { answer: "answer", log: "log" } as const;
 
 /** The library without renderers, for the prompt and the parser. */
 export const library = createLibrary({ components, root: ROOT });
+
+/** Shown in signatures as `LogQuery`: the result of `Query("log", …)`, a `LogResponse` of packages/api. */
+const logQuery = z.unknown();
+tagSchemaId(logQuery, "LogQuery");
+
+export const LogScreen = spec(
+  "LogScreen",
+  "The history: totals (challenges, careless answers caught, what was saved by unit), then one row per challenge with its command, kind, verdict, solve time and first-try flag.",
+  z.object({ title: z.string(), log: logQuery }),
+);
+
+/** The log screen's components: not in `library`, so the challenge prompt never offers them. */
+export const logComponents = [LogScreen];
+
+/**
+ * The log screen program (SPEC §4.1 scene 8, AC-21). Code-written, not linted: the history comes
+ * from `Query("log")`, whose default is an empty log so the screen renders before it answers.
+ */
+export const LOG_SCREEN = `root = LogScreen("What you read before it ran", log)
+log = Query("${TOOLS.log}", {limit: 50}, {entries: [], totals: {challenges: 0, caught: 0, saved: {}}})`;

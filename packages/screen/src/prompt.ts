@@ -30,7 +30,7 @@ const RULES = [
 export const EXAMPLE = `root = Challenge("Select all commits you are about to destroy", "This would delete {who:lost}'s {n:lost} commits", [grid], Action([@Run(answer)]), answer)
 $picked = []
 answer = Mutation("answer", {picked: $picked})
-grid = TileGrid(["c3", "k1", "c1", "l2", "c2", "k2", "k3", "l1", "l3"], 3, $picked)`;
+grid = TileGrid(["c3", "k1", "c1", "l2", "c2", "k2", "l1", "l3"], 3, $picked)`;
 
 const answerTool: ToolSpec = {
   name: TOOLS.answer,

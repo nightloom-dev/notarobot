@@ -1,12 +1,16 @@
-import { writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type PackageFact, plan } from "../../../../packages/core/src/index.ts";
-import { factsOf, type Lookup, NOW, run, useDemo } from "../fixtures/kit.ts";
+import { CONFIG_DIR, clearCache, factsOf, type Lookup, NOW, run, useDemo } from "../fixtures/kit.ts";
+import { writeCache } from "./cache.ts";
 import { packageNames } from "./index.ts";
 
 const { shared, fresh } = useDemo();
-afterEach(() => delete process.env.MONID_MAX_COST_USD);
+afterEach(async () => {
+  delete process.env.MONID_MAX_COST_USD;
+  await clearCache(); // each test starts with no cached facts
+});
 
 const pkg = (name: string, extra: Partial<PackageFact> = {}): PackageFact => ({
   id: `npm:${name}`,
@@ -87,6 +91,7 @@ describe("npm install (AC-13)", () => {
     const { calls, lookup } = fake();
     await run("npm-install", "yarn add crossenv", d.shop, lookup);
     expect(calls[0]?.maxCostUsd).toBe(0.003);
+    await clearCache();
     const down = await run("npm-install", "npm install crossenv", d.shop, async () => {
       throw new Error("registry answered 503");
     });
@@ -95,21 +100,21 @@ describe("npm install (AC-13)", () => {
 
   describe("a slow lookup (fake clock)", () => {
     afterEach(() => vi.useRealTimers());
-    let asked = false;
+    let started = 0;
     /** Answers after `ms(names)` on the fake clock, or rejects when the signal aborts first. */
     const slow = (ms: (names: string[]) => number): Lookup => (names, opts) =>
       new Promise((resolve, reject) => {
-        asked = true;
+        started++;
         const t = setTimeout(() => resolve(fake().lookup(names, opts)), ms(names));
         opts.signal.addEventListener("abort", () => (clearTimeout(t), reject(opts.signal.reason)), { once: true });
       });
-    /** Runs the analysis; from the first lookup on, moves the fake clock 100 ms at a time. Returns the facts and the fake time spent. */
+    /** Runs the analysis; once all 4 lookups (crossenv, 3 decoys) have started, moves the fake clock 100 ms at a time. Returns the facts and the fake time spent. */
     async function timed(lookup: Lookup) {
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-      asked = false;
+      started = 0;
       let done: Awaited<ReturnType<typeof run>> | undefined;
       const facts = run("npm-install", "npm install crossenv", shared.shop, lookup).then((f) => (done = f));
-      while (!asked && !done) await new Promise((r) => setImmediate(r)); // the package.json read is real I/O
+      while (started < 4 && !done) await new Promise((r) => setImmediate(r)); // the cache and package.json reads are real I/O
       let spent = 0;
       while (!done && spent < 20_000) {
         await vi.advanceTimersByTimeAsync(100);
@@ -125,19 +130,42 @@ describe("npm install (AC-13)", () => {
       expect(spent).toBeLessThanOrEqual(5100);
     });
 
-    it("decoys later than 6 s are dropped, not the analysis", async () => {
-      const { f, spent } = await timed(slow((names) => (names.includes("crossenv") ? 1000 : 9000)));
+    it("a decoy later than 6 s is left out, not the analysis or the other decoys", async () => {
+      const { f, spent } = await timed(slow((names) => (names.includes("crossenv") ? 1000 : names.includes("express") ? 9000 : 2000)));
       expect(f.analyzer).toBe("npm-install");
       expect(factsOf(f, "flagged").map((p) => p.id)).toEqual(["npm:crossenv"]);
-      expect(f.sets.map((x) => x.id)).toEqual(["flagged"]);
+      expect(factsOf(f, "installed").map((p) => p.id)).toEqual(["npm:cross-env", "npm:zod"]);
       expect(spent).toBeLessThanOrEqual(6100);
     });
 
-    it("the asked name later than 6 s is the fallback", async () => {
-      const { f, spent } = await timed(slow(() => 9000));
-      expect(f).toMatchObject({ analyzer: "fallback", notes: ["no-dry-run"] });
-      expect(spent).toBeLessThanOrEqual(6100);
+    it("the asked name gets 7.5 s of the 8 s budget, then falls back", async () => {
+      const ok = await timed(slow((names) => (names.includes("crossenv") ? 6800 : 1000)));
+      expect(ok.f.analyzer).toBe("npm-install");
+      expect(ok.spent).toBeLessThanOrEqual(6900);
+      await clearCache();
+      const late = await timed(slow(() => 9000));
+      expect(late.f).toMatchObject({ analyzer: "fallback", notes: ["no-dry-run"] });
+      expect(late.spent).toBeLessThanOrEqual(7600);
     });
+  });
+
+  it("facts are cached on disk for 24 h by name: a repeat run makes no lookup", async () => {
+    const { calls, lookup } = fake();
+    const first = await run("npm-install", "npm install crossenv", shared.shop, lookup);
+    expect(calls.flatMap((c) => c.names).sort()).toEqual(["cross-env", "crossenv", "express", "zod"]);
+    await writeCache([], NOW.getTime()); // the first run's writes are on disk
+    const again = await run("npm-install", "npm install crossenv", shared.shop, lookup);
+    expect(calls).toHaveLength(4);
+    expect(again.facts).toEqual(first.facts);
+    expect(readdirSync(CONFIG_DIR)).toEqual(["packages.json"]); // the temp file was renamed into place
+
+    const file = join(CONFIG_DIR, "packages.json");
+    const stored = JSON.parse(readFileSync(file, "utf8"));
+    expect(stored.crossenv).toMatchObject({ at: NOW.getTime(), fact: { id: "npm:crossenv", holding: true } });
+    stored.crossenv.at = NOW.getTime() - 25 * 3_600_000;
+    writeFileSync(file, JSON.stringify(stored));
+    await run("npm-install", "npm install crossenv", shared.shop, lookup);
+    expect(calls.slice(4)).toEqual([{ names: ["crossenv"], maxCostUsd: 0.01 }]);
   });
 
   it("packageNames keeps registry names and drops versions, paths, git and URLs", () => {

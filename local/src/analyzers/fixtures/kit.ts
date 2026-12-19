@@ -1,13 +1,29 @@
 // Test kit for the analyzer tests: Command values without the core parser, deps with a fake
 // package lookup, and demo repos (one shared for reading, copies for tests that change them).
 import { execFileSync } from "node:child_process";
-import { rmSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { afterAll, afterEach } from "vitest";
 import { copyDemo, type Demo, makeDemo } from "../../../../demo/make-demo.ts";
 import type { AnalyzerName, Command, Facts, PackageFact } from "../../../../packages/core/src/index.ts";
 import { analyze } from "../index.ts";
+import { writeCache } from "../npm-install/cache.ts";
 
 export const NOW = new Date("2026-12-19T12:00:00Z");
+
+/** A config dir of the test file's own, so the package cache never touches ~/.config/notarobot. */
+export const CONFIG_DIR = mkdtempSync(join(tmpdir(), "nar-config-"));
+process.env.NOTAROBOT_CONFIG_DIR = CONFIG_DIR;
+/** Waits for the package cache writes still in flight, then removes the cache. */
+export async function clearCache() {
+  await writeCache([], NOW.getTime());
+  rmSync(join(CONFIG_DIR, "packages.json"), { force: true });
+}
+afterAll(async () => {
+  await clearCache();
+  rmSync(CONFIG_DIR, { recursive: true, force: true });
+});
 
 const ENV = { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1" };
 /** Git in a test repo (tests may write; analyzers may not). */

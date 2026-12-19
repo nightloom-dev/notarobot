@@ -1,0 +1,9 @@
+{
+  // INV-9, the pure packages: no DOM library and no Node types, so fetch, document, window,
+  // XMLHttpRequest and process do not compile in packages/core, packages/api and packages/screen.
+  // packages/remote is the one package that talks to the network; it and every test and fixture
+  // are checked by the root tsconfig.json, with Node types.
+  "extends": "../tsconfig.base.json",
+  "include": ["core/src", "api/src", "screen/src"],
+  "exclude": ["**/*.test.ts", "**/fixtures"]
+}

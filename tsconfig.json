@@ -1,0 +1,13 @@
+{
+  // Node side: the Vercel function, the server, local (the notarobot bin), the packages (tests
+  // included), demo and tool configs. The Vercel Node builder compiles api/ with this file: it reads
+  // "module" from here, not from the base, and needs rewriteRelativeImportExtensions (in the base)
+  // to turn the ".ts" import paths into ".js".
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "types": ["node"]
+  },
+  "include": ["api", "server", "packages", "local", "demo", "web/vite.config.ts", "vitest.config.ts"]
+}

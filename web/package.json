@@ -1,0 +1,28 @@
+{
+  "name": "@notarobot/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:playground": "VITE_PLAYGROUND=1 vite build"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "5.3.1",
+    "@fontsource-variable/geist-mono": "5.3.1",
+    "@notarobot/api": "*",
+    "@notarobot/core": "*",
+    "@notarobot/screen": "*",
+    "@openuidev/react-lang": "1.3.1",
+    "lucide-react": "1.94.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "vite": "8.4.4"
+  }
+}

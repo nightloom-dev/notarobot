@@ -1,0 +1,9 @@
+{
+  // Playwright specs: Node code that also passes callbacks into the page.
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["es2023", "dom", "dom.iterable"],
+    "types": ["node"]
+  },
+  "include": [".", "../playwright.config.ts"]
+}

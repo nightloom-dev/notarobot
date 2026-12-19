@@ -1,0 +1,14 @@
+{
+  "name": "@notarobot/local",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "notarobot": "bin/notarobot.mjs"
+  },
+  "dependencies": {
+    "qrcode": "1.5.4"
+  },
+  "devDependencies": {
+    "@types/qrcode": "1.5.6"
+  }
+}

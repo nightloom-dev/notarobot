@@ -1,0 +1,9 @@
+{
+  "name": "@notarobot/remote",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.23.0"
+  }
+}

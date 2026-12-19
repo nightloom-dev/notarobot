@@ -1,0 +1,12 @@
+{
+  "name": "@notarobot/server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file-if-exists=../.env dev.ts"
+  },
+  "dependencies": {
+    "@vercel/functions": "4.0.5",
+    "zod": "4.6.7"
+  }
+}

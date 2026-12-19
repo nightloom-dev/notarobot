@@ -1,0 +1,35 @@
+{
+  "name": "notarobot",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "workspaces": [
+    "packages/*",
+    "local",
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json && tsc -p packages && tsc -p web && tsc -p e2e",
+    "test": "vitest run",
+    "lint:deps": "depcruise . --config .dependency-cruiser.cjs",
+    "build": "npm run build -w web",
+    "build:playground": "npm run build:playground -w web",
+    "test:e2e": "playwright test",
+    "verify": "bash scripts/verify"
+  },
+  "allowScripts": {
+    "@openuidev/lang-core": false
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "dependency-cruiser": "18.9.1",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

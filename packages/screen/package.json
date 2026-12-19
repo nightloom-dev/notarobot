@@ -1,0 +1,10 @@
+{
+  "name": "@notarobot/screen",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@openuidev/lang-core": "1.3.1",
+    "zod": "4.6.7"
+  }
+}

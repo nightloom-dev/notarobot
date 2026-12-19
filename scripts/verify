@@ -1,0 +1,112 @@
+#!/usr/bin/env bash
+# Every machine check of the repo. CI runs exactly this script.
+# Prints one line per step and stops at the first failure, showing that step's output.
+set -euo pipefail
+export LC_ALL=C.UTF-8 # git grep -P reads the files as UTF-8 (the Cyrillic scan)
+cd "$(dirname "$0")/.."
+
+step() {
+  local name=$1 log
+  shift
+  log=$(mktemp)
+  if "$@" >"$log" 2>&1; then
+    echo "ok    $name"
+    rm -f "$log"
+  else
+    echo "FAIL  $name"
+    cat "$log"
+    rm -f "$log"
+    exit 1
+  fi
+}
+
+# Succeeds only when the pattern is in none of the given tracked or not-yet-committed files.
+# Prints file names only, so a hit never copies a secret into the CI log. -i ignores case,
+# -P takes a Perl pattern instead of an extended one.
+# This script, the lockfile (integrity hashes) and .spike/ scratch folders are never searched.
+absent() {
+  local flags=-lIE status=0
+  case $1 in
+    -i) flags=-ilIE && shift ;;
+    -P) flags=-lIP && shift ;;
+  esac
+  local pattern=$1
+  shift
+  git grep --untracked "$flags" -e "$pattern" -- "$@" \
+    ':!scripts/verify' ':!package-lock.json' ':(exclude,glob)**/.spike/**' || status=$?
+  [[ $status -eq 1 ]] # 0 = found, 1 = not found, anything else = git failed
+}
+
+# Product code only: tests, fixtures, demo, e2e and scripts build repos, run the bin and call the daemon.
+NOT_PRODUCT=(':(exclude,glob)**/*.test.ts' ':(exclude,glob)**/*.test.tsx' ':(exclude,glob)**/fixtures/**')
+
+# INV-12: every email in demo data, scenarios, fixtures and tests ends in @example.com.
+# Prints file names only.
+fake_emails_only() {
+  local hits
+  hits=$(git grep --untracked -nIoE '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' -- \
+    demo web/public/scenarios e2e ':(glob)**/fixtures/**' ':(glob)**/*.test.ts' ':(glob)**/*.test.tsx' |
+    grep -vE '@example\.com$' | cut -d: -f1 | sort -u || true)
+  [[ -z $hits ]] || { echo "$hits"; return 1; }
+}
+
+# The map: no file longer than 300 lines. Fixtures are data and are not counted.
+short_files() {
+  local file status=0
+  while IFS= read -r -d '' file; do
+    if [[ -f $file ]] && (($(wc -l <"$file") > 300)); then
+      echo "$file"
+      status=1
+    fi
+  done < <(git ls-files -z --cached --others --exclude-standard -- \
+    '*.ts' '*.tsx' '*.mjs' '*.cjs' '*.css' '*.html' scripts/verify \
+    ':(exclude,glob)**/fixtures/**' ':(exclude,glob)**/.spike/**')
+  return $status
+}
+
+# The map: no utils/, helpers/, common/ or shared/ folders.
+no_grab_bag_folders() {
+  ! git ls-files --cached --others --exclude-standard | grep -E '(^|/)(utils|helpers|common|shared)/'
+}
+
+# INV-9 is part of the typecheck: packages/tsconfig.json compiles core, api and screen with no DOM
+# library and no Node types, so fetch, document, window and process fail there.
+step "typecheck" npm run --silent typecheck
+step "test" npm run --silent test
+step "lint:deps (the arrows of ARCHITECTURE.md, INV-1 imports)" npm run --silent lint:deps
+step "scan-bundle self-test" node scripts/scan-bundle.mjs --self-test
+step "build web, playground" npm run --silent build:playground
+step "scan-bundle web/dist, playground (AC-25)" node scripts/scan-bundle.mjs web/dist
+step "build web, live" npm run --silent build
+step "scan-bundle web/dist, live (AC-25)" node scripts/scan-bundle.mjs web/dist
+
+# INV-1: only local/src/exec spawns processes (also through require or a dynamic import).
+step "INV-1 child_process only in local/src/exec" absent 'child_process' \
+  api local packages server web ':!local/src/exec' "${NOT_PRODUCT[@]}"
+# INV-8: analyzers read no file contents; only sqlite/ opens the temporary copy.
+step "INV-8 no file reads in analyzers outside sqlite/" absent \
+  'readFile|readSync|createReadStream|openSync|(^|[^A-Za-z0-9_])open\(' \
+  local/src/analyzers ':!local/src/analyzers/sqlite' "${NOT_PRODUCT[@]}"
+# Only packages/remote and local/src/hook (to 127.0.0.1) call fetch. The web is a client and may.
+step "fetch only in packages/remote and local/src/hook" absent '(^|[^A-Za-z0-9_.])fetch\(' \
+  api local packages server ':!packages/remote' ':!local/src/hook' "${NOT_PRODUCT[@]}"
+
+# INV-11: a VITE_ variable is inlined into the bundle, so none may be named like a secret.
+step "INV-11 no secret-named VITE_ variable" absent 'VITE_[A-Z0-9_]*(KEY|SECRET|TOKEN)' \
+  web packages server api local e2e .github vercel.json .env.example
+# INV-11: model keys, private key blocks, GitHub tokens, a filled-in secret variable.
+step "INV-11 no secrets in tracked files" absent \
+  'sk-ant-[A-Za-z0-9_-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{50,}|(ANTHROPIC_API_KEY|MONID_API_KEY|GITHUB_TOKEN|VERCEL_TOKEN)=[A-Za-z0-9_+/-]{8,}' \
+  .
+step "INV-12 demo, scenario, fixture and test emails end in @example.com" fake_emails_only
+
+# INV-14: port 3000 is never used; English only; short files; no grab-bag folders.
+step "INV-14 no port 3000 in config" absent '(^|[^0-9])3000([^0-9]|$)' \
+  '*package.json' vercel.json '*.config.*' server/dev.ts .github
+step "INV-14 no vercel dev, no :3000 in code" absent 'vercel dev|:3000([^0-9]|$)' \
+  web server api packages local e2e scripts '*package.json'
+step "INV-14 English only: no Cyrillic in tracked files" absent -P '[\x{0400}-\x{04FF}]' .
+step "INV-14 no file over 300 lines" short_files
+step "no utils/, helpers/, common/, shared/ folders" no_grab_bag_folders
+
+echo "verify: all steps passed"

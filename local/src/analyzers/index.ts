@@ -1,7 +1,7 @@
 // Read-only dry runs that turn a risky command into Facts (SPEC §5). Only this module opens
 // node:sqlite, and only on a temporary copy; files are read with stat and readdir only (INV-8).
 // Written by stream B.
-import type { AnalyzerName, Classified, Command, Facts } from "../../../packages/core/src/index.ts";
+import { type AnalyzerName, type Classified, type Command, type Facts, targetOf } from "../../../packages/core/src/index.ts";
 import type { lookupPackages } from "../../../packages/remote/src/index.ts";
 import { gitBranch } from "./git-branch/index.ts";
 import { gitClean } from "./git-clean/index.ts";
@@ -58,12 +58,6 @@ const BUDGET_MS: Record<Exclude<AnalyzerName, "fallback">, number> = {
   "npm-publish": 8000,
   "npm-install": 8000,
 };
-
-/** What the human types back when there is no dry run: the last operand, else the whole command. */
-export function targetOf(c: Command): string {
-  const words = c.argv.slice(1).filter((w) => !w.startsWith("-") && w !== c.sub);
-  return words.at(-1)?.replace(/^of=/, "") ?? c.raw;
-}
 
 function fallback(target: string): Body {
   return {

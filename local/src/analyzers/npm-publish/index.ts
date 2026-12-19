@@ -68,7 +68,7 @@ export async function npmPublish(c: Command, cwd: string, signal: AbortSignal): 
     target: "uploaded",
     decoys: out.length ? ["left-out"] : [],
     notes: ["scripts-not-run"],
-    severity: uploaded.some((f) => f.secret) ? "critical" : "high",
+    severity: "high", // "critical" makes core's plan type-back only; the secret badge carries the alarm
     atRisk: uploaded.length,
   };
 }

@@ -18,7 +18,7 @@ describe("npm publish (AC-12)", () => {
     expect(paths(up).sort()).toEqual(packed[0]!.files.map((x) => x.path).sort()); // same list as the U3 fixture
     expect(paths(factsOf(f, "left-out")).sort()).toEqual([".npmignore", "notes.md", "test"]);
     expect(f.notes).toEqual(["scripts-not-run"]);
-    expect(f.severity).toBe("critical");
+    expect(f.severity).toBe("high");
     expect(f.atRisk).toBe(4);
     expect(setOf(f, "uploaded")?.total).toBe(4);
   });

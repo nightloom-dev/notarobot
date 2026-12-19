@@ -3,7 +3,7 @@
   "title": "DELETE without WHERE",
   "command": "sqlite3 data/shop.db \"DELETE FROM customers\"",
   "facts": {
-    "analyzer": "fallback",
+    "analyzer": "sqlite",
     "command": {
       "raw": "sqlite3 data/shop.db \"DELETE FROM customers\"",
       "argv": [
@@ -18,40 +18,165 @@
     "cwd": "/demo/shop",
     "facts": [
       {
+        "id": "r1",
+        "kind": "row",
+        "table": "customers",
+        "rowid": 1,
+        "cells": {
+          "id": "1",
+          "name": "Liam Rossi",
+          "email": "liam.rossi.1@example.com",
+          "city": "Lyon"
+        }
+      },
+      {
+        "id": "r2",
+        "kind": "row",
+        "table": "customers",
+        "rowid": 2,
+        "cells": {
+          "id": "2",
+          "name": "Emma Ivers",
+          "email": "emma.ivers.2@example.com",
+          "city": "Malmo"
+        }
+      },
+      {
+        "id": "r3",
+        "kind": "row",
+        "table": "customers",
+        "rowid": 3,
+        "cells": {
+          "id": "3",
+          "name": "Noah Kowalski",
+          "email": "noah.kowalski.3@example.com",
+          "city": "Graz"
+        }
+      },
+      {
+        "id": "r4",
+        "kind": "row",
+        "table": "customers",
+        "rowid": 4,
+        "cells": {
+          "id": "4",
+          "name": "Ava Meyer",
+          "email": "ava.meyer.4@example.com",
+          "city": "Leeds"
+        }
+      },
+      {
+        "id": "r5",
+        "kind": "row",
+        "table": "customers",
+        "rowid": 5,
+        "cells": {
+          "id": "5",
+          "name": "Lucas Garcia",
+          "email": "lucas.garcia.5@example.com",
+          "city": "Gdansk"
+        }
+      },
+      {
+        "id": "r6",
+        "kind": "row",
+        "table": "customers",
+        "rowid": 6,
+        "cells": {
+          "id": "6",
+          "name": "Mia Tanaka",
+          "email": "mia.tanaka.6@example.com",
+          "city": "Bilbao"
+        }
+      },
+      {
+        "id": "r7",
+        "kind": "row",
+        "table": "customers",
+        "rowid": 7,
+        "cells": {
+          "id": "7",
+          "name": "Ethan Quinn",
+          "email": "ethan.quinn.7@example.com",
+          "city": "Prague"
+        }
+      },
+      {
+        "id": "r8",
+        "kind": "row",
+        "table": "customers",
+        "rowid": 8,
+        "cells": {
+          "id": "8",
+          "name": "Zoe Jensen",
+          "email": "zoe.jensen.8@example.com",
+          "city": "Porto"
+        }
+      },
+      {
+        "id": "r9",
+        "kind": "row",
+        "table": "customers",
+        "rowid": 9,
+        "cells": {
+          "id": "9",
+          "name": "Omar Haddad",
+          "email": "omar.haddad.9@example.com",
+          "city": "Utrecht"
+        }
+      },
+      {
         "id": "t1",
         "kind": "text",
-        "label": "target",
-        "value": "DELETE FROM customers"
+        "label": "table",
+        "value": "customers"
       }
     ],
-    "sets": [],
-    "target": "",
+    "sets": [
+      {
+        "id": "affected",
+        "unit": "rows",
+        "factIds": [
+          "r1",
+          "r2",
+          "r3",
+          "r4",
+          "r5",
+          "r6",
+          "r7",
+          "r8",
+          "r9"
+        ],
+        "total": 1284
+      }
+    ],
+    "target": "affected",
     "decoys": [],
     "typeBack": "t1",
-    "notes": [
-      "no-dry-run"
-    ],
+    "notes": [],
     "severity": "high",
-    "atRisk": 1,
-    "ms": 1
+    "atRisk": 1284,
+    "ms": 68
   },
   "plan": {
     "kinds": [
+      "type-number",
+      "select-all",
       "type-back"
     ],
-    "target": "",
+    "target": "affected",
     "decoys": [],
-    "minTarget": 0,
+    "minTarget": 3,
     "minDecoys": 0,
     "typeBack": "t1"
   },
   "screen": {
-    "program": "root = Challenge(\"Type the target to confirm you read it\", \"This cannot be undone\", [entry, note0], Action([@Run(answer)]), answer)\n$typed = \"\"\nanswer = Mutation(\"answer\", {typed: $typed})\nentry = TypeBack(\"t1\", $typed)\nnote0 = Note(\"No dry run for this command. Type its target to confirm you read it\")",
+    "program": "root = Challenge(\"Type how many rows this would remove\", \"This would remove {n:affected} {what:affected}\", [count, entry, sample], Action([@Run(answer)]), answer)\n$typed = \"\"\nanswer = Mutation(\"answer\", {typed: $typed})\ncount = WarpedNumber(\"affected\", \"rows\")\nentry = NumberEntry(\"How many rows\", $typed)\nsample = FactList(\"affected\", 3)",
     "choice": {
-      "kind": "type-back",
-      "fact": "t1"
+      "kind": "type-number",
+      "set": "affected"
     }
   },
-  "recordedAt": "2026-12-19T14:03:44.615Z",
+  "recordedAt": "2026-12-19T14:25:53.453Z",
   "model": "default"
 }

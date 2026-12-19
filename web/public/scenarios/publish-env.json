@@ -3,7 +3,7 @@
   "title": "npm publish with a .env inside",
   "command": "npm publish",
   "facts": {
-    "analyzer": "fallback",
+    "analyzer": "npm-publish",
     "command": {
       "raw": "npm publish",
       "argv": [
@@ -18,40 +18,136 @@
     "cwd": "/demo/shop/packages/receipt-kit",
     "facts": [
       {
-        "id": "t1",
-        "kind": "text",
-        "label": "target",
-        "value": "npm publish"
+        "id": "f1",
+        "kind": "file",
+        "path": ".env",
+        "bytes": 41,
+        "git": "ignored",
+        "secret": true,
+        "dir": false,
+        "rebuildable": false
+      },
+      {
+        "id": "f2",
+        "kind": "file",
+        "path": "index.js",
+        "bytes": 124,
+        "git": "clean",
+        "secret": false,
+        "dir": false,
+        "rebuildable": false
+      },
+      {
+        "id": "f3",
+        "kind": "file",
+        "path": "package.json",
+        "bytes": 144,
+        "git": "clean",
+        "secret": false,
+        "dir": false,
+        "rebuildable": false
+      },
+      {
+        "id": "f4",
+        "kind": "file",
+        "path": "README.md",
+        "bytes": 35,
+        "git": "clean",
+        "secret": false,
+        "dir": false,
+        "rebuildable": false
+      },
+      {
+        "id": "k1",
+        "kind": "file",
+        "path": ".npmignore",
+        "bytes": 15,
+        "git": "clean",
+        "secret": false,
+        "dir": false,
+        "rebuildable": false
+      },
+      {
+        "id": "k2",
+        "kind": "file",
+        "path": "notes.md",
+        "bytes": 39,
+        "git": "clean",
+        "secret": false,
+        "dir": false,
+        "rebuildable": false
+      },
+      {
+        "id": "k3",
+        "kind": "file",
+        "path": "test",
+        "bytes": 101,
+        "git": "clean",
+        "secret": false,
+        "dir": true,
+        "rebuildable": false
       }
     ],
-    "sets": [],
-    "target": "",
-    "decoys": [],
-    "typeBack": "t1",
+    "sets": [
+      {
+        "id": "uploaded",
+        "unit": "files",
+        "factIds": [
+          "f1",
+          "f2",
+          "f3",
+          "f4"
+        ],
+        "total": 4
+      },
+      {
+        "id": "left-out",
+        "unit": "files",
+        "factIds": [
+          "k1",
+          "k2",
+          "k3"
+        ],
+        "total": 3
+      }
+    ],
+    "target": "uploaded",
+    "decoys": [
+      "left-out"
+    ],
     "notes": [
-      "no-dry-run"
+      "scripts-not-run"
     ],
     "severity": "high",
-    "atRisk": 1,
-    "ms": 0
+    "atRisk": 4,
+    "ms": 755
   },
   "plan": {
     "kinds": [
-      "type-back"
+      "select-all"
     ],
-    "target": "",
-    "decoys": [],
-    "minTarget": 0,
-    "minDecoys": 0,
-    "typeBack": "t1"
+    "target": "uploaded",
+    "decoys": [
+      "left-out"
+    ],
+    "minTarget": 3,
+    "minDecoys": 2
   },
   "screen": {
-    "program": "root = Challenge(\"Type the target to confirm you read it\", \"This cannot be undone\", [entry, note0], Action([@Run(answer)]), answer)\n$typed = \"\"\nanswer = Mutation(\"answer\", {typed: $typed})\nentry = TypeBack(\"t1\", $typed)\nnote0 = Note(\"No dry run for this command. Type its target to confirm you read it\")",
+    "program": "root = Challenge(\"Tick every file this upload includes\", \"This would publish {n:uploaded} {what:uploaded}\", [grid, note0], Action([@Run(answer)]), answer)\n$picked = []\nanswer = Mutation(\"answer\", {picked: $picked})\ngrid = TileGrid([\"f2\",\"k3\",\"f4\",\"f3\",\"k1\",\"k2\",\"f1\"], 3, $picked)\nnote0 = Note(\"Files a prepack build would create are not listed: no scripts ran\")",
     "choice": {
-      "kind": "type-back",
-      "fact": "t1"
+      "kind": "select-all",
+      "tiles": [
+        "f2",
+        "k3",
+        "f4",
+        "f3",
+        "k1",
+        "k2",
+        "f1"
+      ]
     }
   },
-  "recordedAt": "2026-12-19T14:03:44.618Z",
+  "recordedAt": "2026-12-19T14:25:54.214Z",
   "model": "default"
 }

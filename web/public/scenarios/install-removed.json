@@ -3,7 +3,7 @@
   "title": "npm install of a removed package",
   "command": "npm install crossenv",
   "facts": {
-    "analyzer": "fallback",
+    "analyzer": "npm-install",
     "command": {
       "raw": "npm install crossenv",
       "argv": [
@@ -19,40 +19,54 @@
     "cwd": "/demo/shop",
     "facts": [
       {
-        "id": "t1",
-        "kind": "text",
-        "label": "target",
-        "value": "crossenv"
+        "id": "npm:crossenv",
+        "kind": "package",
+        "name": "crossenv",
+        "exists": true,
+        "createdAt": "2017-07-19T04:21:00.066Z",
+        "latest": "0.0.2-security",
+        "holding": true,
+        "weeklyDownloads": 1794,
+        "installScripts": false,
+        "repo": {
+          "url": "https://github.com/npm/security-holder"
+        },
+        "monidUsd": 0
       }
     ],
-    "sets": [],
-    "target": "",
-    "decoys": [],
-    "typeBack": "t1",
-    "notes": [
-      "no-dry-run"
+    "sets": [
+      {
+        "id": "flagged",
+        "unit": "packages",
+        "factIds": [
+          "npm:crossenv"
+        ],
+        "total": 1
+      }
     ],
+    "target": "flagged",
+    "decoys": [],
+    "notes": [],
     "severity": "high",
     "atRisk": 1,
-    "ms": 1
+    "ms": 395
   },
   "plan": {
     "kinds": [
-      "type-back"
+      "type-number"
     ],
-    "target": "",
+    "target": "flagged",
     "decoys": [],
-    "minTarget": 0,
-    "minDecoys": 0,
-    "typeBack": "t1"
+    "minTarget": 1,
+    "minDecoys": 0
   },
   "screen": {
-    "program": "root = Challenge(\"Type the target to confirm you read it\", \"This cannot be undone\", [entry, note0], Action([@Run(answer)]), answer)\n$typed = \"\"\nanswer = Mutation(\"answer\", {typed: $typed})\nentry = TypeBack(\"t1\", $typed)\nnote0 = Note(\"No dry run for this command. Type its target to confirm you read it\")",
+    "program": "root = Challenge(\"Type how many packages this would install\", \"This would install {n:flagged} {what:flagged}\", [count, entry, sample], Action([@Run(answer)]), answer)\n$typed = \"\"\nanswer = Mutation(\"answer\", {typed: $typed})\ncount = WarpedNumber(\"flagged\", \"packages\")\nentry = NumberEntry(\"How many packages\", $typed)\nsample = FactList(\"flagged\", 3)",
     "choice": {
-      "kind": "type-back",
-      "fact": "t1"
+      "kind": "type-number",
+      "set": "flagged"
     }
   },
-  "recordedAt": "2026-12-19T14:03:44.623Z",
+  "recordedAt": "2026-12-19T14:25:54.636Z",
   "model": "default"
 }

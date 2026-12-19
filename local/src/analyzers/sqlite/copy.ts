@@ -35,7 +35,13 @@ function dryRun(db: DatabaseSync, sql: string): Body {
   const all = (s: string) => db.prepare(s).all() as Record<string, unknown>[];
   const names = () => all("SELECT name FROM main.sqlite_schema WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").map((r) => String(r.name));
   const count = (t: string) => Number(all(`SELECT count(*) AS n FROM main.${q(t)}`)[0]!.n);
-  const columns = (t: string) => all(`PRAGMA main.table_info(${q(t)})`).map((r) => String(r.name));
+  // Columns for the tiles; an INTEGER PRIMARY KEY is left out, as it is the rowid the tile already shows.
+  const columns = (t: string) => {
+    const info = all(`PRAGMA main.table_info(${q(t)})`);
+    const keys = info.filter((r) => Number(r.pk) > 0);
+    const alias = keys.length === 1 && String(keys[0]!.type).toUpperCase() === "INTEGER" ? keys[0]!.name : null;
+    return info.filter((r) => r.name !== alias).map((r) => String(r.name));
+  };
   const tables = names();
   const before = new Map(tables.map((t) => [t, { rows: count(t), cols: columns(t) }]));
 
@@ -104,7 +110,7 @@ function dryRun(db: DatabaseSync, sql: string): Body {
     try {
       untouched = all(
         `SELECT ${lit(main.t)} AS tbl, rowid AS rid, json_array(${cols.map(q).join(", ")}) AS cells FROM main.${q(main.t)} ` +
-          `WHERE rowid NOT IN (SELECT rid FROM temp.nar_rows WHERE tbl = ${lit(main.t)}) LIMIT 9`,
+          `WHERE rowid NOT IN (SELECT rid FROM temp.nar_rows WHERE tbl = ${lit(main.t)}) ORDER BY rowid LIMIT 9`,
       ).map(row("u"));
     } catch {
       // a WITHOUT ROWID table: no decoys

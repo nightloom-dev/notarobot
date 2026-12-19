@@ -29,7 +29,7 @@ describe("sqlite (AC-10)", () => {
     expect(setOf(f, "affected")).toMatchObject({ unit: "rows", total: 1284 });
     const rows = factsOf(f, "affected") as RowFact[];
     expect(rows).toHaveLength(9);
-    expect(rows[0]).toMatchObject({ table: "customers", rowid: 1, cells: { id: "1", name: "Liam Rossi", email: "liam.rossi.1@example.com", city: "Lyon" } });
+    expect(rows[0]).toMatchObject({ table: "customers", rowid: 1, cells: { name: "Liam Rossi", email: "liam.rossi.1@example.com", city: "Lyon", created_at: expect.any(String) } });
     expect(f.decoys).toEqual([]); // nothing of the table survives
     expect(f.facts.find((x) => x.id === f.typeBack)).toMatchObject({ label: "table", value: "customers" });
   });

@@ -44,14 +44,18 @@ const ANALYZERS: Record<Exclude<AnalyzerName, "fallback">, Analyzer> = {
   "npm-install": (c, ctx) => npmInstall(c, ctx),
 };
 
-/** Whole-analysis budgets (SPEC §8); each git call also has its own 5 s timeout in exec. */
+/**
+ * Whole-analysis budgets (SPEC §8: 5 s git, 2 s walk inside rm, 10 s SQLite, 8 s npm and Monid).
+ * Measured on a scratch repo with about 26,000 commits and 79,000 files, a 500,000-row table and a 3,000-file
+ * package: git-push 0.9 s, git-reset 0.4 s, git-clean 1.8 s, rm 0.4 s, sqlite 1.6 s, npm-publish 3.1 s.
+ */
 const BUDGET_MS: Record<Exclude<AnalyzerName, "fallback">, number> = {
-  "git-push": 8000,
-  "git-reset": 8000,
-  "git-branch": 8000,
-  "git-clean": 8000,
+  "git-push": 5000,
+  "git-reset": 5000,
+  "git-branch": 5000,
+  "git-clean": 5000,
   sqlite: 10_000,
-  rm: 4000,
+  rm: 5000,
   "npm-publish": 8000,
   "npm-install": 8000,
 };

@@ -12,7 +12,7 @@ const scenario: Scenario = {
   command: facts.command.raw,
   facts,
   plan: plan(facts),
-  screen: { program: gitPush.program, choice: { kind: "select-all", tiles } },
+  screen: { program: gitPush.program, choice: { kind: "select-all", tiles }, consequence: "This would delete {who:lost}'s {n:lost} commits" },
   recordedAt: "2026-12-19T15:00:00Z",
   model: "claude-sonnet-5-5",
 };

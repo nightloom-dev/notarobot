@@ -83,8 +83,7 @@ export function createHandler(deps: Deps): (request: Request) => Promise<Respons
 
   /** The model's screen, linted; any failure gives the default screen (SPEC §8). */
   async function screen(facts: Facts, p: Plan, send: Send, signal: AbortSignal): Promise<Done> {
-    const { program: text, choice } = defaultScreen(facts, p);
-    const fallback = { program: text, choice, source: "default" as const };
+    const fallback = { ...defaultScreen(facts, p), source: "default" as const };
     if (mode === "stub") {
       for (let i = 0; i < fallback.program.length; i += STUB_CHUNK) send("delta", { text: fallback.program.slice(i, i + STUB_CHUNK) });
     }
@@ -93,7 +92,7 @@ export function createHandler(deps: Deps): (request: Request) => Promise<Respons
       const timeout = AbortSignal.any([signal, AbortSignal.timeout(MODEL_MS)]);
       const program = await stream(promptFor(brief(facts), p), (text) => send("delta", { text }), timeout);
       const linted = lint(program, facts, p);
-      if (linted.ok) return { program, choice: linted.choice, source: "model" };
+      if (linted.ok) return { program, choice: linted.choice, consequence: linted.consequence, source: "model" };
     } catch {
       // Slow, failed or cut off: the default screen below.
     }

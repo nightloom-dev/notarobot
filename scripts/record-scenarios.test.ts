@@ -18,7 +18,7 @@ describe("record-scenarios, offline", () => {
     expect(scenarios.map((s) => s.slug)).toEqual(CARDS.map((c) => c.slug));
     for (const s of scenarios) {
       const file = Scenario.parse(JSON.parse(readFileSync(join(out, "web/public/scenarios", `${s.slug}.json`), "utf8")));
-      expect(lint(file.screen.program, file.facts, file.plan)).toMatchObject({ ok: true, choice: file.screen.choice });
+      expect(lint(file.screen.program, file.facts, file.plan)).toEqual({ ok: true, choice: file.screen.choice, consequence: file.screen.consequence });
       expect(file.model).toBe("default");
       expect(JSON.stringify(file)).not.toContain(tmpdir());
     }

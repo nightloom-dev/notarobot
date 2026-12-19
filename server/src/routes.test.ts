@@ -62,7 +62,10 @@ describe("POST /api/screen", () => {
     const deltas = got.filter((e) => e.event === "delta").map((e) => e.data.text);
     expect(deltas.length).toBeGreaterThan(1);
     expect(deltas.join("")).toBe(MODEL_PROGRAM);
-    expect(got.at(-1)).toMatchObject({ event: "done", data: { program: MODEL_PROGRAM, source: "model", choice: { kind: "select-all" } } });
+    expect(got.at(-1)).toMatchObject({
+      event: "done",
+      data: { program: MODEL_PROGRAM, source: "model", choice: { kind: "select-all" }, consequence: "This would delete {who:lost}'s {n:lost} commits" },
+    });
     // The model saw the brief only: no author, email or commit subject of the facts.
     const { system, user } = vi.mocked(stream!).mock.calls[0]![0];
     const secret = push.facts.flatMap((f) => (f.kind === "commit" ? [f.author, f.email, f.subject] : []));

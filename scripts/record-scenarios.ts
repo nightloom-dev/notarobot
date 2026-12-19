@@ -49,7 +49,7 @@ async function screenFor(facts: Facts, opts: RecordOptions, slug: string) {
   const program = await streamScreen(promptFor(brief(facts), p), () => (first ||= performance.now() - t0), AbortSignal.timeout(30_000));
   const linted = lint(program, facts, p);
   opts.log?.(`${slug}: first chunk ${Math.round(first)} ms, whole ${Math.round(performance.now() - t0)} ms (U11)`);
-  if (linted.ok) return { p, program, choice: linted.choice, model: SCREEN_MODEL };
+  if (linted.ok) return { p, program, choice: linted.choice, consequence: linted.consequence, model: SCREEN_MODEL };
   opts.log?.(`${slug}: lint failed, default screen kept: ${linted.errors.join("; ")}`);
   return { p, ...fallback };
 }
@@ -66,11 +66,11 @@ export async function recordScenarios(opts: RecordOptions): Promise<Scenario[]> 
       if (found.atRisk === 0) throw new Error(`${card.slug}: nothing at risk`);
       // The temp dir's path means nothing to a reader of the playground.
       const facts: Facts = JSON.parse(JSON.stringify(found).replaceAll(demo.root, "/demo"));
-      const { p, program, choice, model } = await screenFor(facts, opts, card.slug);
+      const { p, program, choice, consequence, model } = await screenFor(facts, opts, card.slug);
       if (facts.analyzer === "fallback") opts.log?.(`${card.slug}: no analyzer yet, recorded as fallback`);
       scenarios.push(Scenario.parse({
         slug: card.slug, title: card.title, command: card.command, facts, plan: p,
-        screen: { program, choice }, recordedAt: new Date().toISOString(), model,
+        screen: { program, choice, consequence }, recordedAt: new Date().toISOString(), model,
       }));
     }
     const dir = join(opts.out, "web/public/scenarios");

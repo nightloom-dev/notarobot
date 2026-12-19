@@ -35,7 +35,7 @@ server/                D  playground API: handle(Request) → Response; health, 
 api/[...route].ts      D  Vercel function: calls server handle(), nothing else
 demo/                  B  make-demo: temp repo with a bare remote and fake authors, shop.db, npm package with a fake .env
 e2e/hook/              C  hook process ⇄ daemon specs      e2e/ui/  E  phone viewport, log, playground, axe
-scripts/               C  verify, scan-bundle · D record-scenarios
+scripts/               C  verify, scan-bundle, demo · D record-scenarios
 docs/                     spec/, architecture/, TASKS.md (lead only) · modules/<module>.md (module owner)
 ```
 

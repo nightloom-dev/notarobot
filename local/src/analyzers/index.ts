@@ -3,6 +3,7 @@
 // Written by stream B.
 import type { AnalyzerName, Classified, Command, Facts } from "../../../packages/core/src/index.ts";
 import type { lookupPackages } from "../../../packages/remote/src/index.ts";
+import { gitBranch } from "./git-branch/index.ts";
 import { gitPush } from "./git-push/index.ts";
 import { gitReset } from "./git-reset/index.ts";
 
@@ -34,7 +35,7 @@ const notYet = (name: string): Analyzer => async () => {
 const ANALYZERS: Record<Exclude<AnalyzerName, "fallback">, Analyzer> = {
   "git-push": (c, ctx) => gitPush(c, ctx.cwd, ctx.signal),
   "git-reset": (c, ctx) => gitReset(c, ctx.cwd, ctx.signal),
-  "git-branch": notYet("git-branch"),
+  "git-branch": (c, ctx) => gitBranch(c, ctx.cwd, ctx.signal),
   "git-clean": notYet("git-clean"),
   sqlite: notYet("sqlite"),
   rm: notYet("rm"),

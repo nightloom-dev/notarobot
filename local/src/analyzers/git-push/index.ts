@@ -1,8 +1,8 @@
 // git push --force / +refspec / --delete / lease (SPEC §5): which commits the remote branch loses,
 // which land and which stay. The remote is read with `ls-remote` (no fetch: a fetch writes refs).
-import type { Command, CommitFact, Fact, NoteCode } from "../../../../packages/core/src/index.ts";
+import type { Command, NoteCode } from "../../../../packages/core/src/index.ts";
 import type { Body } from "../index.ts";
-import { boundary, commits, type Repo, repo, subArgs } from "../git.ts";
+import { boundary, commitBody, commits, type Found, type Repo, repo, subArgs } from "../git.ts";
 
 /** Options whose value is the next word. */
 const VALUE = new Set(["-o", "--push-option", "--repo", "--receive-pack", "--exec"]);
@@ -138,10 +138,7 @@ export async function gitPush(c: Command, cwd: string, signal: AbortSignal): Pro
   const tips = needLs ? await lsRemote(r, remote, forced.map((s) => s.dst)) : new Map<string, string>();
   const you = await r.config("user.email");
 
-  const lost: CommitFact[] = [];
-  const landing: CommitFact[] = [];
-  const staying: CommitFact[] = [];
-  const totals = { lost: 0, landing: 0, staying: 0 };
+  const found: Found = { lost: [], landing: [], staying: [] };
   let unknown = false;
   let shown: string | null = null;
 
@@ -175,37 +172,12 @@ export async function gitPush(c: Command, cwd: string, signal: AbortSignal): Pro
     const range = newTip
       ? [base, `^${newTip}`]
       : [base, "--not", ...(track ? [`--exclude=${track}`] : []), `--exclude=refs/remotes/${remote}/HEAD`, "--all"];
-    const l = await commits(r, range, "c", you);
-    const shared = await boundary(r, range);
-    const k = await commits(r, shared, "k", you);
-    const n = newTip ? await commits(r, [newTip, `^${base}`], "l", you) : { facts: [], total: 0 };
-    lost.push(...l.facts);
-    staying.push(...k.facts);
-    landing.push(...n.facts);
-    totals.lost += l.total;
-    totals.staying += k.total;
-    totals.landing += n.total;
+    found.lost.push(await commits(r, range, "c", you));
+    found.staying.push(await commits(r, await boundary(r, range), "k", you));
+    if (newTip) found.landing.push(await commits(r, [newTip, `^${base}`], "l", you));
   }
 
   if (shown === null) return empty;
-  const sets = [
-    { id: "lost", list: lost, total: totals.lost, prefix: "c" },
-    { id: "landing", list: landing, total: totals.landing, prefix: "l" },
-    { id: "staying", list: staying, total: totals.staying, prefix: "k" },
-  ].map((s) => {
-    const seen = new Set<string>();
-    const list = s.list.filter((f) => !seen.has(f.sha) && seen.add(f.sha)).slice(0, 9);
-    return { ...s, list: list.map((f, i) => ({ ...f, id: `${s.prefix}${i + 1}` })) };
-  });
-  const text: Fact = { id: "t1", kind: "text", label: "branch", value: shown };
-  return {
-    facts: [...sets.flatMap((s) => s.list), text],
-    sets: sets.filter((s) => s.id === "lost" || s.list.length > 0).map((s) => ({ id: s.id, unit: "commits" as const, factIds: s.list.map((f) => f.id), total: s.total })),
-    target: "lost",
-    decoys: sets.filter((s) => s.id !== "lost" && s.list.length > 0).map((s) => s.id),
-    typeBack: "t1",
-    notes: [...notes],
-    severity: "high",
-    atRisk: unknown ? Math.max(1, totals.lost) : totals.lost,
-  };
+  const body = commitBody(found, { id: "t1", kind: "text", label: "branch", value: shown }, [...notes]);
+  return unknown ? { ...body, atRisk: Math.max(1, body.atRisk) } : body;
 }

@@ -1,7 +1,9 @@
 // Git helpers shared by the git analyzers: the words after the subcommand, a runner bound to one
 // repo and signal, and commit samples with their real count.
-import type { Command, CommitFact } from "../../../packages/core/src/index.ts";
+import type { Command, CommitFact, NoteCode, TextFact } from "../../../packages/core/src/index.ts";
 import { git } from "../exec/index.ts";
+import { sample } from "./files.ts";
+import type { Body } from "./index.ts";
 
 /** The words after the git subcommand: `["-f", "origin", "main"]` for `git -C app push -f origin main`. */
 export function subArgs(c: Command): string[] {
@@ -60,4 +62,30 @@ export async function commits(r: Repo, range: string[], prefix: string, you: str
 export async function boundary(r: Repo, range: string[]): Promise<string[]> {
   const out = await r.out(["rev-list", "--boundary", ...range, "--"]);
   return out.split("\n").filter((l) => l.startsWith("-")).map((l) => l.slice(1));
+}
+
+type Commits = Awaited<ReturnType<typeof commits>>;
+/** Commit samples per set, from one or more refs or refspecs. */
+export type Found = { lost: Commits[]; landing: Commits[]; staying: Commits[] };
+
+/**
+ * The body of a commit analyzer: `lost` (target, always present), `landing` and `staying` (decoys,
+ * when not empty), samples merged without repeats and renumbered, `t1` the type-back text fact.
+ */
+export function commitBody(found: Found, text: TextFact, notes: NoteCode[]): Body {
+  const sets = (["lost", "landing", "staying"] as const).map((id) => {
+    const facts = sample(found[id].flatMap((f) => f.facts), { lost: "c", landing: "l", staying: "k" }[id], (f) => f.sha);
+    return { id, facts, total: found[id].reduce((n, f) => n + f.total, 0) };
+  });
+  const shown = sets.filter((s) => s.id === "lost" || s.facts.length > 0);
+  return {
+    facts: [...sets.flatMap((s) => s.facts), text],
+    sets: shown.map((s) => ({ id: s.id, unit: "commits", factIds: s.facts.map((f) => f.id), total: s.total })),
+    target: "lost",
+    decoys: shown.filter((s) => s.id !== "lost").map((s) => s.id),
+    typeBack: text.id,
+    notes,
+    severity: "high",
+    atRisk: sets[0]!.total,
+  };
 }

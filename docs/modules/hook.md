@@ -87,11 +87,11 @@ Before: in the repo, `npm ci && npm link -w local`; `which notarobot` prints a p
 
 | Check | Result | Claude Code version | Date |
 |---|---|---|---|
-| 1 hook fires, `args` spawn | | | |
-| 2 ordinary command passes | | | |
-| 3 `bypassPermissions` | | | |
-| 4 auto mode | | | |
-| 5 `onFailure: "block"` | | | |
+| 1 hook fires, `args` spawn | yes: denied with the not-running reason, remote `main` unchanged (`claude -p`, `--allowedTools Bash`) | 2.1.353 | 2026-12-19 |
+| 2 ordinary command passes | yes: `ls` ran | 2.1.353 | 2026-12-19 |
+| 3 `bypassPermissions` | yes: same deny, remote `main` unchanged | 2.1.353 | 2026-12-19 |
+| 4 auto mode | yes: same deny, remote `main` unchanged | 2.1.353 | 2026-12-19 |
+| 5 `onFailure: "block"` | yes: `ls` blocked, "Executable not found in $PATH" | 2.1.353 | 2026-12-19 |
 | 6 `allow` in auto mode | | | |
-| 7 guard denies the token | | | |
+| 7 guard denies the token | yes: Read denied, "The agent may not talk to its own captcha." | 2.1.353 | 2026-12-19 |
 | 8 context without a decision | | | |

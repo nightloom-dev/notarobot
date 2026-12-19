@@ -49,7 +49,7 @@
     "notes": [],
     "severity": "high",
     "atRisk": 1,
-    "ms": 395
+    "ms": 513
   },
   "plan": {
     "kinds": [
@@ -65,8 +65,9 @@
     "choice": {
       "kind": "type-number",
       "set": "flagged"
-    }
+    },
+    "consequence": "This would install {n:flagged} {what:flagged}"
   },
-  "recordedAt": "2026-12-19T14:25:54.636Z",
+  "recordedAt": "2026-12-19T14:27:43.059Z",
   "model": "default"
 }

@@ -122,7 +122,8 @@ export const Scenario = z.object({
   facts: Facts,
   plan: Plan,
   /** The OpenUI program and what it asks, as `lint` read it. */
-  screen: z.object({ program: z.string(), choice: ScreenChoice }),
+  /** `consequence`: the template the screen states (`fill` it with the facts); optional for screens built before it. */
+  screen: z.object({ program: z.string(), choice: ScreenChoice, consequence: z.string().optional() }),
   recordedAt: time,
   model: z.string(),
 });
@@ -147,7 +148,8 @@ export const PlaygroundEvents = {
   facts: z.object({ facts: Facts, plan: Plan }),
   /** The next chunk of the model's program; the page appends it. `done.program` is the screen to keep. */
   delta: z.object({ text: z.string() }),
-  done: z.object({ program: z.string(), choice: ScreenChoice, source: ScreenSource }),
+  /** The server always sends `consequence`; optional so stand-ins written before it still type-check. */
+  done: z.object({ program: z.string(), choice: ScreenChoice, consequence: z.string().optional(), source: ScreenSource }),
   error: z.object({ code: z.string(), message: z.string() }),
 };
 export type PlaygroundEvent = {

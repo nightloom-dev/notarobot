@@ -89,18 +89,11 @@ export function localLog(limit = 50): LogResponse {
 
 const sentence = (s: string) => (s === "" || /[.!?]$/.test(s) ? s : `${s}.`);
 
-// ponytail: the consequence is read from the program text, as the daemon does; drop when stream D's
-// scenario carries it.
-function consequenceOf(program: string): string {
-  const m = /Challenge\(\s*"(?:[^"\\]|\\.)*"\s*,\s*("(?:[^"\\]|\\.)*")/.exec(program);
-  return m ? (JSON.parse(m[1]!) as string) : "";
-}
-
 /** `answer` checks in the browser with the core's answerKey and check; `log` reads local storage. */
 export function localTools(scenario: Scenario): ToolProvider {
   const { facts, plan, screen } = scenario;
   const key = answerKey(facts, plan, screen.choice);
-  const consequence = sentence(fill(consequenceOf(screen.program), facts));
+  const consequence = sentence(fill(screen.consequence ?? "", facts));
   const target = facts.sets.find((s) => s.id === facts.target);
   const tiles = screen.choice.kind === "select-all" ? screen.choice.tiles.length : 0;
   const shownAt = Date.now();

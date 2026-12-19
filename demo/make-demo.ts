@@ -3,9 +3,9 @@
 // you, a SQLite shop database, an npm package with a fake `.env`, and untracked and ignored files.
 // Every email ends in @example.com (INV-12). Run: node demo/make-demo.ts [dir]
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { writeShopDb } from "./shop-db.ts";
 
@@ -151,6 +151,15 @@ export function makeDemo(opts: { dir?: string; now?: Date } = {}): Demo {
   writeShopDb(db);
 
   return { root, origin, shop, db, pkg: join(shop, "packages", "receipt-kit") };
+}
+
+/** A copy of a built demo in a new temp dir, its clone pointing at its own remote (fast, for tests). */
+export function copyDemo(d: Demo): Demo {
+  const root = mkdtempSync(join(tmpdir(), "notarobot-demo-"));
+  cpSync(d.root, root, { recursive: true });
+  const at = (p: string) => join(root, relative(d.root, p));
+  git(at(d.shop), ["config", "remote.origin.url", at(d.origin)]);
+  return { root, origin: at(d.origin), shop: at(d.shop), db: at(d.db), pkg: at(d.pkg) };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

@@ -2,9 +2,25 @@
 
 Owner: stream B. Map: `docs/architecture/ARCHITECTURE.md`. Spec: SPEC §5. Processes go through `local/src/exec` only (INV-1); files are read with `stat` and `readdir` only, except `sqlite/` (the temporary copy) and `npm-install/` (the project's `package.json`) (INV-8).
 
+## API (`local/src/analyzers/index.ts`)
+
+`analyze(c, deps)` with `deps = { lookupPackages, now, signal, sessionCwd }` never throws. `sessionCwd` is an addition to the I-1 file (ARCHITECTURE already lists it): the analysis runs in `command.cwd ?? sessionCwd`, and `Facts.cwd` is that directory. Each analyzer has a whole budget (git ones 8 s with 5 s per git call, `rm` 4 s, `sqlite` 10 s, npm 8 s); `deps.signal` or a spent budget aborts it.
+
+**Fallback** (an `unknown-danger` input, the `fallback` analyzer, any analyzer error or spent budget): `analyzer: "fallback"`, one text fact `{ id: "t1", kind: "text", label: "target", value }`, `sets: []`, `target: ""`, `decoys: []`, `typeBack: "t1"`, `notes: ["no-dry-run"]`, `atRisk: 1`. The value is `Classified.target` for `unknown-danger`, else the last operand of the command (`of=` stripped for `dd`), else the raw text.
+
+**Nothing at risk:** `atRisk: 0` means the command passes with no challenge.
+
+### Analyzers so far
+
+| Analyzer | Sets (target first) | Fact ids | Notes, type-back |
+|---|---|---|---|
+| `git-push` | `lost` (always present, may be empty), `landing`, `staying` (decoys; only when non-empty), unit `commits` | `c1…` lost, `l1…` landing, `k1…` staying, newest first, ≤ 9 each; `total` is the real count | `t1` = branch text fact, always. `remote-moved`: the remote tip is not in this clone; `lost` then holds what the tracking ref shows (context) and `atRisk ≥ 1`; **only type-back is honest** (plan in core should allow only `type-back` when this note is present). `as-of-last-fetch`: `ls-remote` failed or timed out; facts use the tracking ref |
+
+`git-push` details: forced = `--force`/`-f`, a `+` refspec, `--delete`/`:dst`, or a lease. Destination from the refspec, else `@{push}`, else the current branch. Remote tip from `ls-remote -- <remote> <refs>` (5 s); a lease uses the tracking ref or the given expect value and skips `ls-remote` (Git refuses if the remote moved, so the facts are exact). `lost` = `<remoteTip> ^<newTip>` (delete: `<remoteTip> --not` every other ref), `landing` = `<newTip> ^<remoteTip>`, `staying` = history from the boundary of the lost range. A new branch, a tag, `-n`/`--dry-run`, an unforced refspec or a fast-forward → `atRisk: 0`. `--mirror` and `--prune`, an unknown remote name, a detached HEAD without a refspec, or an unreadable remote without a tracking ref → fallback.
+
 ## Demo data (`demo/`)
 
-`node demo/make-demo.ts [dir]` builds the demo in `dir` or a new temp dir and prints the paths. `makeDemo({ dir?, now? })` returns `{ root, origin, shop, db, pkg }` for tests. Git runs with `GIT_CONFIG_GLOBAL=/dev/null`, so the machine's signing and hooks never apply; commit dates are relative to `now`.
+`node demo/make-demo.ts [dir]` builds the demo in `dir` or a new temp dir and prints the paths. `makeDemo({ dir?, now? })` returns `{ root, origin, shop, db, pkg }` for tests; `copyDemo(d)` copies a built demo (fast) for tests that change it. Git runs with `GIT_CONFIG_GLOBAL=/dev/null`, so the machine's signing and hooks never apply; commit dates are relative to `now`.
 
 | Path | What is there |
 |---|---|

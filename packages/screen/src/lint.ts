@@ -4,7 +4,7 @@
 // never shown; the default screen takes its place.
 import { createParser, parseExpression, split, tokenize, walkAST } from "@openuidev/lang-core";
 import type { ASTNode } from "@openuidev/lang-core";
-import type { Facts, Kind, Plan, ScreenChoice } from "../../core/src/index.ts";
+import { fill, type Facts, type Kind, type Plan, type ScreenChoice } from "../../core/src/index.ts";
 import { library, MAX_TEXT, ROOT } from "./library.ts";
 
 /** `consequence`: the Challenge's consequence template as written; `fill(consequence, facts)` gives the sentence. */
@@ -91,7 +91,8 @@ export function lint(program: string, facts: Facts, plan: Plan): LintResult {
     if (/[{}]/.test(rest)) errors.push(`${where}: unknown placeholder in ${JSON.stringify(value)}`);
     if (DIGIT.test(rest)) errors.push(`${where}: digit in text ${JSON.stringify(value)}`);
     if (URL_LIKE.test(rest)) errors.push(`${where}: URL in text ${JSON.stringify(value)}`);
-    if (value.length > arg.text) errors.push(`${where}: text over ${arg.text} characters`);
+    // Measured as the human reads it: placeholders filled from the facts.
+    if ((arg.placeholders ? fill(value, facts) : value).length > arg.text) errors.push(`${where}: text over ${arg.text} characters`);
   };
 
   const checkCall = (node: Comp) => {

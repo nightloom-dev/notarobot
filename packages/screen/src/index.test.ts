@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { plan } from "../../core/src/index.ts";
+import { fill, plan } from "../../core/src/index.ts";
 import { CASES, GIT_PUSH, NPM_PUBLISH, SQLITE } from "./fixtures/facts.ts";
 import { createLibrary, createParser } from "@openuidev/lang-core";
 import { components, defaultScreen, EXAMPLE, lint, LOG_SCREEN, logComponents, promptFor, ROOT, screenSystemPrompt, TOOLS } from "./index.ts";
@@ -121,12 +121,14 @@ describe("lint (AC-15)", () => {
     expect(errorsOf(`${ok}\n${"x".repeat(2000)}`).join()).toMatch(/over 2000 characters/);
   });
 
-  it("holds the Challenge text limits to the character: title 70, consequence 90 with placeholders counted", () => {
+  it("holds the Challenge text limits to the character: title 70, consequence 90 as filled", () => {
     const consequence = "This would delete {who:lost}'s {n:lost} commits";
     const sized = (len: number) => `${consequence}${" and nothing brings them back".repeat(4)}`.slice(0, len);
-    expect(errorsOf(swap(ok, consequence, sized(90)))).toEqual([]);
-    expect(sized(91)).toHaveLength(91);
-    expect(errorsOf(swap(ok, consequence, sized(91)))).toEqual(["Challenge: text over 90 characters"]);
+    // Template over 90, filled text ("This would delete Maria's 3 commits…") exactly 90: passes.
+    expect(fill(sized(102), GIT_PUSH.facts)).toHaveLength(90);
+    expect(errorsOf(swap(ok, consequence, sized(102)))).toEqual([]);
+    expect(fill(sized(103), GIT_PUSH.facts)).toHaveLength(91);
+    expect(errorsOf(swap(ok, consequence, sized(103)))).toEqual(["Challenge: text over 90 characters"]);
     const title = "Select all commits you are about to destroy";
     const titled = (len: number) => `${title}${" before the push goes out".repeat(3)}`.slice(0, len);
     expect(errorsOf(swap(ok, title, titled(70)))).toEqual([]);
@@ -156,7 +158,7 @@ describe("promptFor", () => {
       "Hard limit: unit at most 20 characters",
       "Hard limit: label at most 40 characters",
       "Hard limit: text at most 80 characters",
-      "Challenge title 70; Challenge consequence 90",
+      "Challenge title 70; Challenge consequence 90, where a placeholder counts as its filled value",
       "the whole program 2000",
     ]) expect(screenSystemPrompt).toContain(line);
   });

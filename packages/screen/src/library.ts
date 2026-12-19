@@ -11,8 +11,9 @@ const spec = <T extends z.ZodObject>(name: string, description: string, props: T
   defineComponent({ name, description, props, component: null });
 
 /**
- * Hard text limits in characters, counted as written (a placeholder such as `{what:unrecoverable}`
- * counts in full). The zod schemas, the component descriptions the prompt shows and lint all use them.
+ * Hard text limits in characters, of the text the human reads: lint fills the consequence's
+ * placeholders before measuring. The zod schemas, the component descriptions the prompt shows and
+ * lint all use them.
  */
 export const MAX_TEXT = { title: 70, consequence: 90, unit: 20, label: 40, note: 80 } as const;
 
@@ -61,7 +62,7 @@ export const Note = spec(
 
 export const Challenge = spec(
   "Challenge",
-  `The root: the I'm-not-a-robot header, timer, strikes, title, body, Verify and Stop buttons. Hard limits: title at most ${MAX_TEXT.title} characters; consequence at most ${MAX_TEXT.consequence} characters counted as written, every placeholder in full.`,
+  `The root: the I'm-not-a-robot header, timer, strikes, title, body, Verify and Stop buttons. Hard limits: title at most ${MAX_TEXT.title} characters; consequence at most ${MAX_TEXT.consequence} characters once its placeholders are filled.`,
   z.object({
     title: z.string().max(MAX_TEXT.title).describe("The question, no digits"),
     consequence: z

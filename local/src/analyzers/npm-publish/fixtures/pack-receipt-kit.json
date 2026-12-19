@@ -1,0 +1,36 @@
+[
+  {
+    "id": "receipt-kit@1.4.0",
+    "name": "receipt-kit",
+    "version": "1.4.0",
+    "size": 401,
+    "unpackedSize": 344,
+    "shasum": "72431072baf322962476057dda8bbd2854a01f1d",
+    "integrity": "sha512-A4FXiAGPbuEjo+hYgxON68db2HtC8liQ6D9fZg6UzcWww6mVrgW+SQkmXH9IG8mEAqNwmhn77SL9gbgK+HbGnQ==",
+    "filename": "receipt-kit-1.4.0.tgz",
+    "files": [
+      {
+        "path": ".env",
+        "size": 41,
+        "mode": 420
+      },
+      {
+        "path": "README.md",
+        "size": 35,
+        "mode": 420
+      },
+      {
+        "path": "index.js",
+        "size": 124,
+        "mode": 420
+      },
+      {
+        "path": "package.json",
+        "size": 144,
+        "mode": 420
+      }
+    ],
+    "entryCount": 4,
+    "bundled": []
+  }
+]

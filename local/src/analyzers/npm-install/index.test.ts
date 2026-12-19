@@ -1,11 +1,11 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import type { PackageFact } from "../../../../packages/core/src/index.ts";
+import { type PackageFact, plan } from "../../../../packages/core/src/index.ts";
 import { factsOf, type Lookup, NOW, run, useDemo } from "../fixtures/kit.ts";
 import { packageNames } from "./index.ts";
 
-const { fresh } = useDemo();
+const { shared, fresh } = useDemo();
 afterEach(() => delete process.env.MONID_MAX_COST_USD);
 
 const pkg = (name: string, extra: Partial<PackageFact> = {}): PackageFact => ({
@@ -26,6 +26,7 @@ const KNOWN: Record<string, PackageFact> = {
   crossenv: pkg("crossenv", { latest: "0.0.2-security", holding: true, weeklyDownloads: 40, flaggedIssues: 3, monidUsd: 0.0024 }),
   zod: pkg("zod"),
   express: pkg("express"),
+  "cross-env": pkg("cross-env"),
   "fresh-pkg": pkg("fresh-pkg", { createdAt: new Date(NOW.getTime() - 5 * 86_400_000).toISOString() }),
   "tiny-hook": pkg("tiny-hook", { weeklyDownloads: 12, installScripts: true }),
 };
@@ -52,6 +53,16 @@ describe("npm install (AC-13)", () => {
     expect(factsOf(f, "fine").map((p) => p.id)).toEqual(["npm:zod"]);
     expect(factsOf(f, "installed").map((p) => p.id)).toEqual(["npm:express"]);
     expect(new Set(f.facts.map((x) => x.id)).size).toBe(f.facts.length);
+  });
+
+  it("in the demo shop, crossenv sits next to cross-env, express and zod; alone it is typed back", async () => {
+    const f = await run("npm-install", "npm install crossenv", shared.shop, fake().lookup);
+    expect(factsOf(f, "flagged").map((p) => p.id)).toEqual(["npm:crossenv"]);
+    expect(factsOf(f, "installed").map((p) => p.id)).toEqual(["npm:cross-env", "npm:express", "npm:zod"]);
+    expect(plan(f).kinds).toEqual(["select-all"]);
+    const alone = await run("npm-install", "npm install crossenv", shared.root, fake().lookup);
+    expect(alone.facts.find((x) => x.id === alone.typeBack)).toEqual({ id: "t1", kind: "text", label: "target", value: "crossenv" });
+    expect(plan(alone).kinds).toEqual(["type-back"]);
   });
 
   it("young packages and barely used ones with install scripts are flagged", async () => {

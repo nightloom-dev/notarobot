@@ -18,6 +18,14 @@ export const CAST = {
   you: { name: "Alex Morgan", email: "alex.morgan@example.com" },
 } satisfies Record<string, Person>;
 
+/** The shop's package.json: its dependencies are the decoys of `npm install crossenv` (a typo of cross-env). */
+const SHOP_PACKAGE = {
+  name: "shop",
+  private: true,
+  scripts: { start: "cross-env NODE_ENV=production node src/server.js" },
+  dependencies: { "cross-env": "^7.0.3", express: "^5.1.0", zod: "^4.1.0" },
+};
+
 export type Demo = { root: string; origin: string; shop: string; db: string; pkg: string };
 
 const HOUR = 3_600_000;
@@ -71,7 +79,7 @@ export function makeDemo(opts: { dir?: string; now?: Date } = {}): Demo {
 
   // Older shared history: on origin/main and on the local main.
   commit(seed, now, dev, 40 * 24, "Initial shop skeleton", {
-    "package.json": `${JSON.stringify({ name: "shop", private: true, scripts: { start: "node src/server.js" } }, null, 2)}\n`,
+    "package.json": `${JSON.stringify(SHOP_PACKAGE, null, 2)}\n`,
     "README.md": "# Shop\n\nA small web shop: catalogue, cart, checkout, receipts.\n",
     ".gitignore": "node_modules/\ndist/\n*.db\n*.log\n*.cache\n.env\n",
     "src/server.js": js("server", 'import http from "node:http";\nhttp.createServer((req, res) => res.end("shop")).listen(8080);'),

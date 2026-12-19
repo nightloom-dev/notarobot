@@ -1,6 +1,6 @@
 import type { AnalyzerName } from "../command.ts";
 import type { Answer, AnswerKey, Check, Kind, Plan, ScreenChoice } from "../challenge.ts";
-import type { Facts, FactSet } from "../facts.ts";
+import type { Facts, FactSet, PackageFact } from "../facts.ts";
 
 /** Kinds each analyzer allows, best first (SPEC §5 "Kinds allowed"). */
 const KINDS: Record<AnalyzerName, Kind[]> = {
@@ -14,6 +14,20 @@ const KINDS: Record<AnalyzerName, Kind[]> = {
   "npm-install": ["select-all"],
   fallback: ["type-back"],
 };
+
+const DAY_MS = 86_400_000;
+
+/**
+ * The npm-install target rule (SPEC §5), shared by the analyzer and the playground server: a package
+ * npm knows that is a security holding version, was created in the 30 days before `now` (ms), or has
+ * install scripts with under 100 weekly downloads. Unknown downloads do not flag.
+ */
+export function flaggedPackage(p: PackageFact, now: number): boolean {
+  if (!p.exists) return false;
+  const young = p.createdAt !== undefined && now - Date.parse(p.createdAt) <= 30 * DAY_MS;
+  const quietWithScripts = p.installScripts && p.weeklyDownloads !== undefined && p.weeklyDownloads < 100;
+  return p.holding || young || quietWithScripts;
+}
 
 const set = (facts: Facts, id: string): FactSet | undefined => facts.sets.find((s) => s.id === id);
 

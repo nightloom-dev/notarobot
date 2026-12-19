@@ -25,12 +25,12 @@ Interface additions (additive, stream E's own files): `FactsProvider` takes an o
 
 ## U8 (M1): OpenUI tool wiring in react-lang 1.3.1 — works
 
-Checked 19.12 in Chromium with the canonical program of SPEC §7.1 (`src/views/fixtures/git-push.json`), our library and the live client, against the fake daemon (`e2e/ui/challenge.spec.ts`, AC-18 test):
+Checked 19.12 in Chromium with the canonical program of SPEC §7.1 (`e2e/ui/fixtures/git-push.json`), our library and the live client, against the fake daemon (`e2e/ui/challenge.spec.ts`, AC-18 test):
 
 - `$picked = []` and `TileGrid(…, $picked)`: the `picked` prop arrives as a reactive binding; `useStateField("picked", props.picked)` reads and writes `$picked` (tiles toggle, `aria-pressed` follows).
 - `answer = Mutation("answer", {picked: $picked})` and `Challenge(…, Action([@Run(answer)]), answer)`: Verify calls `useTriggerAction()("Verify", undefined, props.submit)`; the runtime evaluates `{picked: $picked}` at that moment and calls `toolProvider.answer({ picked: ["c1", "c2"] })`. The fake daemon received exactly `{ "picked": ["c1", "c2"] }`.
 - The `result` prop is the mutation state `{ status: "idle" | "loading" | "success" | "error", data?, error? }`; on success `data` is the tool's return (`AnswerResult`), and the card shows `data.message`. A thrown tool error gives `status: "error"`.
-- The parser takes the program with zero errors and finds one mutation statement, `answer` (`src/views/index.test.ts`).
+- The parser takes the program with zero errors and finds one mutation statement, `answer` (`src/views/index.test.ts`, program inline).
 
 Cut 1 of TASKS.md is not needed.
 
@@ -42,5 +42,5 @@ Cut 1 of TASKS.md is not needed.
 ## Checks
 
 - Unit: `npx vitest run web` (reducer of SSE events; the library parses the canonical program).
-- UI, against the fake daemon (`e2e/ui/fake-daemon.ts`: serves the live `web/dist`, pairs with a cookie, streams pushed events, records answers): `npm run build -w web && npx playwright test -c e2e/ui`. Ports 5284 and 5285 (one per worker, `workers: 2`). The `@look` test saves screenshots of every state at 390, 834 and 1440 px to `test-results/` and runs axe on each (no serious or critical violations).
+- UI, against the fake daemon (`e2e/ui/fixtures/fake-daemon.ts`: serves the live `web/dist`, pairs with a cookie, streams pushed events, records answers): `npm run build -w web && npx playwright test -c e2e/ui`. Ports 5284 and 5285 (one per worker, `workers: 2`). The `@look` test saves screenshots of every state at 390, 834 and 1440 px to `test-results/` and runs axe on each (no serious or critical violations).
 - The root `playwright.config.ts` also picks up `e2e/ui/*.spec.ts` in its `pixel` and `iphone` projects; those specs start their own fake daemon and do not use the root web servers.

@@ -1,7 +1,7 @@
 // AC-18 and AC-19, the phone's half, against the fake daemon; U8 (the answer mutation's arguments
 // reach the toolProvider) and the waiting, queue, cancelled, expired, unpaired and offline states.
 import { expect, type Page } from "@playwright/test";
-import { challenge, gitPush, test, TOKEN, type FakeDaemon } from "./fake-daemon.ts";
+import { challenge, gitPush, test, TOKEN, type FakeDaemon } from "./fixtures/fake-daemon.ts";
 
 const TITLE = "Select all commits you are about to destroy";
 

@@ -3,7 +3,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
-// Stream E's UI checks against the fake daemon (fake-daemon.ts), without the root config's web
+// Stream E's UI checks against the fake daemon (fixtures/fake-daemon.ts), without the root config's web
 // servers: each worker serves web/dist itself on 5284 + its index (5284, 5285). Build first:
 // `npm run build -w web && npx playwright test -c e2e/ui`.
 const cache = join(homedir(), ".cache/ms-playwright");

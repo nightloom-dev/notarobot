@@ -6,18 +6,16 @@ import { readFileSync, statSync } from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { AnswerResult, ChallengeView, DaemonEvent, Facts, LogResponse } from "../../packages/api/src/index.ts";
+import type { AnswerResult, ChallengeView, DaemonEvent, Facts, LogResponse } from "../../../packages/api/src/index.ts";
+import gitPushJson from "./git-push.json" with { type: "json" };
 
-const ROOT = fileURLToPath(new URL("../..", import.meta.url));
+const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 const DIST = join(ROOT, "web/dist");
 export const TOKEN = "pair-token-for-tests";
 const COOKIE = "notarobot=paired-session";
 
-/** The git-push facts and canonical program the web's own tests use. */
-export const gitPush = JSON.parse(readFileSync(join(ROOT, "web/src/views/fixtures/git-push.json"), "utf8")) as {
-  facts: Facts;
-  program: string;
-};
+/** Demo-like git-push facts (Maria's 3 commits are lost) and the canonical program of SPEC 7.1. */
+export const gitPush = gitPushJson as { facts: Facts; program: string };
 
 /** A challenge as the daemon first sends it: facts read, screen not written yet. */
 export function challenge(id: string, over: Partial<ChallengeView> = {}): ChallengeView {

@@ -3,7 +3,7 @@
 // Run: npx playwright test -c e2e/ui --grep @look
 import AxeBuilder from "@axe-core/playwright";
 import { expect } from "@playwright/test";
-import { challenge, gitPush, test, TOKEN } from "./fake-daemon.ts";
+import { challenge, gitPush, test, TOKEN } from "./fixtures/fake-daemon.ts";
 
 test("live states @look", async ({ page, daemon }, info) => {
   test.setTimeout(90_000);

@@ -1,0 +1,180 @@
+/* The shell: top bar, page, the honest states, and the command panel beside the challenge. */
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 56px;
+  padding: 0 max(16px, env(safe-area-inset-left));
+  border-bottom: 1px solid var(--line);
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 620;
+  letter-spacing: -0.015em;
+}
+
+.logo-box {
+  color: var(--accent);
+}
+
+.topbar-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--idle);
+}
+
+.status[data-state="open"] .status-dot {
+  background: var(--ok);
+}
+
+.status[data-state="unpaired"] .status-dot,
+.status[data-state="offline"] .status-dot {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--idle);
+}
+
+.queue {
+  padding: 3px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--text);
+}
+
+.page {
+  flex: 1;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 14px 12px calc(24px + env(safe-area-inset-bottom));
+}
+
+/* ---- states ---- */
+.state {
+  max-width: 460px;
+  margin: 9vh auto 0;
+}
+
+.state-mark {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--text-2);
+}
+
+.state-mark:has(> .checkbox) {
+  width: auto;
+  height: auto;
+  border: 0;
+  background: none;
+  place-items: start;
+}
+
+.state-mark > svg {
+  width: 26px;
+  height: 26px;
+}
+
+.state-title {
+  font-size: 28px;
+  line-height: 1.15;
+  font-weight: 640;
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+}
+
+.state-text {
+  margin-top: 12px;
+  color: var(--text-2);
+}
+
+.state-text code {
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.92em;
+}
+
+.verdict {
+  margin-top: 4px;
+  padding-left: 14px;
+  border-left: 2px solid var(--idle);
+}
+
+.verdict[data-status="allowed"] {
+  border-color: var(--ok);
+}
+
+.verdict[data-status="denied"] {
+  border-color: var(--accent);
+}
+
+.verdict .state-text {
+  margin-top: 8px;
+}
+
+.verdict .command-line {
+  margin-top: 10px;
+}
+
+.btn-arm {
+  width: 100%;
+  margin-top: 28px;
+}
+
+.armed {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 28px;
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.armed svg {
+  width: 16px;
+  height: 16px;
+}
+
+@media (min-width: 720px) {
+  .page {
+    padding: 28px 24px 40px;
+  }
+}
+
+@media (min-width: 1040px) {
+  .topbar {
+    padding: 0 28px;
+  }
+}

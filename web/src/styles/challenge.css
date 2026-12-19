@@ -1,0 +1,133 @@
+/* The challenge card and its tiles. */
+.challenge {
+  overflow: clip;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.challenge-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.challenge-robot {
+  font-weight: 560;
+}
+
+.challenge-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.clock {
+  color: var(--text-2);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.clock[data-low="true"] {
+  color: var(--text);
+}
+
+.strikes {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.strike {
+  width: 13px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line-strong);
+}
+
+.strike[data-used="true"] {
+  background: var(--accent);
+}
+
+.challenge-content {
+  padding: 16px 12px 6px;
+}
+
+.challenge-title {
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 640;
+  letter-spacing: -0.024em;
+  text-wrap: balance;
+}
+
+.challenge-detail {
+  margin-top: 8px;
+  color: var(--text-2);
+}
+
+.challenge-body {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.challenge-message {
+  min-height: 21px;
+  margin: 12px 2px 4px;
+  font-size: 14px;
+}
+
+.challenge-message[data-tone="stop"] {
+  color: var(--accent-text);
+}
+
+.challenge-message[data-tone="ok"] {
+  color: var(--ok);
+}
+
+.challenge-message[data-tone="idle"] {
+  color: var(--text-3);
+}
+
+.challenge-actions {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.challenge-actions:has(> :only-child) {
+  grid-template-columns: 1fr;
+}
+
+.challenge-actions .btn {
+  min-height: 48px;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+
+@media (min-width: 720px) {
+  .challenge-head {
+    padding: 14px 18px;
+  }
+
+  .challenge-content {
+    padding: 22px 18px 8px;
+  }
+
+  .challenge-title {
+    font-size: 25px;
+  }
+
+  .challenge-actions {
+    padding: 14px 18px 18px;
+  }
+
+}

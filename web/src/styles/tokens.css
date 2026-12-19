@@ -1,0 +1,191 @@
+/* Tokens and base. Dark, neutrals tinted toward the accent, one accent: signal orange (SPEC §13).
+   Orange marks only what is at stake: target tiles after a wrong answer, strikes, the Stop button. */
+:root {
+  --bg: #0e0d0c;
+  --surface: #161412;
+  --surface-2: #1d1a17;
+  --surface-3: #25211d;
+  --line: #2b2723;
+  --line-strong: #3d3731;
+  --text: #f1ede8;
+  --text-2: #b4aba2;
+  --text-3: #938a81;
+  --accent: #ee6a24;
+  --accent-text: #ff8a4c;
+  --accent-ink: #1a0b03;
+  --accent-soft: rgb(238 106 36 / 0.12);
+  --accent-line: rgb(238 106 36 / 0.55);
+  --ok: #5bb27e;
+  --ok-soft: rgb(91 178 126 / 0.12);
+  --idle: #8d857d;
+
+  --font: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --mono: "Geist Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --r-sm: 6px;
+  --r: 10px;
+  --r-lg: 14px;
+  --tap: 44px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
+#root {
+  min-height: 100dvh;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+code,
+kbd,
+.mono {
+  font-family: var(--mono);
+  font-feature-settings: "zero" 1;
+}
+
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* The hand-drawn tick: one uneven stroke that draws itself. */
+.tick path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 30;
+  stroke-dashoffset: 30;
+}
+
+.tick[data-drawn="true"] path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 360ms var(--ease);
+}
+
+.checkbox {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 7px;
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.checkbox[data-checked="true"] {
+  border-color: var(--text-2);
+}
+
+.checkbox .tick {
+  width: 82%;
+  height: 82%;
+  overflow: visible;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--tap);
+  padding: 0 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  background: var(--surface-2);
+  font-weight: 560;
+  letter-spacing: -0.005em;
+  transition: background 120ms, border-color 120ms, opacity 120ms;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--surface-3);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+}
+
+.btn-primary {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #fff;
+}
+
+.btn-stop {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.btn-stop:hover:not(:disabled) {
+  background: #f57a37;
+}
+
+.btn svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

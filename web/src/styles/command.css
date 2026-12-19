@@ -1,0 +1,137 @@
+/* The command panel: what the agent typed and what the dry run read, beside or above the challenge. */
+.challenge-layout {
+  display: grid;
+  gap: 14px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.command-panel {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-3);
+  font-size: 12.5px;
+}
+
+.eyebrow svg {
+  width: 14px;
+  height: 14px;
+}
+
+.command-cwd {
+  display: none;
+  overflow: hidden;
+  color: var(--text-3);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.command-line {
+  margin: 0;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: #0a0908;
+  font-size: 13.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.command-line > span {
+  color: var(--text-3);
+}
+
+.command-sets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-3);
+  font-size: 12.5px;
+}
+
+.command-sets > li {
+  padding: 2px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.command-sets b {
+  color: var(--text-2);
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+}
+
+.command-sets [data-target="true"] {
+  border-color: var(--line-strong);
+}
+
+.command-sets [data-target="true"] b {
+  color: var(--text);
+}
+
+.command-sets > .command-unit {
+  padding: 0 2px;
+  border: 0;
+}
+
+.command-notes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.command-foot {
+  display: none;
+  color: var(--text-3);
+  font-size: 11.5px;
+}
+
+.inline-error {
+  margin-top: 10px;
+  color: var(--accent-text);
+  font-size: 14px;
+}
+
+@media (min-width: 720px) {
+  .command-cwd,
+  .command-foot {
+    display: block;
+  }
+}
+
+@media (min-width: 1040px) {
+  .challenge-layout {
+    grid-template-columns: minmax(280px, 380px) minmax(0, 580px);
+    justify-content: center;
+    align-items: start;
+    gap: 48px;
+    max-width: none;
+    margin-top: 24px;
+  }
+
+  .command-panel {
+    position: sticky;
+    top: 28px;
+    gap: 12px;
+    padding-top: 6px;
+  }
+
+  .command-line {
+    font-size: 14.5px;
+  }
+}

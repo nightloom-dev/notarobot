@@ -3,6 +3,9 @@
 import type { AnswerResult, ChallengeView, PlaygroundEvent, PlaygroundEvents, Scenario } from "@notarobot/api";
 import type { z } from "zod";
 
+/** What one challenge looks like on the phone (re-exported: screens read the wire types through live). */
+export type { ChallengeView };
+
 /** The `toolProvider` the OpenUI `Renderer` gets: `answer` (Mutation) and `log` (Query). */
 export type ToolProvider = Record<string, (args: Record<string, unknown>) => Promise<unknown>>;
 
@@ -27,9 +30,9 @@ export type DaemonClient = {
 };
 
 /** Connects to the daemon that served this page (same origin, paired cookie). */
-export function connectDaemon(): DaemonClient {
-  throw new Error("not implemented: E");
-}
+export { connectDaemon } from "./daemon.ts";
+/** The challenge on screen: the first one still open, or null. */
+export { current as currentChallenge } from "./state.ts";
 
 export type ScenarioCard = Pick<Scenario, "slug" | "title" | "command">;
 

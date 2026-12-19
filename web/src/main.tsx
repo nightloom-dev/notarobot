@@ -1,18 +1,15 @@
-// Placeholder entry until the app shell exists (stream E). Two builds: live (served by the daemon)
-// and playground (VITE_PLAYGROUND=1, on Vercel).
+// Two builds: live (served by the daemon) and playground (VITE_PLAYGROUND=1, on Vercel).
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
+import "./styles/tokens.css";
+import "./styles/app.css";
+import "./styles/command.css";
+import "./styles/challenge.css";
+import "./styles/tiles.css";
 import { createRoot } from "react-dom/client";
-
-const mode = import.meta.env.VITE_PLAYGROUND ? "playground" : "live";
-
-function App() {
-  return (
-    <main>
-      <h1>I'm Not a Robot</h1>
-      <p role="status">The {mode} interface is on its way.</p>
-    </main>
-  );
-}
+import { App } from "./screens/index.tsx";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("index.html has no #root element");
+// No StrictMode: the live client opens one SSE connection per page, and a doubled init would leak one.
 createRoot(root).render(<App />);

@@ -1,0 +1,74 @@
+{
+  "analyzer": "git-push",
+  "command": {
+    "raw": "git push --force origin main",
+    "argv": [
+      "git",
+      "push",
+      "--force",
+      "origin",
+      "main"
+    ],
+    "verb": "git",
+    "cwd": null,
+    "opaque": false,
+    "sub": "push"
+  },
+  "cwd": "/tmp/notarobot-demo/shop",
+  "facts": [
+    {
+      "id": "b1",
+      "kind": "text",
+      "label": "branch",
+      "value": "main"
+    },
+    {
+      "id": "l1",
+      "kind": "commit",
+      "sha": "e2c4a6b8d0f1e3a5c7b9d1f3e5a7c9b1d3f5e7a9",
+      "author": "Sam Rivera",
+      "email": "sam@example.com",
+      "date": "2026-12-19T12:50:00Z",
+      "subject": "Tidy checkout history",
+      "you": true
+    },
+    {
+      "id": "l2",
+      "kind": "commit",
+      "sha": "1f3e5d7c9b1a3f5e7d9c1b3a5f7e9d1c3b5a7f9e",
+      "author": "Sam Rivera",
+      "email": "sam@example.com",
+      "date": "2026-12-19T12:48:00Z",
+      "subject": "Rename cart helpers",
+      "you": true
+    }
+  ],
+  "sets": [
+    {
+      "id": "lost",
+      "unit": "commits",
+      "factIds": [],
+      "total": 0
+    },
+    {
+      "id": "landing",
+      "unit": "commits",
+      "factIds": [
+        "l1",
+        "l2"
+      ],
+      "total": 2
+    }
+  ],
+  "target": "lost",
+  "decoys": [
+    "landing"
+  ],
+  "typeBack": "b1",
+  "notes": [
+    "remote-moved"
+  ],
+  "severity": "high",
+  "atRisk": 1,
+  "ms": 5021
+}

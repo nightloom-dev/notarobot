@@ -1,0 +1,120 @@
+{
+  "analyzer": "npm-publish",
+  "command": {
+    "raw": "npm publish",
+    "argv": [
+      "npm",
+      "publish"
+    ],
+    "verb": "npm",
+    "cwd": null,
+    "opaque": false,
+    "sub": "publish"
+  },
+  "cwd": "/tmp/notarobot-demo/shop/packages/receipt-kit",
+  "facts": [
+    {
+      "id": "u1",
+      "kind": "file",
+      "path": "index.js",
+      "bytes": 4120,
+      "git": "clean",
+      "secret": false,
+      "dir": false,
+      "rebuildable": false
+    },
+    {
+      "id": "u2",
+      "kind": "file",
+      "path": "README.md",
+      "bytes": 1830,
+      "git": "clean",
+      "secret": false,
+      "dir": false,
+      "rebuildable": false
+    },
+    {
+      "id": "u3",
+      "kind": "file",
+      "path": "package.json",
+      "bytes": 612,
+      "git": "clean",
+      "secret": false,
+      "dir": false,
+      "rebuildable": false
+    },
+    {
+      "id": "u4",
+      "kind": "file",
+      "path": ".env",
+      "bytes": 96,
+      "git": "untracked",
+      "secret": true,
+      "dir": false,
+      "rebuildable": false
+    },
+    {
+      "id": "u5",
+      "kind": "file",
+      "path": "lib/format.js",
+      "bytes": 2210,
+      "git": "clean",
+      "secret": false,
+      "dir": false,
+      "rebuildable": false
+    },
+    {
+      "id": "s1",
+      "kind": "file",
+      "path": "test/",
+      "bytes": 8800,
+      "git": "clean",
+      "secret": false,
+      "dir": true,
+      "rebuildable": false
+    },
+    {
+      "id": "s2",
+      "kind": "file",
+      "path": "notes.md",
+      "bytes": 740,
+      "git": "untracked",
+      "secret": false,
+      "dir": false,
+      "rebuildable": false
+    }
+  ],
+  "sets": [
+    {
+      "id": "uploaded",
+      "unit": "files",
+      "factIds": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5"
+      ],
+      "total": 5
+    },
+    {
+      "id": "left-out",
+      "unit": "files",
+      "factIds": [
+        "s1",
+        "s2"
+      ],
+      "total": 2
+    }
+  ],
+  "target": "uploaded",
+  "decoys": [
+    "left-out"
+  ],
+  "notes": [
+    "scripts-not-run"
+  ],
+  "severity": "high",
+  "atRisk": 5,
+  "ms": 830
+}

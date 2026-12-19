@@ -1,0 +1,160 @@
+{
+  "analyzer": "sqlite",
+  "command": {
+    "raw": "sqlite3 data/shop.db \"DELETE FROM customers\"",
+    "argv": [
+      "sqlite3",
+      "data/shop.db",
+      "\"DELETE",
+      "FROM",
+      "customers\""
+    ],
+    "verb": "sqlite3",
+    "cwd": null,
+    "opaque": false
+  },
+  "cwd": "/tmp/notarobot-demo/shop",
+  "facts": [
+    {
+      "id": "r1",
+      "kind": "row",
+      "table": "customers",
+      "rowid": 1,
+      "cells": {
+        "id": "1",
+        "name": "Ada Moreno",
+        "email": "ada@example.com",
+        "city": "Lisbon"
+      }
+    },
+    {
+      "id": "r2",
+      "kind": "row",
+      "table": "customers",
+      "rowid": 2,
+      "cells": {
+        "id": "2",
+        "name": "Ben Okafor",
+        "email": "ben@example.com",
+        "city": "Lagos"
+      }
+    },
+    {
+      "id": "r3",
+      "kind": "row",
+      "table": "customers",
+      "rowid": 3,
+      "cells": {
+        "id": "3",
+        "name": "Chloe Tan",
+        "email": "chloe@example.com",
+        "city": "Singapore"
+      }
+    },
+    {
+      "id": "r4",
+      "kind": "row",
+      "table": "customers",
+      "rowid": 4,
+      "cells": {
+        "id": "4",
+        "name": "Dmitri Ivanov",
+        "email": "dmitri@example.com",
+        "city": "Tallinn"
+      }
+    },
+    {
+      "id": "r5",
+      "kind": "row",
+      "table": "customers",
+      "rowid": 5,
+      "cells": {
+        "id": "5",
+        "name": "Elena Rossi",
+        "email": "elena@example.com",
+        "city": "Turin"
+      }
+    },
+    {
+      "id": "r6",
+      "kind": "row",
+      "table": "customers",
+      "rowid": 6,
+      "cells": {
+        "id": "6",
+        "name": "Farid Haddad",
+        "email": "farid@example.com",
+        "city": "Beirut"
+      }
+    },
+    {
+      "id": "r7",
+      "kind": "row",
+      "table": "customers",
+      "rowid": 7,
+      "cells": {
+        "id": "7",
+        "name": "Grace Kim",
+        "email": "grace@example.com",
+        "city": "Busan"
+      }
+    },
+    {
+      "id": "r8",
+      "kind": "row",
+      "table": "customers",
+      "rowid": 8,
+      "cells": {
+        "id": "8",
+        "name": "Hugo Silva",
+        "email": "hugo@example.com",
+        "city": "Porto"
+      }
+    },
+    {
+      "id": "r9",
+      "kind": "row",
+      "table": "customers",
+      "rowid": 9,
+      "cells": {
+        "id": "9",
+        "name": "Ines Duarte",
+        "email": "ines@example.com",
+        "city": "Faro"
+      }
+    },
+    {
+      "id": "t1",
+      "kind": "text",
+      "label": "table",
+      "value": "customers"
+    }
+  ],
+  "sets": [
+    {
+      "id": "affected",
+      "unit": "rows",
+      "factIds": [
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5",
+        "r6",
+        "r7",
+        "r8",
+        "r9"
+      ],
+      "total": 1284
+    }
+  ],
+  "target": "affected",
+  "decoys": [],
+  "typeBack": "t1",
+  "notes": [
+    "sample-only"
+  ],
+  "severity": "high",
+  "atRisk": 1284,
+  "ms": 212
+}

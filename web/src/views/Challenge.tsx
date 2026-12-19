@@ -66,8 +66,19 @@ export const ChallengeView: ComponentRenderer<Props> = ({ props, renderNode }) =
     answer?.message ??
     (mutation?.status === "error" ? "The answer did not reach notarobot. Try again." : loading ? "Checking…" : "");
 
+  const verify = () => trigger("Verify", undefined, props.submit as Parameters<typeof trigger>[2]);
+
+  // A form, so Enter in a typed answer verifies; tiles and Stop are type="button".
   return (
-    <section className="challenge" aria-labelledby="challenge-title" aria-busy={streaming}>
+    <form
+      className="challenge"
+      aria-labelledby="challenge-title"
+      aria-busy={streaming}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!streaming && !loading && !finished) void verify();
+      }}
+    >
       <header className="challenge-head">
         <Checkbox checked={answer?.result === "pass"} size={26} />
         <span className="challenge-robot">I'm not a robot</span>
@@ -97,15 +108,10 @@ export const ChallengeView: ComponentRenderer<Props> = ({ props, renderNode }) =
           <Hand aria-hidden="true" />
           Stop the agent
         </button>
-        <button
-          type="button"
-          className="btn btn-primary"
-          disabled={streaming || loading || finished}
-          onClick={() => trigger("Verify", undefined, props.submit as Parameters<typeof trigger>[2])}
-        >
+        <button type="submit" className="btn btn-primary" disabled={streaming || loading || finished}>
           Verify
         </button>
       </footer>
-    </section>
+    </form>
   );
 };

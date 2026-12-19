@@ -1,0 +1,155 @@
+/* Typed challenges: warped values, the answer input, the sample list and notes. */
+.warped-box {
+  position: relative;
+  margin: 0;
+  padding: 14px 16px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background:
+    repeating-linear-gradient(-28deg, transparent 0 11px, rgb(255 255 255 / 0.018) 11px 12px),
+    var(--surface-2);
+}
+
+.warped {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  max-height: 190px;
+  margin: 0 auto;
+  user-select: none;
+  pointer-events: none;
+}
+
+.warped text {
+  fill: var(--text);
+  font-family: var(--mono);
+}
+
+.warped-line {
+  fill: none;
+  stroke: var(--text-3);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+
+.warped-unit {
+  margin-top: 2px;
+  color: var(--text-3);
+  font-size: 12.5px;
+  text-align: center;
+}
+
+.entry {
+  display: grid;
+  gap: 7px;
+}
+
+.entry-label {
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.entry-input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  background: var(--bg);
+  font-size: 20px;
+  letter-spacing: 0.04em;
+}
+
+.entry-input:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+
+.entry-input:disabled {
+  opacity: 0.6;
+}
+
+.fact-list {
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+}
+
+.fact-list-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-2);
+  font-size: 12.5px;
+}
+
+.fact-list-head span {
+  color: var(--text-3);
+}
+
+.fact-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fact-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 8px;
+  min-width: 0;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+.fact-list li + li {
+  border-top: 1px solid var(--line);
+}
+
+.line-lead {
+  font-weight: 580;
+}
+
+.line-main {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.line-meta {
+  margin-left: auto;
+  color: var(--text-3);
+  font-size: 11.5px;
+}
+
+.line-cells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  min-width: 0;
+  color: var(--text-2);
+}
+
+.line-cells > span {
+  overflow-wrap: anywhere;
+}
+
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--text-2);
+  font-size: 13.5px;
+}
+
+.note svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: var(--text-3);
+}

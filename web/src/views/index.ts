@@ -3,22 +3,26 @@
 import { components, ROOT } from "@notarobot/screen";
 import { createLibrary, defineComponent, type ComponentRenderer } from "@openuidev/react-lang";
 import { ChallengeView } from "./Challenge.tsx";
+import { NoteView, NumberEntryView, TypeBackView, WarpedNumberView } from "./entries.tsx";
+import { FactListView } from "./FactList.tsx";
 import { TileGridView } from "./TileGrid.tsx";
 
 export { FactsProvider, type ChallengeFrame } from "./context.tsx";
 
-/** Not drawn yet (stream E, M2): renders nothing rather than breaking the screen. */
-const later: ComponentRenderer = () => null;
-
 const renderers: Record<string, ComponentRenderer<any>> = {
   Challenge: ChallengeView,
   TileGrid: TileGridView,
+  WarpedNumber: WarpedNumberView,
+  NumberEntry: NumberEntryView,
+  TypeBack: TypeBackView,
+  FactList: FactListView,
+  Note: NoteView,
 };
 
 /** The library `Renderer` gets: packages/screen's specs with React renderers. */
 export const library = createLibrary({
   root: ROOT,
   components: components.map(({ name, description, props }) =>
-    defineComponent({ name, description, props, component: renderers[name] ?? later }),
+    defineComponent({ name, description, props, component: renderers[name]! }),
   ),
 });

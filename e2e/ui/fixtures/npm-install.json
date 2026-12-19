@@ -1,0 +1,91 @@
+{
+  "analyzer": "npm-install",
+  "command": {
+    "raw": "npm install crossenv zod",
+    "argv": [
+      "npm",
+      "install",
+      "crossenv",
+      "zod"
+    ],
+    "verb": "npm",
+    "cwd": null,
+    "opaque": false,
+    "sub": "install"
+  },
+  "cwd": "/tmp/notarobot-demo/shop",
+  "facts": [
+    {
+      "id": "p1",
+      "kind": "package",
+      "name": "crossenv",
+      "exists": true,
+      "holding": true,
+      "installScripts": false,
+      "monidUsd": 0.00271,
+      "createdAt": "2017-08-01T00:00:00Z",
+      "latest": "0.0.1-security",
+      "weeklyDownloads": 46,
+      "flaggedIssues": 3,
+      "repo": {
+        "url": "https://github.com/npm/security-holder",
+        "stars": 12
+      }
+    },
+    {
+      "id": "d1",
+      "kind": "package",
+      "name": "zod",
+      "exists": true,
+      "holding": false,
+      "installScripts": false,
+      "monidUsd": 0.0003,
+      "createdAt": "2020-03-07T00:00:00Z",
+      "latest": "4.6.7",
+      "weeklyDownloads": 31000000,
+      "repo": {
+        "url": "https://github.com/colinhacks/zod",
+        "stars": 41000
+      }
+    },
+    {
+      "id": "d2",
+      "kind": "package",
+      "name": "react",
+      "exists": true,
+      "holding": false,
+      "installScripts": false,
+      "monidUsd": 0,
+      "createdAt": "2011-10-26T00:00:00Z",
+      "latest": "19.3.1",
+      "weeklyDownloads": 42000000
+    }
+  ],
+  "sets": [
+    {
+      "id": "flagged",
+      "unit": "packages",
+      "factIds": [
+        "p1"
+      ],
+      "total": 1
+    },
+    {
+      "id": "existing",
+      "unit": "packages",
+      "factIds": [
+        "d1",
+        "d2"
+      ],
+      "total": 2
+    }
+  ],
+  "target": "flagged",
+  "decoys": [
+    "existing"
+  ],
+  "notes": [],
+  "severity": "high",
+  "atRisk": 1,
+  "ms": 1840
+}

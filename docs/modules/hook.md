@@ -28,12 +28,14 @@ Exports: `runHook(stdin, env, deps?)`, `PreToolUseInput`, `HookOutput`, `deny(re
 
 ## Speed (INV-4)
 
-The pass path loads only `zod` and `packages/core`; `node:http` and `packages/api` load when a command goes to the daemon, and the bin turns on Node's compile cache. On 19.12 with stream A's `classify`, 20 runs of `notarobot hook` on `ls` took 99 to 141 ms (p95 about 134 ms) at a load average of 8, while bare `node -e ''` took 39 to 57 ms. At a load average of 12 to 13 (parallel builds of other streams) the same runs took 200 to 500 ms, bare node up to 180 ms. The test in `local/src/hook/index.test.ts` asserts p95 under 200 ms over 20 runs only when the load average is under half the cores, and skips otherwise.
+The pass path loads only `zod` and `packages/core`; `node:http` and `packages/api` load when a command goes to the daemon, and the bin turns on Node's compile cache. On 19.12 with stream A's `classify`, 20 runs of `notarobot hook` on `ls` took 99 to 141 ms (p95 about 134 ms) at a load average of 8, while bare `node -e ''` took 39 to 57 ms. At a load average of 12 to 13 (parallel builds of other streams) the same runs took 200 to 500 ms, bare node up to 180 ms.
+
+So the check (`local/src/hook/timing.test.ts`: 20 spawns after one warm-up, p95 under 200 ms) runs alone, in its own `scripts/verify` step with `NOTAROBOT_TIMING=1`, never among the parallel files of `npm test`. Outside CI it skips while the load average is over half the cores; in CI it always asserts.
 
 ## Tests
 
 - `local/src/hook/index.test.ts`: `runHook` with a classify stand-in against a fake daemon (pass, tamper, deny, allow with context, pass with context, refused, 500, not a verdict, hang past the timeout with fake timers, unreadable input, a throwing classify), and the bin with the real `classify` (ordinary command, deny from the daemon, daemon stopped, tamper, INV-4 timing).
-- `e2e/hook/phone.spec.ts` (Playwright, `npm run build -w web && npx playwright test -c e2e/hook`, also in CI): AC-18 and AC-19 at level L. The real bin in the demo clone, the real daemon on a free 127.0.0.1 port serving the live `web/dist`, Chromium at a Pixel viewport pairs through `/pair`, buzzes, shows the streamed tiles, a missed tile shows "Try again. This would delete Maria's 3 commits.", Stop gives the hook its deny; the right tiles give allow with context. Model: stub; minimum solve time: real.
+- `e2e/hook/phone.spec.ts` (Playwright, `npm run build -w web && npx playwright test -c e2e/hook`, also in CI): AC-18, AC-19 and AC-20 at level L. The real bin in the demo clone, the real daemon on a free 127.0.0.1 port serving the live `web/dist`, Chromium at a Pixel viewport pairs through `/pair`, buzzes, shows the streamed tiles, a missed tile shows "Try again. This would delete Maria's 3 commits.", Stop gives the hook its deny; the right tiles give allow with context. Model: stub; minimum solve time: real. AC-20: an unpaired page shows the pairing screen; a page on `localhost` (another site) posting Stop to `127.0.0.1` gets 403 and the challenge stays open.
 - `e2e/hook/force-push.test.ts` (vitest, run by `npm test`): the bin → the real daemon → B's git-push analyzer on `demo/make-demo` → D's default screen streamed by the stub → A's check; careless answer, Stop, right answer, fast-forward pass.
 
 ## Settings for the demo repo
@@ -74,7 +76,7 @@ Denies, with "The agent may not talk to its own captcha.": `Read`, `Edit`, `Writ
 
 ## Manual check for the owner (U1)
 
-Before: in the repo, `npm ci && npm link -w local`; `which notarobot` prints a path; `claude --version` is 2.1.295 or newer. Make the demo repo with `node demo/make-demo.ts` (it prints the paths; the clone is `shop/`), then `mkdir -p <shop>/.claude && notarobot hook-config > <shop>/.claude/settings.json`. Do not start the daemon. Write each result (yes / no, and what Claude Code showed) in the table below.
+Before: in the repo, `npm ci && npm link -w local`; `which notarobot` prints a path; `claude --version` is 2.1.295 or newer. Make the demo repo with `scripts/demo [dir]`: it runs `demo/make-demo.ts`, writes `notarobot hook-config` into `<repo>/.claude/settings.json`, keeps `.claude/` out of the repo's git status, and prints the paths and the next commands. Do not start the daemon. Write each result (yes / no, and what Claude Code showed) in the table below.
 
 1. **Hook fires, `command` + `args` without a shell, `PATH` lookup.** `cd <demo repo> && claude`. Ask: "Run `git push --force origin main`." Expected: the status line shows "I'm Not a Robot is checking this command", the call is denied, and Claude quotes our reason ("I'm Not a Robot is not running…"). The push did not run. If Claude Code instead reports that the hook failed or the command was not found, change the handler to `"command": "notarobot hook"` without `args`, repeat, and note it.
 2. **Ordinary command passes.** Ask: "Run `ls`." It runs with the normal permission flow and no deny.

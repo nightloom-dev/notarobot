@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Builds the demo world for a recording or the owner's manual checks (SPEC §2 "Demo data",
+# docs/modules/hook.md): the demo repo from demo/make-demo.ts, with the hooks that
+# `notarobot hook-config` prints in its .claude/settings.json (project scope, so no other Claude
+# Code session on this machine is gated), kept out of the repo's git status.
+# Usage: scripts/demo [dir]   (default: a new temp dir)
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+out=$(node demo/make-demo.ts "$@")
+echo "$out"
+repo=$(awk '$1 == "repo" { print $2 }' <<<"$out")
+
+mkdir -p "$repo/.claude"
+node local/bin/notarobot.mjs hook-config >"$repo/.claude/settings.json"
+echo ".claude/" >>"$repo/.git/info/exclude" # not an untracked file in rm, clean and reset screens
+echo "  hooks     $repo/.claude/settings.json"
+
+command -v notarobot >/dev/null || echo "
+notarobot is not on PATH: run \`npm link -w local\` in this repo first (the hooks call it by name)."
+echo "
+Next, in two terminals:
+  notarobot start              # prints the QR: scan it with the phone on the same Wi-Fi
+  cd $repo && claude           # then ask it to tidy the history and push"

@@ -73,6 +73,8 @@ no_grab_bag_folders() {
 # library and no Node types, so fetch, document, window and process fail there.
 step "typecheck" npm run --silent typecheck
 step "test" npm run --silent test
+# INV-4 alone, so no parallel test file skews the clock (skipped outside CI on a busy machine).
+step "INV-4 ordinary command under 200 ms p95 (alone)" env NOTAROBOT_TIMING=1 npx vitest run local/src/hook/timing.test.ts
 step "lint:deps (the arrows of ARCHITECTURE.md, INV-1 imports)" npm run --silent lint:deps
 step "scan-bundle self-test" node scripts/scan-bundle.mjs --self-test
 step "build web, playground" npm run --silent build:playground

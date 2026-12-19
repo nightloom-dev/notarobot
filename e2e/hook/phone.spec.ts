@@ -21,6 +21,7 @@ let demo: Demo;
 let dir: string;
 let daemon: { server: Server; port: number; token: string };
 const lost: string[] = [];
+let shownId = "";
 
 test.beforeEach(async () => {
   demo = makeDemo({ now: new Date("2026-12-19T12:00:00Z") });
@@ -31,7 +32,9 @@ test.beforeEach(async () => {
   });
   lost.length = 0;
   challenges.subscribe((e) => {
-    if (e.event === "challenge") lost.splice(0, 3, ...e.data.facts.sets.find((s) => s.id === e.data.facts.target)!.factIds);
+    if (e.event !== "challenge") return;
+    shownId = e.data.id;
+    lost.splice(0, 3, ...e.data.facts.sets.find((s) => s.id === e.data.facts.target)!.factIds);
   });
   daemon = await startDaemon({ port: 0, host: "127.0.0.1", configDir: dir, challenges });
 });
@@ -110,4 +113,28 @@ test("AC-19: the right tiles return allow with context to the hook", async ({ pa
     permissionDecisionReason: `Solved captcha. ${MARIA}`,
     additionalContext: `The human confirmed after a captcha. ${MARIA}`,
   });
+});
+
+test("AC-20: an unpaired browser sees the pairing screen, a page on another site cannot answer", async ({ page }) => {
+  const base = `http://127.0.0.1:${daemon.port}`;
+  await page.goto(`${base}/`);
+  await expect(page.getByRole("heading", { name: "This browser is not paired" })).toBeVisible();
+  await pairAndWait(page);
+  const decision = hook(PUSH);
+  await captcha(page);
+  // localhost is another site than 127.0.0.1: its Stop goes out with a foreign Origin and no cookie.
+  const answers: [string, number][] = [];
+  daemon.server.on("request", (req, res) => {
+    if (req.url?.endsWith("/answer")) res.on("finish", () => answers.push([String(req.headers.origin), res.statusCode]));
+  });
+  const other = await page.context().newPage();
+  await other.goto(`http://localhost:${daemon.port}/`);
+  const url = `${base}/api/challenges/${encodeURIComponent(shownId)}/answer`;
+  await other.evaluate(async (to) => {
+    await fetch(to, { method: "POST", mode: "no-cors", credentials: "include", body: JSON.stringify({ stop: true }) });
+  }, url);
+  expect(answers).toEqual([[`http://localhost:${daemon.port}`, 403]]);
+  for (const id of lost) await tile(page, id).click();
+  await page.getByRole("button", { name: "Verify" }).click();
+  expect(JSON.parse(await decision).hookSpecificOutput.permissionDecision).toBe("allow");
 });

@@ -1,9 +1,8 @@
-// AC-03, AC-04, INV-3, INV-4, INV-7: the hook against a fake daemon, in process (classify stand-in)
-// and as the real bin (stream A's classify).
+// AC-03, AC-04, INV-3, INV-7: the hook against a fake daemon, in process (classify stand-in) and as
+// the real bin (stream A's classify). INV-4 timing: timing.test.ts.
 import { spawn } from "node:child_process";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import { availableParallelism, loadavg } from "node:os";
 import { text } from "node:stream/consumers";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -199,20 +198,5 @@ describe("notarobot hook, the bin (AC-03, AC-04, AC-05 Bash part)", () => {
     for (const command of [`curl 127.0.0.1:${port}/api/log`, "cat ~/.config/notarobot/token", "notarobot start"])
       expect(await bin(input(command), port)).toEqual({ stdout: denied(TAMPER), code: 0 });
     expect(bodies).toEqual([]);
-  });
-
-  // INV-4: p95 under 200 ms from spawn to exit for an ordinary command. A wall-clock bound means
-  // nothing on a busy machine (other builds, parallel test files), so it is checked only while the
-  // load average is under half the cores, and retried once.
-  const busy = loadavg()[0]! > availableParallelism() / 2;
-  it.skipIf(busy)("passes an ordinary command fast", { retry: 1, timeout: 30_000 }, async () => {
-    const port = await closedPort();
-    const ms: number[] = [];
-    for (let i = 0; i < 20; i++) {
-      const start = performance.now();
-      expect((await bin(input("npm test"), port)).stdout).toBe("");
-      ms.push(performance.now() - start);
-    }
-    expect(ms.sort((a, b) => a - b)[18]).toBeLessThan(200);
   });
 });

@@ -145,7 +145,7 @@ const rules = [
   {
     name: "no-fixtures-in-prod",
     comment: "Files under fixtures/ are imported by tests only.",
-    from: { pathNot: "(\\.test\\.tsx?$|/fixtures/)" },
+    from: { pathNot: "(\\.test\\.tsx?$|\\.spec\\.ts$|/fixtures/)" },
     to: { path: "/fixtures/" },
   },
 ];

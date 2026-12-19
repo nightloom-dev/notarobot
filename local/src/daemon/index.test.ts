@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { AnswerResult, ApiError, ChallengeView } from "../../../packages/api/src/index.ts";
-import { CARELESS, classified, PUSH, RIGHT, standIns } from "../challenges/fixtures/push.ts";
+import { CARELESS, classified, PROGRAM, PUSH, RIGHT, standIns } from "../challenges/fixtures/push.ts";
 import { createChallenges } from "../challenges/index.ts";
 import { HookOutput, runHook } from "../hook/index.ts";
 import { call, sse } from "./fixtures/http.ts";
@@ -22,8 +22,8 @@ beforeEach(async () => {
   mkdirSync(join(webDist, "assets"), { recursive: true });
   writeFileSync(join(webDist, "index.html"), "<!doctype html><title>app</title>");
   writeFileSync(join(webDist, "assets", "app.js"), "console.log(1)");
-  const limits = { timeoutMs: 300_000, maxAttempts: 3, minSolveMs: 0 };
-  const challenges = createChallenges({ limits, logFile: join(dir, "log.jsonl"), logic: standIns() });
+  const settings = { timeoutMs: 300_000, maxAttempts: 3, minSolveMs: 0, model: "stub" as const, dailyScreens: 200 };
+  const challenges = createChallenges({ settings, logFile: join(dir, "log.jsonl"), logic: standIns() });
   daemon = await startDaemon({ port: 0, host: "127.0.0.1", configDir: join(dir, "config"), challenges, webDist });
   cookie = `notarobot=${daemon.token}`;
 });
@@ -111,7 +111,9 @@ describe("hook round trip (AC-18, AC-19 without the phone UI)", () => {
     const phone = sse(daemon.port, cookie);
     const decision = hook();
     const view = ChallengeView.parse(await phone.next("challenge"));
-    expect([view.command, view.analyzer, view.screen.source, view.attemptsLeft]).toEqual([PUSH, "git-push", "default", 3]);
+    expect([view.command, view.analyzer, view.screen.done, view.attemptsLeft]).toEqual([PUSH, "git-push", false, 3]);
+    expect(await phone.next("screen-done")).toEqual({ id: view.id, source: "default" });
+    expect(phone.all("screen-delta").map((d) => d.text).join("")).toBe(PROGRAM); // stub: the program in chunks
     const miss = AnswerResult.parse(JSON.parse((await post(`/api/challenges/${view.id}/answer`, CARELESS, { cookie })).body));
     expect(miss).toEqual({ result: "retry", message: "Try again. This would delete Maria's 3 commits.", attemptsLeft: 2 });
     await post(`/api/challenges/${view.id}/answer`, { stop: true }, { cookie });
@@ -128,6 +130,7 @@ describe("hook round trip (AC-18, AC-19 without the phone UI)", () => {
     const phone = sse(daemon.port, cookie);
     const decision = hook();
     const { id } = await phone.next("challenge");
+    await phone.next("screen-done");
     await post(`/api/challenges/${id}/answer`, RIGHT, { cookie });
     expect(await decision).toEqual({
       hookEventName: "PreToolUse",

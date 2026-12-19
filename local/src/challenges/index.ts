@@ -1,7 +1,6 @@
 // The challenge store (SPEC §2, §7.2, §8): analysis, the screen, a FIFO queue with one timer per
 // challenge, strikes, the minimum solve time, Stop, cancel when the hook goes away, one verdict and
 // one log line per challenge (INV-10). The daemon is its only user. Written by stream C.
-import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import type {
   AnswerResult,
@@ -10,42 +9,45 @@ import type {
   HookRequest,
   HookVerdict,
   LogEntry,
-  LogResponse,
 } from "../../../packages/api/src/index.ts";
-import { answerKey, check, fill, plan, type Answer, type Facts } from "../../../packages/core/src/index.ts";
-import { lookupPackages } from "../../../packages/remote/src/index.ts";
-import { defaultScreen } from "../../../packages/screen/src/index.ts";
+import { answerKey, brief, check, fill, plan, type Answer, type Facts, type Plan } from "../../../packages/core/src/index.ts";
+import { lookupPackages, streamScreen } from "../../../packages/remote/src/index.ts";
+import { defaultScreen, lint, promptFor } from "../../../packages/screen/src/index.ts";
 import { analyze, type AnalyzeInput } from "../analyzers/index.ts";
+import { appendLog, readLog } from "./log.ts";
+import { modeFromEnv, screenWriter, type Mode, type ScreenLogic } from "./screen.ts";
 
 /** The pieces other streams write; tests pass stand-ins. */
-export type Logic = {
+export type Logic = ScreenLogic & {
   analyze: (c: AnalyzeInput, sessionCwd: string, signal: AbortSignal) => Promise<Facts>;
   plan: typeof plan;
   answerKey: typeof answerKey;
   check: typeof check;
   fill: typeof fill;
-  defaultScreen: typeof defaultScreen;
 };
 
 const realLogic: Logic = {
-  analyze: (c, sessionCwd, signal) => {
-    const deps = { lookupPackages, now: () => new Date(), signal, sessionCwd };
-    return analyze(c, deps);
-  },
+  analyze: (c, sessionCwd, signal) => analyze(c, { lookupPackages, now: () => new Date(), signal, sessionCwd }),
   plan,
   answerKey,
   check,
   fill,
+  brief,
+  promptFor,
+  streamScreen,
+  lint,
   defaultScreen,
 };
 
-export type Limits = { timeoutMs: number; maxAttempts: number; minSolveMs: number };
+export type Settings = { timeoutMs: number; maxAttempts: number; minSolveMs: number; model: Mode; dailyScreens: number };
 
-/** CHALLENGE_TIMEOUT_S (300), CHALLENGE_MAX_ATTEMPTS (3), CHALLENGE_MIN_SOLVE_MS (1500). */
-export const limitsFromEnv = (env: NodeJS.ProcessEnv): Limits => ({
+/** CHALLENGE_TIMEOUT_S (300), CHALLENGE_MAX_ATTEMPTS (3), CHALLENGE_MIN_SOLVE_MS (1500), NOTAROBOT_MODEL, DAILY_SCREEN_LIMIT_LOCAL (200). */
+export const settingsFromEnv = (env: NodeJS.ProcessEnv): Settings => ({
   timeoutMs: (Number(env.CHALLENGE_TIMEOUT_S) || 300) * 1000,
   maxAttempts: Number(env.CHALLENGE_MAX_ATTEMPTS) || 3,
   minSolveMs: Number(env.CHALLENGE_MIN_SOLVE_MS) || 1500,
+  model: modeFromEnv(env),
+  dailyScreens: Number(env.DAILY_SCREEN_LIMIT_LOCAL) || 200,
 });
 
 type Status = ChallengeView["status"];
@@ -53,16 +55,19 @@ type Status = ChallengeView["status"];
 type Live = {
   view: ChallengeView;
   facts: Facts;
+  /** Null until the screen is written. */
+  key: ReturnType<typeof answerKey> | null;
   kind: LogEntry["kind"];
-  key: ReturnType<typeof answerKey>;
   tiles: number;
   /** The consequence with placeholders filled: "This would delete Maria's 3 commits." */
   consequence: string;
-  /** When a phone first got this challenge on screen; the solve time counts from here. */
+  /** When a phone first had the finished screen; the solve time counts from here. */
   shownAt: number | null;
   wrong: number;
   timer: ReturnType<typeof setTimeout>;
   how: "stop" | "strikes" | null;
+  /** Why no screen could be built, when none could. */
+  error: string | null;
   settle: (v: HookVerdict) => void;
 };
 
@@ -77,8 +82,9 @@ function consequenceOf(program: string): string {
   return m ? (JSON.parse(m[1]!) as string) : "";
 }
 
-export function createChallenges(opts: { limits: Limits; logFile: string; logic?: Logic; now?: () => number }) {
-  const { limits, logFile, logic = realLogic, now = Date.now } = opts;
+export function createChallenges(opts: { settings: Settings; logFile: string; logic?: Logic; now?: () => number }) {
+  const { settings, logFile, logic = realLogic, now = Date.now } = opts;
+  const write = screenWriter(logic, settings.model, settings.dailyScreens, now);
   /** Open challenges, oldest first; the first one is on screen. */
   const queue: Live[] = [];
   const byId = new Map<string, Live>();
@@ -90,15 +96,13 @@ export function createChallenges(opts: { limits: Limits; logFile: string; logic?
   function showHead(to = [...subscribers]) {
     const head = queue[0];
     if (head && to.length > 0) {
-      head.shownAt ??= now();
+      if (head.view.screen.done) head.shownAt ??= now();
       to.forEach((fn) => fn({ event: "challenge", data: head.view }));
     }
     to.forEach((fn) => fn({ event: "queue", data: { waiting: Math.max(0, queue.length - 1) } }));
   }
 
-  function log(entry: Omit<LogEntry, "at">) {
-    appendFileSync(logFile, `${JSON.stringify({ ...entry, at: new Date(now()).toISOString() })}\n`, { mode: 0o600 });
-  }
+  const log = (entry: Omit<LogEntry, "at">) => appendLog(logFile, { ...entry, at: new Date(now()).toISOString() });
 
   function verdictFor(live: Live, status: Exclude<Status, "open">): HookVerdict {
     const why = sentence(live.consequence);
@@ -110,12 +114,13 @@ export function createChallenges(opts: { limits: Limits; logFile: string; logic?
       };
     const cmd = `\`${live.view.command}\``;
     const what = {
-      expired: `no answer in ${Math.round(limits.timeoutMs / 60_000)} minutes for ${cmd}`,
+      expired: `no answer in ${Math.round(settings.timeoutMs / 60_000)} minutes for ${cmd}`,
       cancelled: `the agent gave up on ${cmd}`,
-      denied:
-        live.how === "stop"
+      denied: live.error
+        ? `could not build a captcha for ${cmd} (${live.error}), so it is blocked`
+        : live.how === "stop"
           ? `the human stopped ${cmd}`
-          : `the human answered the captcha wrong ${limits.maxAttempts} times for ${cmd}`,
+          : `the human answered the captcha wrong ${settings.maxAttempts} times for ${cmd}`,
     }[status];
     const reason = [`I'm Not a Robot: ${what}.`, why, "Do not retry it; ask the human what to do."];
     return { verdict: "deny", reason: reason.filter(Boolean).join(" ") };
@@ -145,6 +150,33 @@ export function createChallenges(opts: { limits: Limits; logFile: string; logic?
     live.settle(verdictFor(live, status));
   }
 
+  /** Writes the screen (streamed to the phone while it is on screen), then the answer key. */
+  async function build(live: Live, p: Plan, signal: AbortSignal) {
+    const id = live.view.id;
+    const onDelta = (text: string) => {
+      live.view.screen.text += text;
+      if (queue[0] === live) emit({ event: "screen-delta", data: { id, text } });
+    };
+    try {
+      const screen = await write(live.facts, p, onDelta, signal);
+      if (live.view.status !== "open") return;
+      live.key = logic.answerKey(live.facts, p, screen.choice);
+      live.kind = screen.choice.kind;
+      live.tiles = screen.choice.kind === "select-all" ? screen.choice.tiles.length : 0;
+      live.consequence = logic.fill(consequenceOf(screen.program), live.facts);
+      const replaced = live.view.screen.text !== screen.program;
+      live.view.screen = { text: screen.program, done: true, source: screen.source };
+      if (queue[0] !== live) return;
+      if (subscribers.size > 0) live.shownAt ??= now();
+      if (replaced) emit({ event: "challenge", data: live.view }); // the default screen replaces a failed stream
+      emit({ event: "screen-done", data: { id, source: screen.source } });
+    } catch (err) {
+      console.error("notarobot: no screen:", err);
+      live.error = (err as Error).message;
+      finish(live, "denied");
+    }
+  }
+
   return {
     /** Analyses the command and, if something is at risk, waits for the human. Aborting = cancelled. */
     async open(req: HookRequest, signal: AbortSignal): Promise<HookVerdict> {
@@ -161,7 +193,6 @@ export function createChallenges(opts: { limits: Limits; logFile: string; logic?
         return { verdict: "pass", reason: "nothing at risk" };
       }
       const p = logic.plan(facts);
-      const screen = logic.defaultScreen(facts, p);
       const created = now();
       return new Promise<HookVerdict>((settle) => {
         const live: Live = {
@@ -171,21 +202,22 @@ export function createChallenges(opts: { limits: Limits; logFile: string; logic?
             cwd: facts.cwd,
             analyzer: facts.analyzer,
             createdAt: new Date(created).toISOString(),
-            expiresAt: new Date(created + limits.timeoutMs).toISOString(),
-            attemptsLeft: limits.maxAttempts,
+            expiresAt: new Date(created + settings.timeoutMs).toISOString(),
+            attemptsLeft: settings.maxAttempts,
             facts,
-            screen: { text: screen.program, done: true, source: "default" },
+            screen: { text: "", done: false, source: settings.model === "on" ? "model" : "default" },
             status: "open",
           },
           facts,
-          kind: screen.choice.kind,
-          key: logic.answerKey(facts, p, screen.choice),
-          tiles: screen.choice.kind === "select-all" ? screen.choice.tiles.length : 0,
-          consequence: logic.fill(consequenceOf(screen.program), facts),
+          key: null,
+          kind: null,
+          tiles: 0,
+          consequence: "",
           shownAt: null,
           wrong: 0,
-          timer: setTimeout(() => finish(live, "expired"), limits.timeoutMs),
+          timer: setTimeout(() => finish(live, "expired"), settings.timeoutMs),
           how: null,
+          error: null,
           settle,
         };
         byId.set(live.view.id, live);
@@ -193,6 +225,7 @@ export function createChallenges(opts: { limits: Limits; logFile: string; logic?
         signal.addEventListener("abort", () => finish(live, "cancelled"), { once: true });
         if (queue.length === 1) showHead();
         else emit({ event: "queue", data: { waiting: queue.length - 1 } });
+        void build(live, p, signal);
       });
     },
 
@@ -211,7 +244,8 @@ export function createChallenges(opts: { limits: Limits; logFile: string; logic?
         finish(live, "denied");
         return { result: "denied", message: "Stopped. The agent will not run it.", attemptsLeft: left() };
       }
-      const result = logic.check(live.key, answer, now() - (live.shownAt ?? now()), limits.minSolveMs);
+      if (!live.key) return { result: "retry", message: "The screen is still loading.", attemptsLeft: left() };
+      const result = logic.check(live.key, answer, now() - (live.shownAt ?? now()), settings.minSolveMs);
       if (result.ok) {
         finish(live, "allowed");
         return { result: "pass", message: "Verified. The agent may run it.", attemptsLeft: left() };
@@ -238,25 +272,7 @@ export function createChallenges(opts: { limits: Limits; logFile: string; logic?
       return () => subscribers.delete(fn);
     },
 
-    /** `GET /api/log`: newest first, at most `limit` entries; totals over the whole file. */
-    log(limit = 50): LogResponse {
-      const all: LogEntry[] = existsSync(logFile)
-        ? readFileSync(logFile, "utf8")
-            .split("\n")
-            .filter(Boolean)
-            .map((line) => JSON.parse(line) as LogEntry)
-        : [];
-      const saved: LogResponse["totals"]["saved"] = {};
-      for (const e of all) if (e.saved) saved[e.saved.unit] = (saved[e.saved.unit] ?? 0) + e.saved.total;
-      const asked = all.filter((e) => e.verdict !== "passed");
-      return {
-        entries: all.reverse().slice(0, limit),
-        totals: {
-          challenges: asked.length,
-          caught: asked.filter((e) => !e.firstTry && (e.verdict === "allowed" || e.verdict === "denied")).length,
-          saved,
-        },
-      };
-    },
+    /** `GET /api/log`. */
+    log: (limit?: number) => readLog(logFile, limit),
   };
 }

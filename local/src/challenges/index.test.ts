@@ -8,7 +8,7 @@ import { LogEntry, LogResponse, type DaemonEvent } from "../../../packages/api/s
 import { CARELESS, classified, facts, PUSH, RIGHT, standIns } from "./fixtures/push.ts";
 import { createChallenges } from "./index.ts";
 
-const LIMITS = { timeoutMs: 300_000, maxAttempts: 3, minSolveMs: 1500 };
+const LIMITS = { timeoutMs: 300_000, maxAttempts: 3, minSolveMs: 1500, model: "off" as const, dailyScreens: 200 };
 const MARIA = "This would delete Maria's 3 commits.";
 const request = { sessionId: "s1", toolUseId: "t1", cwd: "/tmp/demo/shop", command: PUSH, classified };
 
@@ -19,7 +19,7 @@ const lines = () => readFileSync(logFile, "utf8").trim().split("\n").map((l) => 
 
 /** A store with one phone listening; `open` resolves the challenge id once it is on screen. */
 function setup(analyzed = facts) {
-  const store = createChallenges({ limits: LIMITS, logFile, logic: standIns(analyzed) });
+  const store = createChallenges({ settings: LIMITS, logFile, logic: standIns(analyzed) });
   store.subscribe((e) => events.push(e));
   const open = async (signal = new AbortController().signal) => {
     const verdict = store.open(request, signal);
@@ -124,8 +124,8 @@ describe("challenges", () => {
     const first = await open();
     const second = store.open({ ...request, toolUseId: "t2" }, new AbortController().signal);
     await flush();
-    expect(events.map((e) => e.event)).toEqual(["queue", "challenge", "queue", "queue"]);
-    expect(events.at(-1)).toEqual({ event: "queue", data: { waiting: 1 } });
+    expect(events.flatMap((e) => (e.event === "queue" ? [e.data.waiting] : []))).toEqual([0, 0, 1]);
+    expect(new Set(events.flatMap((e) => (e.event === "challenge" ? [e.data.id] : [])))).toEqual(new Set([first.id]));
     vi.advanceTimersByTime(2000);
     store.answer(first.id, { stop: true });
     const next = events.at(-2);

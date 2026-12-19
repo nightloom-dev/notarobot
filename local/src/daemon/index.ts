@@ -12,7 +12,7 @@ import { text } from "node:stream/consumers";
 import { fileURLToPath } from "node:url";
 import QRCode from "qrcode";
 import { Answer, HookRequest, PairQuery, type ErrorCode } from "../../../packages/api/src/index.ts";
-import { createChallenges, limitsFromEnv, type Challenges } from "../challenges/index.ts";
+import { createChallenges, settingsFromEnv, type Challenges } from "../challenges/index.ts";
 
 const COOKIE = "notarobot";
 const WEB_DIST = fileURLToPath(new URL("../../../web/dist", import.meta.url));
@@ -157,7 +157,7 @@ export async function startDaemon(opts: DaemonOptions): Promise<{ server: Server
 export async function serve(env: { port: number; configDir: string }): Promise<void> {
   const repoEnv = fileURLToPath(new URL("../../../.env", import.meta.url));
   if (existsSync(repoEnv)) process.loadEnvFile(repoEnv);
-  const challenges = createChallenges({ limits: limitsFromEnv(process.env), logFile: join(env.configDir, "log.jsonl") });
+  const challenges = createChallenges({ settings: settingsFromEnv(process.env), logFile: join(env.configDir, "log.jsonl") });
   const host = process.env.NOTAROBOT_HOST || "0.0.0.0"; // 127.0.0.1: desktop only, no phone
   const { port, token } = await startDaemon({ ...env, host, challenges });
   const lan = Object.values(networkInterfaces())

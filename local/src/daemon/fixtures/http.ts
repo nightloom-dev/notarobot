@@ -53,6 +53,8 @@ export function sse(port: number, cookie: string) {
         await new Promise<void>((done) => (wake = done));
       }
     },
+    /** The data of every event of that name so far. */
+    all: (name: string): any[] => seen.filter((e) => e.event === name).map((e) => e.data),
     close: () => req.destroy(),
   };
 }

@@ -1,6 +1,6 @@
 // Test data: the force push of the demo (Maria's 3 commits lost) and stand-ins for the pieces
 // streams A, B and D write, so the store and the daemon can be tested before those land.
-import type { Classified, Facts } from "../../../../packages/core/src/index.ts";
+import type { Brief, Classified, Facts } from "../../../../packages/core/src/index.ts";
 import type { Logic } from "../index.ts";
 
 const commit = (id: string, author: string, you: boolean, subject: string) => ({
@@ -77,7 +77,22 @@ export const standIns = (analyzed: Facts = facts): Logic => ({
     if (missed.length > 0 || extra.length > 0) return { ok: false, why: missed.length ? "missed" : "extra", missed, extra };
     return { ok: true };
   },
-  fill: (template, f) => template.replace("{who:lost}", "Maria").replace("{n:lost}", String(f.sets[0]!.total)),
+  fill: (template, f) =>
+    template.replace(/\{(n|who|what):([\w-]+)\}/g, (_, kind: string, id: string) => {
+      const set = f.sets.find((s) => s.id === id)!;
+      if (kind === "n") return String(set.total);
+      if (kind === "what") return set.unit;
+      const names = f.facts.filter((x) => x.kind === "commit" && set.factIds.includes(x.id)).map((x) => x.kind === "commit" && x.author.split(" ")[0]);
+      return [...new Set(names)].join(" and ");
+    }),
+  brief: () => ({}) as Brief,
+  promptFor: () => ({ system: "", user: "" }),
+  /** A "model" that streams the canonical program in three pieces. */
+  streamScreen: async (_prompt, onDelta) => {
+    for (let i = 0; i < PROGRAM.length; i += 100) onDelta(PROGRAM.slice(i, i + 100));
+    return PROGRAM;
+  },
+  lint: (program) => (program === PROGRAM ? { ok: true, choice: { kind: "select-all", tiles: TILES } } : { ok: false, errors: ["not canonical"] }),
 });
 
 /** The right answer and a careless one (one of Maria's commits left out). */

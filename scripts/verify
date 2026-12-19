@@ -83,10 +83,11 @@ step "scan-bundle web/dist, live (AC-25)" node scripts/scan-bundle.mjs web/dist
 # INV-1: only local/src/exec spawns processes (also through require or a dynamic import).
 step "INV-1 child_process only in local/src/exec" absent 'child_process' \
   api local packages server web ':!local/src/exec' "${NOT_PRODUCT[@]}"
-# INV-8: analyzers read no file contents; only sqlite/ opens the temporary copy.
-step "INV-8 no file reads in analyzers outside sqlite/" absent \
+# INV-8: analyzers read no file contents; only sqlite/ opens the temporary copy and npm-install/
+# reads the project's own package.json (its decoys).
+step "INV-8 no file reads in analyzers outside sqlite/ and npm-install/" absent \
   'readFile|readSync|createReadStream|openSync|(^|[^A-Za-z0-9_])open\(' \
-  local/src/analyzers ':!local/src/analyzers/sqlite' "${NOT_PRODUCT[@]}"
+  local/src/analyzers ':!local/src/analyzers/sqlite' ':!local/src/analyzers/npm-install' "${NOT_PRODUCT[@]}"
 # Only packages/remote and local/src/hook (to 127.0.0.1) call fetch. The web is a client and may.
 step "fetch only in packages/remote and local/src/hook" absent '(^|[^A-Za-z0-9_.])fetch\(' \
   api local packages server ':!packages/remote' ':!local/src/hook' "${NOT_PRODUCT[@]}"

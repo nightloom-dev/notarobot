@@ -1,12 +1,14 @@
 // rm -r / find … -delete (SPEC §5): every file that would go, split by whether git can bring it back.
-// Files are only stat'ed and listed, never read (INV-8). Paths outside the project, `~` or `/` are a
-// critical type-back of the path, with no walk.
+// Inside a repo, git lists them (status for what git cannot restore, ls-files for tracked clean files),
+// so a large tree needs no walk. Outside any repo the files are walked (5,000 entries, 2 s). Files are
+// only listed and stat'ed, never read (INV-8). Paths outside the project, `~` or `/` are a critical
+// type-back of the path, with no walk.
 import { glob, lstat } from "node:fs/promises";
 import { homedir } from "node:os";
-import { isAbsolute, relative, resolve } from "node:path";
+import { isAbsolute, join, relative, resolve } from "node:path";
 import type { Command, FileFact } from "../../../../packages/core/src/index.ts";
 import { findDryRun } from "../../exec/index.ts";
-import { byRisk, type Entry, type Git, newWalk, rebuildName, sample, secret, statusOf, walk } from "../files.ts";
+import { byRisk, type Git, newWalk, rebuildName, sample, secret, statusOf, walk, withBytes } from "../files.ts";
 import { repo } from "../git.ts";
 import type { Body, Ctx } from "../index.ts";
 
@@ -37,50 +39,66 @@ async function targets(c: Command, cwd: string, signal: AbortSignal): Promise<st
   return out;
 }
 
+const fact = (path: string, git: Git, dir: boolean): FileFact => ({
+  id: "",
+  kind: "file",
+  path,
+  bytes: 0,
+  git,
+  secret: secret(path),
+  dir,
+  rebuildable: git === "ignored" && rebuildName(path),
+});
+
 export async function rm(c: Command, ctx: Ctx): Promise<Body> {
   const { cwd, signal, sessionCwd } = ctx;
-  const paths = await targets(c, cwd, signal);
-  const shown = paths[0] ?? cwd;
-  const text = { id: "t1", kind: "text", label: "path", value: relative(cwd, shown) || "." } as const;
-  const danger = paths.find((p) => p === "/" || p === homedir() || !inside(sessionCwd, p));
+  const all = await targets(c, cwd, signal);
+  const text = { id: "t1", kind: "text", label: "path", value: relative(cwd, all[0] ?? cwd) || "." } as const;
+  const danger = all.find((p) => p === "/" || p === homedir() || !inside(sessionCwd, p));
   if (danger) {
     return { facts: [{ ...text, value: danger }], sets: [], target: "", decoys: [], typeBack: "t1", notes: ["outside-project"], severity: "critical", atRisk: 1 };
+  }
+  const paths: { abs: string; dir: boolean }[] = [];
+  for (const abs of all) {
+    const st = await lstat(abs).catch(() => null); // rm -f skips what is not there
+    if (st && !(c.verb === "find" && st.isDirectory())) paths.push({ abs, dir: st.isDirectory() }); // find -delete only removes empty folders
   }
 
   const r = repo(cwd, signal);
   const top = await r.run(["rev-parse", "--show-toplevel"]);
   const root = top.code === 0 ? top.stdout.trim() : null;
-  const inRepo = root ? paths.filter((p) => inside(root, p)).map((p) => `:(literal)${relative(cwd, p) || "."}`) : [];
-  const status = inRepo.length ? await statusOf(r, inRepo) : () => "none" as Git;
-  const gitOf = (abs: string): Git => (root && inside(root, abs) ? status(relative(root, abs)) : "none");
-
+  const inRepo = root ? paths.filter((p) => inside(root, p.abs)) : [];
+  const facts: FileFact[] = [];
+  let clean = 0;
+  if (root && inRepo.length > 0) {
+    const specs = inRepo.map((p) => `:(literal)${relative(cwd, p.abs) || "."}`);
+    const status = await statusOf(r, specs);
+    for (const [p, git] of status.entries) facts.push(fact(relative(cwd, join(root, p.replace(/\/$/, ""))), git, p.endsWith("/")));
+    const tracked = (await r.out(["ls-files", "-z", "--", ...specs])).split("\0").filter(Boolean);
+    for (const p of tracked) {
+      if (status.of(relative(root, join(cwd, p))) !== "clean") continue;
+      clean++;
+      if (clean <= 9) facts.push(fact(p, "clean", false));
+    }
+  }
   const w = newWalk();
-  const entries: Entry[] = [];
-  for (const p of paths) {
-    const st = await lstat(p).catch(() => null);
-    if (!st) continue; // rm -f skips what is not there
-    if (c.verb === "find" && st.isDirectory()) continue; // find -delete only removes empty folders
-    signal.throwIfAborted();
-    entries.push(...(await walk(p, w, (dir) => gitOf(dir) === "ignored")));
+  for (const p of paths.filter((x) => !root || !inside(root, x.abs))) {
+    for (const e of await walk(p.abs, w)) facts.push(fact(relative(cwd, e.abs), "none", e.dir));
   }
 
-  const facts = entries.map((e, i): FileFact => {
-    const git = gitOf(e.abs);
-    const path = relative(cwd, e.abs);
-    return { id: `f${i + 1}`, kind: "file", path, bytes: e.bytes, git, secret: secret(path), dir: e.dir, rebuildable: git === "ignored" && rebuildName(path) };
-  });
   const lost = facts.filter((f) => f.git !== "clean" && !f.rebuildable).sort(byRisk);
   const kept = facts.filter((f) => f.git === "clean" || f.rebuildable).sort(byRisk);
-  const lostShown = sample(lost, "f", (f) => f.path);
-  const keptShown = sample(kept, "k", (f) => f.path);
+  const keptTotal = kept.length - Math.min(clean, 9) + clean;
+  const lostShown = await withBytes(cwd, sample(lost, "f", (f) => f.path));
+  const keptShown = await withBytes(cwd, sample(kept, "k", (f) => f.path));
   return {
     facts: [...lostShown, ...keptShown, text],
     sets: [
       { id: "unrecoverable", unit: "files", factIds: lostShown.map((f) => f.id), total: lost.length },
-      ...(kept.length ? [{ id: "recoverable", unit: "files" as const, factIds: keptShown.map((f) => f.id), total: kept.length }] : []),
+      ...(keptShown.length ? [{ id: "recoverable", unit: "files" as const, factIds: keptShown.map((f) => f.id), total: keptTotal }] : []),
     ],
     target: "unrecoverable",
-    decoys: kept.length ? ["recoverable"] : [],
+    decoys: keptShown.length ? ["recoverable"] : [],
     typeBack: "t1",
     notes: [],
     severity: "high",

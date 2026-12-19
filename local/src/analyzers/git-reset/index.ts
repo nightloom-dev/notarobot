@@ -1,9 +1,8 @@
 // git reset --hard, checkout -- <paths>, restore <paths>, stash drop / clear (SPEC §5): the
 // uncommitted changes and commits that would be lost; untracked files (reset leaves them) are decoys.
-import { lstat } from "node:fs/promises";
 import { join, relative } from "node:path";
 import type { Command, CommitFact, FileFact, NoteCode } from "../../../../packages/core/src/index.ts";
-import { byRisk, sample, secret } from "../files.ts";
+import { byRisk, sample, secret, withBytes } from "../files.ts";
 import { commits, type Repo, repo, subArgs } from "../git.ts";
 import type { Body } from "../index.ts";
 
@@ -13,14 +12,10 @@ async function changed(r: Repo, args: string[]): Promise<string[]> {
   return out.split("\0").filter(Boolean).map((rec) => rec.split("\t").slice(2).join("\t"));
 }
 
-async function fileFacts(root: string, cwd: string, paths: string[], git: FileFact["git"], prefix: string): Promise<FileFact[]> {
-  const facts = await Promise.all(
-    paths.map(async (p, i): Promise<FileFact> => {
-      const st = await lstat(join(root, p)).catch(() => null);
-      return { id: `${prefix}${i + 1}`, kind: "file", path: relative(cwd, join(root, p)), bytes: st?.size ?? 0, git, secret: secret(p), dir: false, rebuildable: false };
-    }),
-  );
-  return facts.sort(byRisk);
+function fileFacts(root: string, cwd: string, paths: string[], git: FileFact["git"]): FileFact[] {
+  return paths
+    .map((p): FileFact => ({ id: "", kind: "file", path: relative(cwd, join(root, p)), bytes: 0, git, secret: secret(p), dir: false, rebuildable: false }))
+    .sort(byRisk);
 }
 
 /** What the command overwrites: `diff` arguments, and the rev whose commits HEAD would leave. */
@@ -71,7 +66,7 @@ export async function gitReset(c: Command, cwd: string, signal: AbortSignal): Pr
 
   const root = (await r.out(["rev-parse", "--show-toplevel"])).trim();
   const { diff, resetTo } = plan(c, args);
-  const files = await fileFacts(root, cwd, await changed(r, diff), "modified", "f");
+  const files = fileFacts(root, cwd, await changed(r, diff), "modified");
 
   let lostCommits = { facts: [] as CommitFact[], total: 0 };
   const notes: NoteCode[] = [];
@@ -86,9 +81,9 @@ export async function gitReset(c: Command, cwd: string, signal: AbortSignal): Pr
 
   const status = await r.out(["status", "--porcelain=v2", "-z", "--untracked-files=all"]);
   const untracked = status.split("\0").filter((s) => s.startsWith("? ")).map((s) => s.slice(2));
-  const kept = sample(await fileFacts(root, cwd, untracked, "untracked", "u"), "u", (f) => f.path);
+  const kept = await withBytes(cwd, sample(fileFacts(root, cwd, untracked, "untracked"), "u", (f) => f.path));
 
-  const lost = [...sample(files, "f", (f) => f.path), ...lostCommits.facts].slice(0, 9);
+  const lost = [...(await withBytes(cwd, sample(files, "f", (f) => f.path))), ...lostCommits.facts].slice(0, 9);
   const total = files.length + lostCommits.total;
   return {
     facts: [...lost, ...kept],

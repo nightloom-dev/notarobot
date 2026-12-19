@@ -28,30 +28,28 @@ export function rebuildName(path: string): boolean {
 export type Git = FileFact["git"];
 
 /**
- * Git status of paths under `pathspecs` (relative to the repo's cwd), keyed by path relative to the
- * repo root. Directories git reports as a whole (`node_modules/`) keep their trailing slash.
+ * Git status of every changed, untracked and ignored path under `pathspecs` (relative to the repo's
+ * cwd), keyed by path relative to the repo root. Folders git reports as a whole (`node_modules/`) keep
+ * their trailing slash. `of(path)` is the status of any path: listed, under a whole folder, else clean.
  */
-export async function statusOf(r: Repo, pathspecs: string[]): Promise<(rootRel: string) => Git> {
+export async function statusOf(r: Repo, pathspecs: string[]): Promise<{ entries: Map<string, Git>; of: (rootRel: string) => Git }> {
   const out = await r.out(["status", "--porcelain=v2", "-z", "--ignored=matching", "--untracked-files=all", "--", ...pathspecs]);
-  const map = new Map<string, Git>();
+  const entries = new Map<string, Git>();
   const recs = out.split("\0");
   for (let i = 0; i < recs.length; i++) {
     const rec = recs[i]!;
     const words = rec.split(" ");
-    if (rec.startsWith("1 ")) map.set(words.slice(8).join(" "), "modified");
+    if (rec.startsWith("1 ")) entries.set(words.slice(8).join(" "), "modified");
     else if (rec.startsWith("2 ")) {
-      map.set(words.slice(9).join(" "), "modified");
+      entries.set(words.slice(9).join(" "), "modified");
       i++; // the original path of a rename
-    } else if (rec.startsWith("u ")) map.set(words.slice(10).join(" "), "modified");
-    else if (rec.startsWith("? ")) map.set(rec.slice(2), "untracked");
-    else if (rec.startsWith("! ")) map.set(rec.slice(2), "ignored");
+    } else if (rec.startsWith("u ")) entries.set(words.slice(10).join(" "), "modified");
+    else if (rec.startsWith("? ")) entries.set(rec.slice(2), "untracked");
+    else if (rec.startsWith("! ")) entries.set(rec.slice(2), "ignored");
   }
-  const wholeDirs = [...map].filter(([p]) => p.endsWith("/"));
-  return (p) => {
-    const hit = map.get(p) ?? map.get(`${p}/`);
-    if (hit) return hit;
-    return wholeDirs.find(([d]) => p.startsWith(d))?.[1] ?? "clean";
-  };
+  const wholeDirs = [...entries].filter(([p]) => p.endsWith("/"));
+  const of = (p: string): Git => entries.get(p) ?? entries.get(`${p}/`) ?? wholeDirs.find(([d]) => p.startsWith(d))?.[1] ?? "clean";
+  return { entries, of };
 }
 
 export type Entry = { abs: string; bytes: number; dir: boolean };
@@ -80,18 +78,25 @@ export async function du(abs: string, cap = 5000): Promise<number> {
   return bytes;
 }
 
-/**
- * Every file under `abs` (or `abs` itself), with sizes. A directory for which `whole(dir)` is true is
- * one entry (its size from `du`) and is not entered. Throws past the walk limits.
- */
-export async function walk(abs: string, w: Walk, whole: (dirAbs: string) => boolean): Promise<Entry[]> {
+/** Every file under `abs` (or `abs` itself), with sizes. Throws past the walk limits. */
+export async function walk(abs: string, w: Walk): Promise<Entry[]> {
   spend(w);
   const st = await lstat(abs);
   if (!st.isDirectory()) return [{ abs, bytes: st.size, dir: false }];
-  if (whole(abs)) return [{ abs, bytes: await du(abs), dir: true }];
   const out: Entry[] = [];
-  for (const d of await readdir(abs)) out.push(...(await walk(join(abs, d), w, whole)));
+  for (const d of await readdir(abs)) out.push(...(await walk(join(abs, d), w)));
   return out;
+}
+
+/** Sizes for the facts on screen only (a folder: a capped `du`); `base` is what their paths are relative to. */
+export function withBytes(base: string, facts: FileFact[]): Promise<FileFact[]> {
+  return Promise.all(
+    facts.map(async (f) => {
+      const abs = join(base, f.path);
+      const bytes = f.dir ? await du(abs) : ((await lstat(abs).catch(() => null))?.size ?? 0);
+      return { ...f, bytes };
+    }),
+  );
 }
 
 /** Order for samples: secrets first, then what git cannot bring back, then the rest. */

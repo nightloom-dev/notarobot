@@ -39,7 +39,7 @@ export async function npmPublish(c: Command, cwd: string, signal: AbortSignal): 
   const top = await r.run(["rev-parse", "--show-toplevel"]);
   const root = top.code === 0 ? top.stdout.trim() : null;
   const status = root ? await statusOf(r, ["."]) : null;
-  const gitOf = (abs: string): Git => (root && status ? status(relative(root, abs)) : "none");
+  const gitOf = (abs: string): Git => (root && status ? status.of(relative(root, abs)) : "none");
 
   const fact = (abs: string, bytes: number, isDir: boolean): FileFact => {
     const path = relative(cwd, abs);

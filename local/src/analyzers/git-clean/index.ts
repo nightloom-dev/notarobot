@@ -1,10 +1,9 @@
 // git clean -f [-d] [-x|-X] [-e <pattern>] [<paths>] (SPEC §5): the same command with -n instead
 // of -f lists what goes; tracked files in the same folders are decoys.
-import { lstat } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { dirname } from "node:path";
 import type { Command, FileFact } from "../../../../packages/core/src/index.ts";
-import { byRisk, du, rebuildName, sample, secret } from "../files.ts";
-import { type Repo, repo, subArgs } from "../git.ts";
+import { byRisk, rebuildName, sample, secret, withBytes } from "../files.ts";
+import { repo, subArgs } from "../git.ts";
 import type { Body } from "../index.ts";
 
 const DROP = new Set(["-f", "--force", "-i", "--interactive", "-q", "--quiet", "-n", "--dry-run"]);
@@ -29,14 +28,14 @@ export function dryRun(args: string[]): string[] {
   return out;
 }
 
-async function fileFact(r: Repo, rel: string, ignored: boolean, id: string): Promise<FileFact> {
-  const dir = rel.endsWith("/");
+function fileFact(rel: string, ignored: boolean): FileFact {
   const path = rel.replace(/\/$/, "");
-  const abs = join(r.cwd, path);
-  const bytes = dir ? await du(abs) : ((await lstat(abs).catch(() => null))?.size ?? 0);
   const git = ignored ? "ignored" : "untracked";
-  return { id, kind: "file", path, bytes, git, secret: secret(path), dir, rebuildable: ignored && rebuildName(path) };
+  return { id: "", kind: "file", path, bytes: 0, git, secret: secret(path), dir: rel.endsWith("/"), rebuildable: ignored && rebuildName(path) };
 }
+
+/** At most this many paths go to one `check-ignore` call; the rest count as not rebuildable (at risk). */
+const CHECK_CAP = 2000;
 
 const lines = (out: string, sep = "\n") => out.split(sep).filter(Boolean);
 
@@ -45,20 +44,18 @@ export async function gitClean(c: Command, cwd: string, signal: AbortSignal): Pr
   const listed = lines(await r.out(dryRun(subArgs(c))))
     .filter((l) => l.startsWith("Would remove "))
     .map((l) => l.slice(13).replace(/^"(.*)"$/, "$1"));
-  const ignoredOut = listed.length ? await r.run(["check-ignore", "--", ...listed]) : { stdout: "" };
+  const ignoredOut = listed.length ? await r.run(["check-ignore", "--", ...listed.slice(0, CHECK_CAP)]) : { stdout: "" };
   const ignored = new Set(lines(ignoredOut.stdout));
-  const removed = (await Promise.all(listed.map((p, i) => fileFact(r, p, ignored.has(p), `f${i + 1}`)))).sort(byRisk);
+  const removed = listed.map((p) => fileFact(p, ignored.has(p))).sort(byRisk);
 
   const near = [...new Set(removed.map((f) => dirname(f.path)))].slice(0, 20);
   const tracked = near.length ? lines(await r.out(["ls-files", "-z", "--", ...near]), "\0").slice(0, 9) : [];
-  const kept = await Promise.all(
-    tracked.map(async (p, i): Promise<FileFact> => {
-      const bytes = (await lstat(join(cwd, p)).catch(() => null))?.size ?? 0;
-      return { id: `k${i + 1}`, kind: "file", path: p, bytes, git: "clean", secret: secret(p), dir: false, rebuildable: false };
-    }),
+  const kept = await withBytes(
+    cwd,
+    tracked.map((p, i): FileFact => ({ id: `k${i + 1}`, kind: "file", path: p, bytes: 0, git: "clean", secret: secret(p), dir: false, rebuildable: false })),
   );
 
-  const shown = sample(removed, "f", (f) => f.path);
+  const shown = await withBytes(cwd, sample(removed, "f", (f) => f.path));
   return {
     facts: [...shown, ...kept],
     sets: [

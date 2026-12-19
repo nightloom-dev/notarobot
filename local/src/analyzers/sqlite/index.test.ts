@@ -1,13 +1,17 @@
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import type { RowFact, TableFact } from "../../../../packages/core/src/index.ts";
 import { factsOf, run, setOf, useDemo } from "../fixtures/kit.ts";
 import { parseSqlite3 } from "./index.ts";
 
 const { shared, fresh } = useDemo();
+// A temp dir of this file's own, so copies made by other test files running at the same time do not count.
+const own = mkdtempSync(join(tmpdir(), "nar-sqlite-test-"));
+process.env.TMPDIR = own;
+afterAll(() => rmSync(own, { recursive: true, force: true }));
 const sql = (q: string, cwd = shared.shop) => run("sqlite", ["sqlite3", "data/shop.db", q], cwd);
 const copies = () => readdirSync(tmpdir()).filter((n) => n.startsWith("notarobot-sqlite-"));
 

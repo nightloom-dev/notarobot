@@ -22,13 +22,13 @@ export function cmd(raw: string | string[], cwd: string | null): Command {
   return { raw: argv.join(" "), argv, verb: argv[0]!, sub, cwd, opaque: false };
 }
 
-export type Lookup = (names: string[]) => Promise<PackageFact[]>;
+export type Lookup = (names: string[], opts: { maxCostUsd: number; signal: AbortSignal }) => Promise<PackageFact[]>;
 
 export function run(analyzer: AnalyzerName, raw: string | string[], cwd: string, lookup?: Lookup): Promise<Facts> {
   return analyze(
     { kind: "check", analyzer, command: cmd(raw, cwd), also: [] },
     {
-      lookupPackages: async (names) => (lookup ? lookup(names) : []),
+      lookupPackages: async (names, opts) => (lookup ? lookup(names, opts) : []),
       now: () => NOW,
       signal: new AbortController().signal,
       sessionCwd: cwd,

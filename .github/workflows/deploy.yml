@@ -48,3 +48,12 @@ jobs:
       - name: Deploy to production
         if: steps.token.outputs.present == 'true'
         run: npx --yes vercel@69.5.1 deploy --prod --yes --token "$VERCEL_TOKEN"
+      # The variable PLAYGROUND_URL is the production address (no trailing slash); without it, no check.
+      - name: Check that the playground answers
+        if: steps.token.outputs.present == 'true' && vars.PLAYGROUND_URL != ''
+        env:
+          PLAYGROUND_URL: ${{ vars.PLAYGROUND_URL }}
+        run: |
+          curl -fsS --retry 5 --retry-delay 5 --retry-all-errors "$PLAYGROUND_URL/api/health" | tee health.json
+          grep -q '"ok":true' health.json
+          curl -fsS -o /dev/null "$PLAYGROUND_URL/"

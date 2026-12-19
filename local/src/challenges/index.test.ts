@@ -119,6 +119,31 @@ describe("challenges", () => {
     expect(lines()).toMatchObject([{ verdict: "passed", kind: null, source: null }]);
   });
 
+  it("passes an install of names npm does not have, with context for Claude (SPEC 3)", async () => {
+    const missing = (id: string, name: string) => ({ id, kind: "package" as const, name, exists: false, holding: false, installScripts: false, monidUsd: 0 });
+    const install = {
+      ...facts,
+      analyzer: "npm-install" as const,
+      facts: [missing("p1", "reakt-dom-utilz"), missing("p2", "left-padd")],
+      sets: [
+        { id: "flagged", unit: "packages" as const, factIds: [], total: 0 },
+        { id: "missing", unit: "packages" as const, factIds: ["p1"], total: 1 },
+      ],
+      target: "flagged",
+      decoys: [],
+      atRisk: 0,
+    };
+    expect(await (await setup(install).open()).verdict).toEqual({
+      verdict: "pass",
+      reason: "nothing at risk",
+      context: "npm has no package named reakt-dom-utilz; it may be a made-up name.",
+    });
+    const two = { ...install, sets: [install.sets[0]!, { ...install.sets[1]!, factIds: ["p1", "p2"], total: 2 }] };
+    expect((await (await setup(two).open()).verdict).context).toBe(
+      "npm has no packages named reakt-dom-utilz, left-padd; they may be made-up names.",
+    );
+  });
+
   it("queues challenges first in, first out", async () => {
     const { store, open } = setup();
     const first = await open();

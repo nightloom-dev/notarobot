@@ -75,6 +75,18 @@ export type Challenges = ReturnType<typeof createChallenges>;
 
 const sentence = (s: string) => (s === "" || /[.!?]$/.test(s) ? s : `${s}.`);
 
+/** SPEC §3: an install of names npm does not have passes, with a word to Claude (no decision). */
+function missingPackages(facts: Facts): string | undefined {
+  if (facts.analyzer !== "npm-install") return undefined;
+  const ids = facts.sets.find((s) => s.id === "missing")?.factIds ?? [];
+  const names = facts.facts.flatMap((f) => (f.kind === "package" && !f.exists && ids.includes(f.id) ? [f.name] : []));
+  if (names.length === 0) return undefined;
+  const list = names.join(", ");
+  return names.length === 1
+    ? `npm has no package named ${list}; it may be a made-up name.`
+    : `npm has no packages named ${list}; they may be made-up names.`;
+}
+
 export function createChallenges(opts: { settings: Settings; logFile: string; logic?: Logic; now?: () => number }) {
   const { settings, logFile, logic = realLogic, now = Date.now } = opts;
   const write = screenWriter(logic, settings.model, settings.dailyScreens, now);
@@ -183,7 +195,7 @@ export function createChallenges(opts: { settings: Settings; logFile: string; lo
       }
       if (facts.atRisk === 0) {
         log({ ...base, id: randomUUID(), kind: null, source: null, verdict: "passed" });
-        return { verdict: "pass", reason: "nothing at risk" };
+        return { verdict: "pass", reason: "nothing at risk", context: missingPackages(facts) };
       }
       const p = logic.plan(facts);
       const created = now();

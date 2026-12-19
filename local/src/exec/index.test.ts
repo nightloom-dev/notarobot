@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { git, readOnlyGit } from "./index.ts";
+import { findDryRun, git, readOnlyGit } from "./index.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "nar-exec-"));
 execFileSync("git", ["init", "-q", "-b", "main", dir]);
@@ -60,5 +60,18 @@ describe("git", () => {
 
   it("rejects when aborted", async () => {
     await expect(git(dir, ["log"], { signal: AbortSignal.abort() })).rejects.toThrow();
+  });
+});
+
+describe("findDryRun", () => {
+  it("lists what -delete would remove and deletes nothing", async () => {
+    expect(await findDryRun(dir, [".", "-name", "HEAD", "-path", "*/.git/*", "-delete"])).toContain("./.git/HEAD");
+    expect(execFileSync("git", ["-C", dir, "rev-parse", "HEAD"]).length).toBeGreaterThan(0);
+  });
+
+  it("refuses -exec and friends, and a find without -delete", async () => {
+    await expect(findDryRun(dir, [".", "-exec", "rm", "{}", ";", "-delete"])).rejects.toThrow(/runs or writes/);
+    await expect(findDryRun(dir, [".", "-fprint", "/tmp/x", "-delete"])).rejects.toThrow(/runs or writes/);
+    await expect(findDryRun(dir, [".", "-name", "x"])).rejects.toThrow(/without -delete/);
   });
 });

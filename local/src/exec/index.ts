@@ -87,3 +87,20 @@ export async function npmPackDryRun(dir: string, opts?: { timeoutMs?: number; si
   if (code !== 0) throw new Error(`npm pack --dry-run exited with ${code}`);
   return JSON.parse(stdout);
 }
+
+/**
+ * The paths `find <args>` would delete: `-delete` becomes `-print0`. Refuses actions that run a
+ * program or write a file (`-exec`, `-ok`, `-fprint`…). Default timeout 2 s (the walk budget).
+ */
+// ponytail: -delete also implies -depth, which turns -prune off; the dry run keeps -prune working.
+export async function findDryRun(cwd: string, args: string[], opts?: { timeoutMs?: number; signal?: AbortSignal }): Promise<string[]> {
+  if (!args.includes("-delete")) throw new Error("find without -delete");
+  if (args.some((a) => /^-(exec|execdir|ok|okdir|fprint|fprint0|fprintf|fls)$/.test(a))) throw new Error("find runs or writes something");
+  const { stdout } = await run("find", args.map((a) => (a === "-delete" ? "-print0" : a)), {
+    cwd,
+    timeoutMs: opts?.timeoutMs ?? 2000,
+    signal: opts?.signal,
+    env: {},
+  });
+  return stdout.split("\0").filter(Boolean); // find exits 1 on an unreadable folder but still lists the rest
+}

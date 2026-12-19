@@ -39,6 +39,10 @@ Cut 1 of TASKS.md is not needed.
 - The waiting screen has "Tap to turn on buzz and sound": that tap unlocks `AudioContext` and gives the page the user activation `navigator.vibrate` needs. A new challenge then calls `navigator.vibrate([180, 90, 180])` (where it exists: Android Chrome; iPhone Safari has none) and plays two short tones; the tab title flashes while the page is hidden.
 - Checked in Chromium (vibrate called on a new challenge, AC-18 test). **Not yet checked on the owner's phone over plain HTTP on the LAN** (M, needs the phone and stream C's daemon).
 
+## Motion
+
+Plain CSS, all of it off under `prefers-reduced-motion` (ticks then show drawn). The tick draws like a pen in 480 ms: the short leg fast, a beat at the turn, the long leg easing out (`pathLength` 1, so the keyframes are fractions of the stroke); the logo's does not redraw. A challenge card or state panel settles in (220 ms, 6 px); a tile gives a little under the thumb; the skeleton grid breathes while the screen is written.
+
 ## Typed kinds
 
 - `WarpedNumber(set, unit)` draws the set's `total` from the facts (never a model number) as `1,284` in SVG glyphs with per-glyph rotation, skew, size and offset, seeded by the text (stable across renders). `TypeBack(fact, $typed)` draws the text fact's `value` the same way, broken into lines of 14 characters at `/ . - _`. Both put the plain value in `aria-label` and are not selectable.
@@ -56,5 +60,5 @@ Cut 1 of TASKS.md is not needed.
 ## Checks
 
 - Unit: `npx vitest run web` (reducer of SSE events; the library parses the canonical program; playground answers and log totals with fake timers).
-- UI, against the fake daemon (`e2e/ui/fixtures/fake-daemon.ts`: serves the live `web/dist`, pairs with a cookie, streams pushed events, records answers): `npm run build:ui-checks -w web && npx playwright test -c e2e/ui` (live build in `web/dist`, playground build in `web/dist/playground`). The playground specs use `e2e/ui/fixtures/fake-playground.ts` (the playground build, fixture scenarios or D's recorded ones, the two routes answering with events a test sets); AC-23 runs on D's five recorded scenarios with every `/api` request aborted. Ports 5284 and 5285 (one per worker, `workers: 2`). The `@look` test saves screenshots of every state at 390, 834 and 1440 px to `test-results/` and runs axe on each (no serious or critical violations).
+- UI, against the fake daemon (`e2e/ui/fixtures/fake-daemon.ts`: serves the live `web/dist`, pairs with a cookie, streams pushed events, records answers): `npm run build:ui-checks -w web && npx playwright test -c e2e/ui` (live build in `web/dist`, playground build in `web/dist/playground`). The playground specs use `e2e/ui/fixtures/fake-playground.ts` (the playground build, fixture scenarios or D's recorded ones, the two routes answering with events a test sets); AC-23 runs on D's five recorded scenarios with every `/api` request aborted. Ports 5284 and 5285 (one per worker, `workers: 2`). The `@look` test saves screenshots of every state at 390, 768 and 1440 px to `test-results/` and runs axe on each (no serious or critical violations).
 - The root `playwright.config.ts` also picks up `e2e/ui/*.spec.ts` in its `pixel` and `iphone` projects; those specs start their own fake daemon and do not use the root web servers.

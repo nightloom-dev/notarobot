@@ -10,7 +10,7 @@ export function Tick(props: { drawn?: boolean; className?: string }) {
       viewBox="0 0 24 24"
       aria-hidden="true"
     >
-      <path d="M4.6 12.9c1.5 1.1 2.9 2.6 4.1 4.6.2.3.5.3.7 0 2.4-4.6 5.5-8.6 9.9-12" />
+      <path pathLength={1} d="M4.6 12.9c1.5 1.1 2.9 2.6 4.1 4.6.2.3.5.3.7 0 2.4-4.6 5.5-8.6 9.9-12" />
     </svg>
   );
 }

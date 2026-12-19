@@ -163,8 +163,9 @@
   color: var(--text-2);
 }
 
+/* Same column as the challenge layout: 600 px, then the two columns (380 + 48 + 580) from 1040 px. */
 .page-title {
-  max-width: 1004px;
+  max-width: 600px;
   margin: 4px auto 18px;
   font-size: 22px;
   font-weight: 640;
@@ -232,6 +233,7 @@
   }
 
   .page-title {
+    max-width: 1008px;
     margin-bottom: 0;
   }
 }

@@ -22,7 +22,7 @@ export default defineConfig({
       name: "phone",
       use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 }, ...chromium },
     },
-    { name: "tablet", use: { viewport: { width: 834, height: 1112 }, ...chromium }, grep: /@look/ },
+    { name: "tablet", use: { viewport: { width: 768, height: 1024 }, ...chromium }, grep: /@look/ },
     { name: "desktop", use: { viewport: { width: 1440, height: 900 }, ...chromium }, grep: /@look/ },
   ],
 });

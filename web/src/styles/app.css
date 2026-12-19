@@ -77,6 +77,7 @@
 .state {
   max-width: 460px;
   margin: 9vh auto 0;
+  animation: arrive 220ms var(--ease) both;
 }
 
 .state-mark {

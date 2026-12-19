@@ -96,20 +96,43 @@ kbd,
   white-space: nowrap;
 }
 
-/* The hand-drawn tick: one uneven stroke that draws itself. */
+/* The hand-drawn tick: one uneven stroke that draws itself the way a pen does: the short leg
+   quickly, a beat at the turn, then the long leg easing out. pathLength is 1 (tick.tsx). */
 .tick path {
   fill: none;
   stroke: currentColor;
   stroke-width: 2.7;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-dasharray: 30;
-  stroke-dashoffset: 30;
+  stroke-dasharray: 1 1.1;
+  stroke-dashoffset: 1;
 }
 
 .tick[data-drawn="true"] path {
   stroke-dashoffset: 0;
-  transition: stroke-dashoffset 360ms var(--ease);
+  animation: pen 480ms both;
+}
+
+@keyframes pen {
+  0% {
+    stroke-dashoffset: 1;
+    animation-timing-function: cubic-bezier(0.4, 0, 1, 1);
+  }
+  28% {
+    stroke-dashoffset: 0.7;
+  }
+  40% {
+    stroke-dashoffset: 0.7;
+    animation-timing-function: cubic-bezier(0.25, 0.8, 0.3, 1);
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* The logo does not redraw on every page. */
+.logo .tick path {
+  animation: none;
 }
 
 .checkbox {

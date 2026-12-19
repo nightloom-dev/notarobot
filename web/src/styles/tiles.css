@@ -22,7 +22,11 @@
   border-radius: var(--r);
   background: var(--surface-2);
   text-align: left;
-  transition: border-color 120ms, background 120ms;
+  transition: border-color 120ms, background 120ms, transform 90ms var(--ease);
+}
+
+.tile:active:not(:disabled) {
+  transform: scale(0.985);
 }
 
 .tile:hover:not(:disabled) {

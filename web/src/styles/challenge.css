@@ -4,6 +4,15 @@
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--surface);
+  animation: arrive 220ms var(--ease) both;
+}
+
+/* A new challenge or verdict settles in; a streamed screen growing does not replay it. */
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
 
 .challenge-head {

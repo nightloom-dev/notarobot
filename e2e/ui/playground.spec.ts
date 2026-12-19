@@ -45,6 +45,7 @@ test("home lists the five scenarios and a scenario plays as on the phone", async
 
 test("three strikes deny, Stop denies, and Try it again starts over", async ({ page, pg }) => {
   await open(page, `${pg.url}/#/s/force-push`);
+  await expect(page.locator(".tile")).toHaveCount(9);
   await page.clock.fastForward(3000);
   for (let i = 0; i < 3; i++) await page.getByRole("button", { name: "Verify" }).click();
   await expect(page.getByRole("heading", { name: "Three wrong answers. Denied." })).toBeVisible();
@@ -115,6 +116,7 @@ test("the log keeps this browser's history: verdicts, first try, solve time, sav
   await open(page, `${pg.url}/#/log`);
   await expect(page.getByText("Nothing yet.")).toBeVisible();
   await page.goto(`${pg.url}/#/s/force-push`);
+  await expect(page.locator(".tile")).toHaveCount(9);
   await page.clock.fastForward(3000);
   await tile(page, "c1").click();
   await page.getByRole("button", { name: "Verify" }).click();

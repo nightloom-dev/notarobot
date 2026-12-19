@@ -25,6 +25,6 @@ export type {
   SizeBucket,
 } from "./challenge.ts";
 export { parse } from "./parse/index.ts";
-export { classify } from "./classify/index.ts";
+export { classify, targetOf } from "./classify/index.ts";
 export { answerKey, check, fill, plan } from "./challenge/index.ts";
 export { brief } from "./brief/index.ts";

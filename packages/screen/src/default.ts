@@ -66,7 +66,8 @@ function kindFor(facts: Facts, plan: Plan, set: FactSet | undefined): Kind {
 }
 
 /** The deterministic screen for these facts, used on lint failure, model error, timeout or no key. */
-export function defaultScreen(facts: Facts, plan: Plan): { program: string; choice: ScreenChoice } {
+/** `consequence` is the template the screen states, as in `lint`'s result. */
+export function defaultScreen(facts: Facts, plan: Plan): { program: string; choice: ScreenChoice; consequence: string } {
   const set = facts.sets.find((s) => s.id === plan.target);
   const kind = kindFor(facts, plan, set);
   const words = WORDS[facts.analyzer];
@@ -114,5 +115,5 @@ export function defaultScreen(facts: Facts, plan: Plan): { program: string; choi
     body.push(`note${i}`);
   });
   const root = `root = ${ROOT}(${q(title)}, ${q(consequence)}, [${body.join(", ")}], Action([@Run(answer)]), answer)`;
-  return { program: [root, ...lines].join("\n"), choice };
+  return { program: [root, ...lines].join("\n"), choice, consequence };
 }

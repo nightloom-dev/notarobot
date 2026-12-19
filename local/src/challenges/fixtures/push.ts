@@ -52,6 +52,7 @@ export const facts: Facts = {
 };
 
 export const TILES = ["l3", "k1", "l1", "s2", "l2", "k2", "s1", "k3", "s3"];
+const CONSEQUENCE = "This would delete {who:lost}'s {n:lost} commits";
 export const PROGRAM = [
   "$picked = []",
   'answer = Mutation("answer", {picked: $picked})',
@@ -63,7 +64,7 @@ export const PROGRAM = [
 export const standIns = (analyzed: Facts = facts): Logic => ({
   analyze: async () => analyzed,
   plan: (f) => ({ kinds: ["select-all"], target: f.target, decoys: f.decoys, minTarget: 3, minDecoys: 2 }),
-  defaultScreen: () => ({ program: PROGRAM, choice: { kind: "select-all", tiles: TILES } }),
+  defaultScreen: () => ({ program: PROGRAM, choice: { kind: "select-all", tiles: TILES }, consequence: CONSEQUENCE }),
   answerKey: (f, p, choice) => ({
     kind: "select-all",
     ids: choice.kind === "select-all" ? choice.tiles.filter((t) => f.sets.find((s) => s.id === p.target)!.factIds.includes(t)) : [],
@@ -92,7 +93,8 @@ export const standIns = (analyzed: Facts = facts): Logic => ({
     for (let i = 0; i < PROGRAM.length; i += 100) onDelta(PROGRAM.slice(i, i + 100));
     return PROGRAM;
   },
-  lint: (program) => (program === PROGRAM ? { ok: true, choice: { kind: "select-all", tiles: TILES } } : { ok: false, errors: ["not canonical"] }),
+  lint: (program) =>
+    program === PROGRAM ? { ok: true, choice: { kind: "select-all", tiles: TILES }, consequence: CONSEQUENCE } : { ok: false, errors: ["not canonical"] },
 });
 
 /** The right answer and a careless one (one of Maria's commits left out). */

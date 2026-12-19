@@ -75,13 +75,6 @@ export type Challenges = ReturnType<typeof createChallenges>;
 
 const sentence = (s: string) => (s === "" || /[.!?]$/.test(s) ? s : `${s}.`);
 
-// ponytail: the consequence is read from the program text; ask stream D to return it from
-// defaultScreen and lint, then drop this regex.
-function consequenceOf(program: string): string {
-  const m = /Challenge\(\s*"(?:[^"\\]|\\.)*"\s*,\s*("(?:[^"\\]|\\.)*")/.exec(program);
-  return m ? (JSON.parse(m[1]!) as string) : "";
-}
-
 export function createChallenges(opts: { settings: Settings; logFile: string; logic?: Logic; now?: () => number }) {
   const { settings, logFile, logic = realLogic, now = Date.now } = opts;
   const write = screenWriter(logic, settings.model, settings.dailyScreens, now);
@@ -163,7 +156,7 @@ export function createChallenges(opts: { settings: Settings; logFile: string; lo
       live.key = logic.answerKey(live.facts, p, screen.choice);
       live.kind = screen.choice.kind;
       live.tiles = screen.choice.kind === "select-all" ? screen.choice.tiles.length : 0;
-      live.consequence = logic.fill(consequenceOf(screen.program), live.facts);
+      live.consequence = logic.fill(screen.consequence, live.facts);
       const replaced = live.view.screen.text !== screen.program;
       live.view.screen = { text: screen.program, done: true, source: screen.source };
       if (queue[0] !== live) return;

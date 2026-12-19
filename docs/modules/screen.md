@@ -10,8 +10,8 @@ Owner: stream D. Map: `docs/architecture/ARCHITECTURE.md`. Spec: SPEC §7.
 | `library`, `ROOT` (`"Challenge"`), `TOOLS` | `createLibrary` over the specs, for the prompt and the parser |
 | `promptFor(brief, plan)` → `{ system, user }` | `system` = `screenSystemPrompt`, fixed text (cacheable): `library.prompt` with our preamble, rules and `EXAMPLE`. `user` = the brief and plan as JSON in one `<data>` block (`<` escaped, so nothing inside can close it) |
 | `EXAMPLE` | The canonical program for the force push of the video, ids in the analyzer's shape (`c` lost, `l` landing, `k` staying): it passes lint on facts of that shape with core's `plan`. Root first (the shell streams in first), then `$picked = []`, the `answer` mutation, the grid |
-| `lint(program, facts, plan)` → `{ ok: true, choice }` or `{ ok: false, errors }` | SPEC §7.2 (AC-15), below |
-| `defaultScreen(facts, plan)` → `{ program, choice }` | Deterministic, same shape, passes lint for every analyzer (tested on one fixture per analyzer) |
+| `lint(program, facts, plan)` → `{ ok: true, choice, consequence }` or `{ ok: false, errors }` | SPEC §7.2 (AC-15), below. `consequence` (additive) is the Challenge's consequence template as written, placeholders kept: `fill(consequence, facts)` gives the sentence the denial and retry messages repeat |
+| `defaultScreen(facts, plan)` → `{ program, choice, consequence }` | Deterministic, same shape, passes lint for every analyzer (tested on one fixture per analyzer) |
 | `NOTE_TEXT` | One line per `NoteCode` (≤ 80 characters, no digits); the default screen and the prompt use it |
 | `LOG_SCREEN`, `logComponents`, `LogScreen` | The log screen program: `root = LogScreen("<title>", log)` with `log = Query("log", {limit: 50}, <empty LogResponse>)`. `LogScreen(title, log)` gets the `Query("log")` result (a `LogResponse` of packages/api: `entries`, `totals`) and draws the totals and one row per challenge (AC-21). Not in `library`, so the model is never offered it: the web adds `logComponents` to its library (`[...components, ...logComponents]`); the entry is the `root` statement, so one library renders both programs |
 

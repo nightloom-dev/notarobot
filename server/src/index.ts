@@ -83,7 +83,8 @@ export function createHandler(deps: Deps): (request: Request) => Promise<Respons
 
   /** The model's screen, linted; any failure gives the default screen (SPEC §8). */
   async function screen(facts: Facts, p: Plan, send: Send, signal: AbortSignal): Promise<Done> {
-    const fallback = { ...defaultScreen(facts, p), source: "default" as const };
+    const { program: text, choice } = defaultScreen(facts, p);
+    const fallback = { program: text, choice, source: "default" as const };
     if (mode === "stub") {
       for (let i = 0; i < fallback.program.length; i += STUB_CHUNK) send("delta", { text: fallback.program.slice(i, i + STUB_CHUNK) });
     }

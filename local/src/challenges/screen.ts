@@ -16,7 +16,7 @@ export type ScreenLogic = {
 /** `on`: the model; `off`: default screens only; `stub`: the default program streamed in chunks. */
 export type Mode = "on" | "off" | "stub";
 
-export type Written = { program: string; choice: ScreenChoice; source: "model" | "default" };
+export type Written = { program: string; choice: ScreenChoice; consequence: string; source: "model" | "default" };
 
 export const MODEL_BUDGET_MS = 12_000;
 const CHUNK = 24;
@@ -55,7 +55,7 @@ export function screenWriter(logic: ScreenLogic, mode: Mode, dailyLimit: number,
       const prompt = logic.promptFor(logic.brief(facts), plan);
       const program = await logic.streamScreen(prompt, onDelta, AbortSignal.any([budget.signal, signal]));
       const linted = logic.lint(program, facts, plan);
-      if (linted.ok) return { program, choice: linted.choice, source: "model" };
+      if (linted.ok) return { program, choice: linted.choice, consequence: linted.consequence, source: "model" };
       console.error(`notarobot: model screen failed lint: ${linted.errors.join("; ")}`);
     } catch (err) {
       console.error(`notarobot: model screen failed: ${(err as Error).message}`);

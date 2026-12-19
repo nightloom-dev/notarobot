@@ -42,6 +42,7 @@ describe("the canonical program (git-push)", () => {
     expect(lint(EXAMPLE, GIT_PUSH.facts, GIT_PUSH.plan)).toEqual({
       ok: true,
       choice: { kind: "select-all", tiles: ["c3", "k1", "c1", "l2", "c2", "k2", "l1", "l3"] },
+      consequence: "This would delete {who:lost}'s {n:lost} commits",
     });
   });
 });
@@ -49,14 +50,14 @@ describe("the canonical program (git-push)", () => {
 describe("defaultScreen", () => {
   it.each(Object.entries(CASES))("passes lint for %s", (_, c) => {
     const screen = defaultScreen(c.facts, c.plan);
-    expect(lint(screen.program, c.facts, c.plan)).toEqual({ ok: true, choice: screen.choice });
+    expect(lint(screen.program, c.facts, c.plan)).toEqual({ ok: true, choice: screen.choice, consequence: screen.consequence });
     expect(defaultScreen(c.facts, c.plan)).toEqual(screen);
   });
 
   it.each(Object.entries(CASES))("passes lint for %s with the core's plan", (_, { facts }) => {
     const p = plan(facts);
     const screen = defaultScreen(facts, p);
-    expect(lint(screen.program, facts, p)).toEqual({ ok: true, choice: screen.choice });
+    expect(lint(screen.program, facts, p)).toEqual({ ok: true, choice: screen.choice, consequence: screen.consequence });
   });
 
   it("shows every target and decoy of the force push in one mixed grid", () => {

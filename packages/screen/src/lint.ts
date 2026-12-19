@@ -7,7 +7,8 @@ import type { ASTNode } from "@openuidev/lang-core";
 import type { Facts, Kind, Plan, ScreenChoice } from "../../core/src/index.ts";
 import { library, ROOT } from "./library.ts";
 
-export type LintResult = { ok: true; choice: ScreenChoice } | { ok: false; errors: string[] };
+/** `consequence`: the Challenge's consequence template as written; `fill(consequence, facts)` gives the sentence. */
+export type LintResult = { ok: true; choice: ScreenChoice; consequence: string } | { ok: false; errors: string[] };
 
 export const MAX_PROGRAM = 2000;
 
@@ -173,7 +174,9 @@ export function lint(program: string, facts: Facts, plan: Plan): LintResult {
   if (warped.some((setId) => setId !== plan.target)) errors.push("WarpedNumber shows the target set only");
 
   if (errors.length || !answer) return { ok: false, errors: errors.length ? errors : ["no answer component"] };
-  if (kind === "select-all") return { ok: true, choice: { kind, tiles: (answer.args[0] as Extract<ASTNode, { k: "Arr" }>).els.map((e) => str(e)!) } };
-  if (kind === "type-number") return { ok: true, choice: { kind, set: plan.target } };
-  return { ok: true, choice: { kind: "type-back", fact: str(answer.args[0])! } };
+  const root = byId.get("root");
+  const consequence = (root?.k === "Comp" && str(root.args[1])) || "";
+  if (kind === "select-all") return { ok: true, choice: { kind, tiles: (answer.args[0] as Extract<ASTNode, { k: "Arr" }>).els.map((e) => str(e)!) }, consequence };
+  if (kind === "type-number") return { ok: true, choice: { kind, set: plan.target }, consequence };
+  return { ok: true, choice: { kind: "type-back", fact: str(answer.args[0])! }, consequence };
 }

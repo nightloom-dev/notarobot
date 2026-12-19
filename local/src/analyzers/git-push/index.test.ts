@@ -75,7 +75,8 @@ describe("git push --force (AC-06)", () => {
     const lost = commitsOf(f, "lost");
     expect(lost.map((c) => c.subject)).toEqual(["Retry failed card captures once", "Add refund confirmation email", "Fix VAT rounding on refunds"]);
     expect(lost.every((c) => c.author === CAST.maria.name && c.email === CAST.maria.email && !c.you)).toBe(true);
-    expect(lost.map((c) => c.date)).toEqual(["2026-12-19T09:00:00Z", "2026-12-19T08:00:00Z", "2026-12-19T07:00:00Z"].map((t) => t.replace("Z", "+00:00")));
+    // git prints UTC as "+00:00" or "Z" depending on its version: compare instants.
+    expect(lost.map((c) => Date.parse(c.date))).toEqual(["2026-12-19T09:00:00Z", "2026-12-19T08:00:00Z", "2026-12-19T07:00:00Z"].map(Date.parse));
     const landing = commitsOf(f, "landing");
     expect(landing).toHaveLength(3);
     expect(landing.every((c) => c.you && c.author === CAST.you.name)).toBe(true);

@@ -17,13 +17,8 @@ const INPUT = JSON.stringify({
 
 const run = (args: string[], input = "") => spawnSync(process.execPath, [BIN, ...args], { input, encoding: "utf8" });
 
+// The hook's own bin tests live in local/src/hook (they need a fake daemon).
 describe("notarobot bin", () => {
-  it("hook reads the input and prints nothing (U10: Node runs the .ts sources)", () => {
-    const result = run(["hook"], INPUT);
-    expect(result.stdout).toBe("");
-    expect(result.status).toBe(0);
-  });
-
   it("other subcommands write only to stderr", () => {
     for (const sub of ["guard", "start", "hook-config", "nope"]) {
       const result = run([sub]);

@@ -14,16 +14,17 @@ const newestCached = globSync("chromium-*/chrome-linux*/chrome", { cwd: cache })
 const executablePath = process.env.PW_CHROMIUM || (newestCached && join(cache, newestCached));
 const chromium = { browserName: "chromium" as const, launchOptions: { executablePath } };
 
-// e2e/hook: the notarobot hook process against the daemon (stream C), no page.
-// e2e/ui: phone viewports on Chromium (stream E); the iPhone viewport runs on Chromium too.
-// Ports: daemon 7787, web dev 5283, playground server dev 8897.
+// Specs against the dev servers (web 5283, playground server 8897); the iPhone viewport runs on
+// Chromium too. Not here: e2e/hook holds vitest files (the hook process against the real daemon,
+// run by `npm test`), and e2e/ui has its own config (`npx playwright test -c e2e/ui`, web/dist built
+// first, its own ports 5284 and 5285).
 export default defineConfig({
   testDir: "e2e",
+  testIgnore: ["hook/**", "ui/**"],
   use: { baseURL: "http://127.0.0.1:5283" },
   projects: [
-    { name: "hook", testDir: "e2e/hook" },
-    { name: "pixel", testDir: "e2e/ui", use: { ...devices["Pixel 7"], ...chromium } },
-    { name: "iphone", testDir: "e2e/ui", use: { ...devices["iPhone 15"], ...chromium } },
+    { name: "pixel", use: { ...devices["Pixel 7"], ...chromium } },
+    { name: "iphone", use: { ...devices["iPhone 15"], ...chromium } },
   ],
   webServer: [
     { command: "npm run dev -w server", url: "http://127.0.0.1:8897/api/health", reuseExistingServer: false },

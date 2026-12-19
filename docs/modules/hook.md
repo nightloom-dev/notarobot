@@ -28,7 +28,12 @@ Exports: `runHook(stdin, env, deps?)`, `PreToolUseInput`, `HookOutput`, `deny(re
 
 ## Speed (INV-4)
 
-The pass path loads only `zod` and `packages/core`; `node:http` and `packages/api` load when a command goes to the daemon. On 19.12, with the machine under a load average of 9 to 14 from parallel builds, 20 runs of `notarobot hook` on `ls` took 161 to 668 ms (median about 240 ms) while bare `node -e ''` took 61 to 172 ms. Most of the difference is importing `zod` (about 100 ms under that load). Re-measure on an idle machine at M3; if p95 is over 200 ms there, replace the zod input schema with a hand check on the pass path.
+The pass path loads only `zod` and `packages/core`; `node:http` and `packages/api` load when a command goes to the daemon, and the bin turns on Node's compile cache. On 19.12 with stream A's `classify`, 20 runs of `notarobot hook` on `ls` took 99 to 141 ms (p95 about 134 ms) at a load average of 8, while bare `node -e ''` took 39 to 57 ms. At a load average of 12 to 13 (parallel builds of other streams) the same runs took 200 to 500 ms, bare node up to 180 ms. The test in `local/src/hook/index.test.ts` asserts p95 under 200 ms over 20 runs only when the load average is under half the cores, and skips otherwise.
+
+## Tests
+
+- `local/src/hook/index.test.ts`: `runHook` with a classify stand-in against a fake daemon (pass, tamper, deny, allow with context, pass with context, refused, 500, not a verdict, hang past the timeout with fake timers, unreadable input, a throwing classify), and the bin with the real `classify` (ordinary command, deny from the daemon, daemon stopped, tamper, INV-4 timing).
+- `e2e/hook/force-push.test.ts` (vitest, run by `npm test`): the bin → the real daemon → B's git-push analyzer on `demo/make-demo` → D's default screen streamed by the stub → A's check; careless answer, Stop, right answer, fast-forward pass.
 
 ## Settings for the demo repo
 

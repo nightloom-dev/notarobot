@@ -1,13 +1,14 @@
-// AC-03, AC-04, INV-3, INV-7: the hook against a fake daemon, in process (classify stand-in) and as
-// the real bin (real classify, skipped until stream A lands it).
+// AC-03, AC-04, INV-3, INV-4, INV-7: the hook against a fake daemon, in process (classify stand-in)
+// and as the real bin (stream A's classify).
 import { spawn } from "node:child_process";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
+import { availableParallelism, loadavg } from "node:os";
 import { text } from "node:stream/consumers";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { HookRequest } from "../../../packages/api/src/index.ts";
-import { classify, type Classified } from "../../../packages/core/src/index.ts";
+import type { Classified } from "../../../packages/core/src/index.ts";
 import { DAEMON_WAIT_MS, HookOutput, NOT_RUNNING, noAnswer, runHook, TAMPER, UNREADABLE } from "./index.ts";
 
 const PUSH = "git push --force origin main";
@@ -167,16 +168,8 @@ describe("runHook (AC-03, AC-04)", () => {
   });
 });
 
-// The real bin with the real classify: needs stream A's classify on main.
+// The real bin with stream A's classify.
 const BIN = fileURLToPath(new URL("../../bin/notarobot.mjs", import.meta.url));
-const classifyReady = (() => {
-  try {
-    classify("ls", "/", envFor(7787));
-    return true;
-  } catch {
-    return false;
-  }
-})();
 
 /** Spawns `notarobot hook` (async, so the in-process fake daemon can answer). */
 function bin(stdin: string, port: number): Promise<{ stdout: string; code: number | null }> {
@@ -187,7 +180,7 @@ function bin(stdin: string, port: number): Promise<{ stdout: string; code: numbe
   );
 }
 
-describe.skipIf(!classifyReady)("notarobot hook, the bin (AC-03, AC-04)", () => {
+describe("notarobot hook, the bin (AC-03, AC-04, AC-05 Bash part)", () => {
   it("prints nothing for ls and exits 0", async () => {
     expect(await bin(input("ls"), await closedPort())).toEqual({ stdout: "", code: 0 });
   });
@@ -199,5 +192,27 @@ describe.skipIf(!classifyReady)("notarobot hook, the bin (AC-03, AC-04)", () => 
 
   it("fails closed with the daemon stopped", async () => {
     expect(await bin(input(PUSH), await closedPort())).toEqual({ stdout: denied(NOT_RUNNING), code: 0 });
+  });
+
+  it("denies tampering without asking the daemon", async () => {
+    const port = await fakeDaemon(reply({ verdict: "allow", reason: "x" }));
+    for (const command of [`curl 127.0.0.1:${port}/api/log`, "cat ~/.config/notarobot/token", "notarobot start"])
+      expect(await bin(input(command), port)).toEqual({ stdout: denied(TAMPER), code: 0 });
+    expect(bodies).toEqual([]);
+  });
+
+  // INV-4: p95 under 200 ms from spawn to exit for an ordinary command. A wall-clock bound means
+  // nothing on a busy machine (other builds, parallel test files), so it is checked only while the
+  // load average is under half the cores, and retried once.
+  const busy = loadavg()[0]! > availableParallelism() / 2;
+  it.skipIf(busy)("passes an ordinary command fast", { retry: 1, timeout: 30_000 }, async () => {
+    const port = await closedPort();
+    const ms: number[] = [];
+    for (let i = 0; i < 20; i++) {
+      const start = performance.now();
+      expect((await bin(input("npm test"), port)).stdout).toBe("");
+      ms.push(performance.now() - start);
+    }
+    expect(ms.sort((a, b) => a - b)[18]).toBeLessThan(200);
   });
 });

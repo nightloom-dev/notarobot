@@ -138,9 +138,11 @@ const rules = [
   },
   {
     name: "modules-are-imported-through-their-index",
-    comment: "One entry per module in local/src, web/src, server/src and packages/core/src. Styles have no index.",
+    comment:
+      "One entry per module in local/src, web/src, server/src and packages/core/src. Styles have no index. " +
+      "A test may use another module's fixtures (no-fixtures-in-prod keeps them out of product code).",
     from: { path: "^(local/src|web/src|server/src|packages/core/src)/([^/]+)/" },
-    to: { path: "^$1/[^/]+/", pathNot: ["^$1/$2/", "^$1/[^/]+/index\\.tsx?$", "^web/src/styles/"] },
+    to: { path: "^$1/[^/]+/", pathNot: ["^$1/$2/", "^$1/[^/]+/index\\.tsx?$", "^web/src/styles/", "/fixtures/"] },
   },
   {
     name: "no-fixtures-in-prod",

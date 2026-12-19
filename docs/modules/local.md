@@ -10,7 +10,7 @@ Owner: stream C. Map: `docs/architecture/ARCHITECTURE.md`.
 |---|---|---|
 | `hook` | The PreToolUse hook for Bash: `docs/modules/hook.md` | Nothing or one JSON object, never anything else |
 | `guard` | Prints "not implemented" to stderr, exits 1 | Same rule as `hook` |
-| `start` | Prints "not implemented" to stderr, exits 1 | |
+| `start` | The daemon: `docs/modules/daemon.md` | QR, links, errors |
 | `hook-config` | Prints "not implemented" to stderr, exits 1 | |
 
 ## Environment
@@ -19,6 +19,7 @@ Owner: stream C. Map: `docs/architecture/ARCHITECTURE.md`.
 |---|---|---|
 | `NOTAROBOT_PORT` | `7787` | every subcommand (the hook posts to `127.0.0.1:<port>`) |
 | `NOTAROBOT_CONFIG_DIR` | `~/.config/notarobot` | every subcommand; tests point it at a temp dir |
+| `NOTAROBOT_HOST` | `0.0.0.0` | `start`; `127.0.0.1` keeps the daemon off the LAN |
 
 ## Install path (U2, U10, answered 19.12)
 

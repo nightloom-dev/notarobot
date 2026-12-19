@@ -20,7 +20,7 @@ const run = (args: string[], input = "") => spawnSync(process.execPath, [BIN, ..
 // The hook's own bin tests live in local/src/hook (they need a fake daemon).
 describe("notarobot bin", () => {
   it("other subcommands write only to stderr", () => {
-    for (const sub of ["guard", "start", "hook-config", "nope"]) {
+    for (const sub of ["guard", "hook-config", "nope"]) {
       const result = run([sub]);
       expect(result.stdout).toBe("");
       expect(result.status).not.toBe(0);

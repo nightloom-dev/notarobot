@@ -25,8 +25,17 @@ export async function main(args: string[]): Promise<number> {
       process.stdout.write(await runHook(await text(process.stdin), env()));
       return 0;
     }
+    case "start": {
+      const { serve } = await import("../daemon/index.ts");
+      try {
+        await serve(env());
+        return 0;
+      } catch (err) {
+        console.error(`notarobot start: ${(err as Error).message}`);
+        return 1;
+      }
+    }
     case "guard":
-    case "start":
     case "hook-config":
       console.error(`notarobot ${args[0]}: not implemented`);
       return 1;

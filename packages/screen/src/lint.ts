@@ -5,7 +5,7 @@
 import { createParser, parseExpression, split, tokenize, walkAST } from "@openuidev/lang-core";
 import type { ASTNode } from "@openuidev/lang-core";
 import type { Facts, Kind, Plan, ScreenChoice } from "../../core/src/index.ts";
-import { library, ROOT } from "./library.ts";
+import { library, MAX_TEXT, ROOT } from "./library.ts";
 
 /** `consequence`: the Challenge's consequence template as written; `fill(consequence, facts)` gives the sentence. */
 export type LintResult = { ok: true; choice: ScreenChoice; consequence: string } | { ok: false; errors: string[] };
@@ -23,13 +23,13 @@ type Arg =
   | { range: [number, number] }
   | "tiles" | "set" | "fact" | "binding" | "body" | "submit" | "result";
 const ARGS: Record<string, Arg[]> = {
-  Challenge: [{ text: 70 }, { text: 90, placeholders: true }, "body", "submit", "result"],
+  Challenge: [{ text: MAX_TEXT.title }, { text: MAX_TEXT.consequence, placeholders: true }, "body", "submit", "result"],
   TileGrid: ["tiles", { range: [2, 3] }, "binding"],
-  WarpedNumber: ["set", { text: 20 }],
-  NumberEntry: [{ text: 40 }, "binding"],
+  WarpedNumber: ["set", { text: MAX_TEXT.unit }],
+  NumberEntry: [{ text: MAX_TEXT.label }, "binding"],
   TypeBack: ["fact", "binding"],
   FactList: ["set", { range: [3, 12] }],
-  Note: [{ text: 80 }],
+  Note: [{ text: MAX_TEXT.note }],
 };
 const BODY = new Set(Object.keys(ARGS).filter((name) => name !== ROOT));
 const ANSWER_KIND: Record<string, Kind> = { TileGrid: "select-all", NumberEntry: "type-number", TypeBack: "type-back" };

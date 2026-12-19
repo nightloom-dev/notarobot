@@ -10,6 +10,12 @@ import { z } from "zod";
 const spec = <T extends z.ZodObject>(name: string, description: string, props: T) =>
   defineComponent({ name, description, props, component: null });
 
+/**
+ * Hard text limits in characters, counted as written (a placeholder such as `{what:unrecoverable}`
+ * counts in full). The zod schemas, the component descriptions the prompt shows and lint all use them.
+ */
+export const MAX_TEXT = { title: 70, consequence: 90, unit: 20, label: 40, note: 80 } as const;
+
 const id = z.string().describe("A fact id from the brief");
 const setId = z.string().describe("A set id from the brief");
 
@@ -25,14 +31,14 @@ export const TileGrid = spec(
 
 export const WarpedNumber = spec(
   "WarpedNumber",
-  "The real total of a set in distorted digits. Code writes the number; the model never does.",
-  z.object({ set: setId, unit: z.string().max(20).describe("What is counted, no digits") }),
+  `The real total of a set in distorted digits. Code writes the number; the model never does. Hard limit: unit at most ${MAX_TEXT.unit} characters.`,
+  z.object({ set: setId, unit: z.string().max(MAX_TEXT.unit).describe("What is counted, no digits") }),
 );
 
 export const NumberEntry = spec(
   "NumberEntry",
-  "A numeric input; accepts 1284 and 1,284.",
-  z.object({ label: z.string().max(40).describe("No digits"), typed: reactive(z.string()) }),
+  `A numeric input; accepts 1284 and 1,284. Hard limit: label at most ${MAX_TEXT.label} characters.`,
+  z.object({ label: z.string().max(MAX_TEXT.label).describe("No digits"), typed: reactive(z.string()) }),
 );
 
 export const TypeBack = spec(
@@ -49,18 +55,18 @@ export const FactList = spec(
 
 export const Note = spec(
   "Note",
-  "One line about an honest unknown, such as a remote that moved since the last fetch.",
-  z.object({ text: z.string().max(80).describe("No digits") }),
+  `One line about an honest unknown, such as a remote that moved since the last fetch. Hard limit: text at most ${MAX_TEXT.note} characters.`,
+  z.object({ text: z.string().max(MAX_TEXT.note).describe("No digits") }),
 );
 
 export const Challenge = spec(
   "Challenge",
-  "The root: the I'm-not-a-robot header, timer, strikes, title, body, Verify and Stop buttons.",
+  `The root: the I'm-not-a-robot header, timer, strikes, title, body, Verify and Stop buttons. Hard limits: title at most ${MAX_TEXT.title} characters; consequence at most ${MAX_TEXT.consequence} characters counted as written, every placeholder in full.`,
   z.object({
-    title: z.string().max(70).describe("The question, no digits"),
+    title: z.string().max(MAX_TEXT.title).describe("The question, no digits"),
     consequence: z
       .string()
-      .max(90)
+      .max(MAX_TEXT.consequence)
       .describe("What is lost, no digits; placeholders {n:<set>}, {who:<set>}, {what:<set>}"),
     body: z.array(z.union([TileGrid.ref, WarpedNumber.ref, NumberEntry.ref, TypeBack.ref, FactList.ref, Note.ref])),
     submit: action(),

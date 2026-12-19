@@ -3,7 +3,8 @@
 import type { ToolSpec } from "@openuidev/lang-core";
 import type { Brief, Plan } from "../../core/src/index.ts";
 import { NOTE_TEXT } from "./default.ts";
-import { library, TOOLS } from "./library.ts";
+import { library, MAX_TEXT, TOOLS } from "./library.ts";
+import { MAX_PROGRAM } from "./lint.ts";
 
 const PREAMBLE = `You write the challenge screen of I'm Not a Robot. A coding agent is about to run a command that cannot be undone. A read-only dry run found what is at stake: facts (commits, files, rows, tables, packages) grouped into sets. The target set is what would be lost; decoy sets hold real facts that are not at risk. The human must prove they read the consequences: tick every tile at risk, type a count, or type a name back. You pick the kind, the tiles and their order, and the words. Code draws every tile and number from the facts, computes the right answer and checks it: you never write a number, a name or an answer.`;
 
@@ -21,8 +22,10 @@ const RULES = [
   "A TileGrid holds two to nine fact ids, each once: at least plan.minTarget ids from the target set and at least plan.minDecoys ids from the decoy sets, mixed so that the sets are not grouped. Columns are 3 for more than four tiles, else 2.",
   "root = Challenge(\"<title>\", \"<consequence>\", [the body], Action([@Run(answer)]), answer), always with exactly this submit and result. Write root first.",
   "Never write a digit in text. The only number literals are the TileGrid columns (2 or 3) and the FactList max (3 to 12). Copy ids exactly as given, digits included.",
-  "title is the question, at most seventy characters, such as \"Select all commits you are about to destroy\". consequence says what would be lost, at most ninety characters, with placeholders that code fills: {n:<set id>} the set's total, {who:<set id>} the first names of a commit set's authors, {what:<set id>} its unit. Placeholders go in the consequence only.",
-  `After the answer component you may add one FactList("<set id>", max) with sample facts for context, and one Note per code in brief.notes, at most eighty characters, in plain words. The codes mean: ${notes}.`,
+  "title is the question, such as \"Select all commits you are about to destroy\". consequence says what would be lost, with placeholders that code fills: {n:<set id>} the set's total, {who:<set id>} the first names of a commit set's authors, {what:<set id>} its unit. Placeholders go in the consequence only.",
+  `Hard limits, in characters as written; a screen over any of them is thrown away: Challenge title ${MAX_TEXT.title}; Challenge consequence ${MAX_TEXT.consequence}, every placeholder counted in full ("{n:unrecoverable} {what:unrecoverable}" alone is 38), so with long set ids keep the words few; WarpedNumber unit ${MAX_TEXT.unit}; NumberEntry label ${MAX_TEXT.label}; Note text ${MAX_TEXT.note}; the whole program ${MAX_PROGRAM}.`,
+  "Keep title and consequence to one short sentence each. Never list file names, paths, ids or set members in text: the tiles, the FactList and the TypeBack show them.",
+  `After the answer component you may add one FactList("<set id>", max) with sample facts for context, and one Note per code in brief.notes, in plain words. The codes mean: ${notes}.`,
   "Fit the words to this command and these facts: a force push destroys commits, a DELETE removes rows, an upload publishes files, an install pulls packages. Never mention names, messages, values or numbers: you were not given them. No URLs.",
 ];
 

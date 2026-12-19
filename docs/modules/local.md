@@ -9,9 +9,9 @@ Owner: stream C. Map: `docs/architecture/ARCHITECTURE.md`.
 | Subcommand | Today | Stdout |
 |---|---|---|
 | `hook` | The PreToolUse hook for Bash: `docs/modules/hook.md` | Nothing or one JSON object, never anything else |
-| `guard` | Prints "not implemented" to stderr, exits 1 | Same rule as `hook` |
+| `guard` | The second hook, on Read, Grep, Edit, Write, WebFetch: `docs/modules/hook.md` | Same rule as `hook` |
 | `start` | The daemon: `docs/modules/daemon.md` | QR, links, errors |
-| `hook-config` | Prints "not implemented" to stderr, exits 1 | |
+| `hook-config` | Prints the settings of SPEC §3 (both hooks) as JSON | The JSON |
 
 ## Environment
 

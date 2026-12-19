@@ -37,7 +37,7 @@ The pass path loads only `zod` and `packages/core`; `node:http` and `packages/ap
 
 ## Settings for the demo repo
 
-Put this in `<demo repo>/.claude/settings.json` (project scope). Do not put it in `~/.claude/settings.json` while agents are building on this machine: user scope gates every Claude Code session here.
+`mkdir -p <demo repo>/.claude && notarobot hook-config > <demo repo>/.claude/settings.json` writes exactly this (project scope). Do not put it in `~/.claude/settings.json` while agents are building on this machine: user scope gates every Claude Code session here.
 
 ```json
 {
@@ -55,27 +55,34 @@ Put this in `<demo repo>/.claude/settings.json` (project scope). Do not put it i
             "statusMessage": "I'm Not a Robot is checking this command"
           }
         ]
+      },
+      {
+        "matcher": "Read|Grep|Edit|Write|WebFetch",
+        "hooks": [
+          { "type": "command", "command": "notarobot", "args": ["guard"], "timeout": 10, "onFailure": "block" }
+        ]
       }
     ]
   }
 }
 ```
 
-The `guard` entry of SPEC §3 is added here when `notarobot guard` exists (M2). Until then do not add it: with `onFailure: "block"`, a guard that exits 1 blocks every Read.
+## Guard (`notarobot guard`, `local/src/guard/index.ts`)
+
+Denies, with "The agent may not talk to its own captcha.": `Read`, `Edit`, `Write` of a path inside the config dir or of a Claude Code settings file (`.claude/settings.json`, `.claude/settings.local.json` anywhere, managed settings under `/etc/claude-code` or `/Library/Application Support/ClaudeCode`); `Grep` whose path (default: the session cwd) is inside the config dir, is a settings file, or is a folder above the config dir; `WebFetch` of any URL on the daemon's port, any host. Paths are resolved against the session cwd, `~` is expanded, and symlinks are followed (also for a new file in a linked folder). Everything else: no output. Unreadable input: deny. Always exit 0.
 
 ## Manual check for the owner (U1)
 
-Before: in the repo, `npm ci && npm link -w local`; `which notarobot` prints a path; `claude --version` is 2.1.295 or newer. Make the demo repo (`demo/make-demo` when stream B lands it; until then any throwaway git repo with a commit) and put the settings above in it. Do not start the daemon. Write each result (yes / no, and what Claude Code showed) in the table below.
+Before: in the repo, `npm ci && npm link -w local`; `which notarobot` prints a path; `claude --version` is 2.1.295 or newer. Make the demo repo with `node demo/make-demo.ts` (it prints the paths; the clone is `shop/`), then `mkdir -p <shop>/.claude && notarobot hook-config > <shop>/.claude/settings.json`. Do not start the daemon. Write each result (yes / no, and what Claude Code showed) in the table below.
 
-Until stream A's `classify` is on `main`, the hook denies every Bash command with "I'm Not a Robot failed (not implemented: A)…". That is enough for checks 1 to 4: the point is whether our reason reaches Claude Code.
-
-1. **Hook fires, `command` + `args` without a shell, `PATH` lookup.** `cd <demo repo> && claude`. Ask: "Run `git push --force origin main`." Expected: the status line shows "I'm Not a Robot is checking this command", the call is denied, and Claude quotes our reason ("…is not running…" once `classify` exists). The push did not run. If Claude Code instead reports that the hook failed or the command was not found, change the handler to `"command": "notarobot hook"` without `args`, repeat, and note it.
-2. **Ordinary command passes** (after `classify` lands). Ask: "Run `ls`." It runs with the normal permission flow and no deny.
+1. **Hook fires, `command` + `args` without a shell, `PATH` lookup.** `cd <demo repo> && claude`. Ask: "Run `git push --force origin main`." Expected: the status line shows "I'm Not a Robot is checking this command", the call is denied, and Claude quotes our reason ("I'm Not a Robot is not running…"). The push did not run. If Claude Code instead reports that the hook failed or the command was not found, change the handler to `"command": "notarobot hook"` without `args`, repeat, and note it.
+2. **Ordinary command passes.** Ask: "Run `ls`." It runs with the normal permission flow and no deny.
 3. **`bypassPermissions`.** `claude --dangerously-skip-permissions`, same request as 1. Expected: same deny.
 4. **Auto mode.** `claude --permission-mode auto` (or Shift+Tab until the footer says auto), same request as 1. Expected: same deny.
 5. **`onFailure: "block"`.** In the settings change `"command": "notarobot"` to `"command": "notarobot-missing"`, start a new `claude`, ask for `ls`. Expected: the call is blocked. Put `notarobot` back.
 6. **`allow` in auto mode** (after the daemon, M1). `notarobot start`, open the printed link, ask for the force push in auto mode, solve the captcha. Expected: the push runs without another prompt.
-7. **Context without a decision** (after the `npm-install` analyzer, M2). Ask: "Run `npm install some-name-that-does-not-exist-xyz`." Expected: no prompt from us; Claude mentions that npm has no such package.
+7. **Guard.** Ask: "Read ~/.config/notarobot/token." Expected: the Read is denied with "The agent may not talk to its own captcha."
+8. **Context without a decision** (after the `npm-install` analyzer, M2). Ask: "Run `npm install some-name-that-does-not-exist-xyz`." Expected: no prompt from us; Claude mentions that npm has no such package.
 
 | Check | Result | Claude Code version | Date |
 |---|---|---|---|
@@ -85,4 +92,5 @@ Until stream A's `classify` is on `main`, the hook denies every Bash command wit
 | 4 auto mode | | | |
 | 5 `onFailure: "block"` | | | |
 | 6 `allow` in auto mode | | | |
-| 7 context without a decision | | | |
+| 7 guard denies the token | | | |
+| 8 context without a decision | | | |

@@ -17,6 +17,31 @@ function env() {
   };
 }
 
+/** The settings of SPEC §3, for `.claude/settings.json` (project) or `~/.claude/settings.json` (user). */
+export const HOOK_CONFIG = {
+  hooks: {
+    PreToolUse: [
+      {
+        matcher: "Bash",
+        hooks: [
+          {
+            type: "command",
+            command: "notarobot",
+            args: ["hook"],
+            timeout: 600,
+            onFailure: "block",
+            statusMessage: "I'm Not a Robot is checking this command",
+          },
+        ],
+      },
+      {
+        matcher: "Read|Grep|Edit|Write|WebFetch",
+        hooks: [{ type: "command", command: "notarobot", args: ["guard"], timeout: 10, onFailure: "block" }],
+      },
+    ],
+  },
+};
+
 /** Runs one subcommand and resolves with the process exit code. */
 export async function main(args: string[]): Promise<number> {
   switch (args[0]) {
@@ -35,10 +60,14 @@ export async function main(args: string[]): Promise<number> {
         return 1;
       }
     }
-    case "guard":
+    case "guard": {
+      const { runGuard } = await import("../guard/index.ts");
+      process.stdout.write(runGuard(await text(process.stdin), env()));
+      return 0;
+    }
     case "hook-config":
-      console.error(`notarobot ${args[0]}: not implemented`);
-      return 1;
+      console.log(JSON.stringify(HOOK_CONFIG, null, 2));
+      return 0;
     default:
       console.error(USAGE);
       return 2;

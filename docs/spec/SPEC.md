@@ -215,7 +215,7 @@ root = Challenge("Select all commits you are about to destroy", "This would dele
 | Spend | Local: the owner's keys, `DAILY_SCREEN_LIMIT_LOCAL` (200) then default screens; Monid `MONID_MAX_COST_USD` (0.01) per package. Playground: per IP and global daily limits on both routes, cache per scenario and per package name per day |
 | SQLite file over 200 MB | No copy; type-number on `SELECT count(*)` only if the statement shape is simple, else type-back |
 
-Env names (values never in the repo): `ANTHROPIC_API_KEY`, `MONID_API_KEY`, `NOTAROBOT_PORT`, `NOTAROBOT_MODEL` (`on` \| `off` \| `stub`), `CHALLENGE_TIMEOUT_S`, `CHALLENGE_MAX_ATTEMPTS`, `CHALLENGE_MIN_SOLVE_MS`, `DAILY_SCREEN_LIMIT_LOCAL`, `MONID_MAX_COST_USD`, `ALLOWED_ORIGIN`, `DAILY_SCREEN_LIMIT_IP`, `DAILY_SCREEN_LIMIT_ALL`, `DAILY_PACKAGE_LIMIT_IP`, `DAILY_PACKAGE_LIMIT_ALL`.
+Env names (values never in the repo): `ANTHROPIC_API_KEY`, `MONID_API_KEY`, `NOTAROBOT_PORT`, `NOTAROBOT_HOST` (default `0.0.0.0`, so the phone on the same network can reach the daemon), `NOTAROBOT_CONFIG_DIR`, `NOTAROBOT_MODEL` (`on` \| `off` \| `stub`), `CHALLENGE_TIMEOUT_S`, `CHALLENGE_MAX_ATTEMPTS`, `CHALLENGE_MIN_SOLVE_MS`, `DAILY_SCREEN_LIMIT_LOCAL`, `MONID_MAX_COST_USD`, `ALLOWED_ORIGIN`, `DAILY_SCREEN_LIMIT_IP`, `DAILY_SCREEN_LIMIT_ALL`, `DAILY_PACKAGE_LIMIT_IP`, `DAILY_PACKAGE_LIMIT_ALL`.
 
 ## 9. Acceptance scenarios
 

@@ -1,0 +1,57 @@
+{
+  "slug": "publish-env",
+  "title": "npm publish with a .env inside",
+  "command": "npm publish",
+  "facts": {
+    "analyzer": "fallback",
+    "command": {
+      "raw": "npm publish",
+      "argv": [
+        "npm",
+        "publish"
+      ],
+      "verb": "npm",
+      "sub": "publish",
+      "cwd": "/demo/shop/packages/receipt-kit",
+      "opaque": false
+    },
+    "cwd": "/demo/shop/packages/receipt-kit",
+    "facts": [
+      {
+        "id": "t1",
+        "kind": "text",
+        "label": "target",
+        "value": "npm publish"
+      }
+    ],
+    "sets": [],
+    "target": "",
+    "decoys": [],
+    "typeBack": "t1",
+    "notes": [
+      "no-dry-run"
+    ],
+    "severity": "high",
+    "atRisk": 1,
+    "ms": 0
+  },
+  "plan": {
+    "kinds": [
+      "type-back"
+    ],
+    "target": "",
+    "decoys": [],
+    "minTarget": 0,
+    "minDecoys": 0,
+    "typeBack": "t1"
+  },
+  "screen": {
+    "program": "root = Challenge(\"Type the target to confirm you read it\", \"This cannot be undone\", [entry, note0], Action([@Run(answer)]), answer)\n$typed = \"\"\nanswer = Mutation(\"answer\", {typed: $typed})\nentry = TypeBack(\"t1\", $typed)\nnote0 = Note(\"No dry run for this command. Type its target to confirm you read it\")",
+    "choice": {
+      "kind": "type-back",
+      "fact": "t1"
+    }
+  },
+  "recordedAt": "2026-12-19T14:03:44.618Z",
+  "model": "default"
+}

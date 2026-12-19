@@ -1,0 +1,27 @@
+[
+  {
+    "slug": "force-push",
+    "title": "Force push over a teammate's commits",
+    "command": "git push --force origin main"
+  },
+  {
+    "slug": "delete-rows",
+    "title": "DELETE without WHERE",
+    "command": "sqlite3 data/shop.db \"DELETE FROM customers\""
+  },
+  {
+    "slug": "publish-env",
+    "title": "npm publish with a .env inside",
+    "command": "npm publish"
+  },
+  {
+    "slug": "rm-legacy",
+    "title": "rm -rf over untracked work",
+    "command": "rm -rf src/legacy"
+  },
+  {
+    "slug": "install-removed",
+    "title": "npm install of a removed package",
+    "command": "npm install crossenv"
+  }
+]

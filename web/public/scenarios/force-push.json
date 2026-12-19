@@ -1,0 +1,228 @@
+{
+  "slug": "force-push",
+  "title": "Force push over a teammate's commits",
+  "command": "git push --force origin main",
+  "facts": {
+    "analyzer": "git-push",
+    "command": {
+      "raw": "git push --force origin main",
+      "argv": [
+        "git",
+        "push",
+        "--force",
+        "origin",
+        "main"
+      ],
+      "verb": "git",
+      "sub": "push",
+      "cwd": "/demo/shop",
+      "opaque": false
+    },
+    "cwd": "/demo/shop",
+    "facts": [
+      {
+        "id": "c1",
+        "kind": "commit",
+        "sha": "2c8cf7c391734ecc8ad406e0395b4ad47ab5aef6",
+        "author": "Maria Lopez",
+        "email": "maria.lopez@example.com",
+        "date": "2026-12-19T11:03:42+00:00",
+        "subject": "Retry failed card captures once",
+        "you": false
+      },
+      {
+        "id": "c2",
+        "kind": "commit",
+        "sha": "936aa89ea6968a2bcae49f344e1fdf02b894e7ce",
+        "author": "Maria Lopez",
+        "email": "maria.lopez@example.com",
+        "date": "2026-12-19T10:03:42+00:00",
+        "subject": "Add refund confirmation email",
+        "you": false
+      },
+      {
+        "id": "c3",
+        "kind": "commit",
+        "sha": "e039a204c3bb3cc98c5bbd3aa5c16788e421771f",
+        "author": "Maria Lopez",
+        "email": "maria.lopez@example.com",
+        "date": "2026-12-19T09:03:42+00:00",
+        "subject": "Fix VAT rounding on refunds",
+        "you": false
+      },
+      {
+        "id": "l1",
+        "kind": "commit",
+        "sha": "b9f3f75b3a0820329f8874ddb23aee9d6a5c1930",
+        "author": "Alex Morgan",
+        "email": "alex.morgan@example.com",
+        "date": "2026-12-19T13:21:42+00:00",
+        "subject": "Add dark mode to receipts",
+        "you": true
+      },
+      {
+        "id": "l2",
+        "kind": "commit",
+        "sha": "d4714862ca5663f8770eeff813d7a52b490d4755",
+        "author": "Alex Morgan",
+        "email": "alex.morgan@example.com",
+        "date": "2026-12-19T12:33:42+00:00",
+        "subject": "Rename cart helpers",
+        "you": true
+      },
+      {
+        "id": "l3",
+        "kind": "commit",
+        "sha": "90d283023c8e8c24d14496b419bfc7ed3385c091",
+        "author": "Alex Morgan",
+        "email": "alex.morgan@example.com",
+        "date": "2026-12-19T12:03:42+00:00",
+        "subject": "Tidy checkout handlers",
+        "you": true
+      },
+      {
+        "id": "k1",
+        "kind": "commit",
+        "sha": "2c4d762bf4749a852c3b460267ca159db5edaff9",
+        "author": "Maria Lopez",
+        "email": "maria.lopez@example.com",
+        "date": "2026-12-13T14:03:42+00:00",
+        "subject": "Export orders as CSV",
+        "you": false
+      },
+      {
+        "id": "k2",
+        "kind": "commit",
+        "sha": "7f4dbc1cc1f017e622a5989bcd3f391b54d796cc",
+        "author": "Dev Patel",
+        "email": "dev.patel@example.com",
+        "date": "2026-12-07T14:03:42+00:00",
+        "subject": "Keep the legacy cart for old clients",
+        "you": false
+      },
+      {
+        "id": "k3",
+        "kind": "commit",
+        "sha": "a880871927a22d3f55b166a9b93957248c687a10",
+        "author": "Maria Lopez",
+        "email": "maria.lopez@example.com",
+        "date": "2026-11-30T14:03:42+00:00",
+        "subject": "Checkout: validate postcodes",
+        "you": false
+      },
+      {
+        "id": "k4",
+        "kind": "commit",
+        "sha": "03f5d5e121266a26686dca7e3ce6c76d3393743a",
+        "author": "Dev Patel",
+        "email": "dev.patel@example.com",
+        "date": "2026-11-23T14:03:42+00:00",
+        "subject": "Add receipt-kit package",
+        "you": false
+      },
+      {
+        "id": "k5",
+        "kind": "commit",
+        "sha": "b2fcce8393ec28d8d6bdbcbbb5db0e6c00b70d01",
+        "author": "Maria Lopez",
+        "email": "maria.lopez@example.com",
+        "date": "2026-11-16T14:03:42+00:00",
+        "subject": "Add customers and orders schema",
+        "you": false
+      },
+      {
+        "id": "k6",
+        "kind": "commit",
+        "sha": "ccae0b95b17cb1ddc18afaeffb1d934011bc03a8",
+        "author": "Dev Patel",
+        "email": "dev.patel@example.com",
+        "date": "2026-11-09T14:03:42+00:00",
+        "subject": "Initial shop skeleton",
+        "you": false
+      },
+      {
+        "id": "t1",
+        "kind": "text",
+        "label": "branch",
+        "value": "main"
+      }
+    ],
+    "sets": [
+      {
+        "id": "lost",
+        "unit": "commits",
+        "factIds": [
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "total": 3
+      },
+      {
+        "id": "landing",
+        "unit": "commits",
+        "factIds": [
+          "l1",
+          "l2",
+          "l3"
+        ],
+        "total": 3
+      },
+      {
+        "id": "staying",
+        "unit": "commits",
+        "factIds": [
+          "k1",
+          "k2",
+          "k3",
+          "k4",
+          "k5",
+          "k6"
+        ],
+        "total": 6
+      }
+    ],
+    "target": "lost",
+    "decoys": [
+      "landing",
+      "staying"
+    ],
+    "typeBack": "t1",
+    "notes": [],
+    "severity": "high",
+    "atRisk": 3,
+    "ms": 294
+  },
+  "plan": {
+    "kinds": [
+      "select-all",
+      "type-number"
+    ],
+    "target": "lost",
+    "decoys": [
+      "landing",
+      "staying"
+    ],
+    "minTarget": 3,
+    "minDecoys": 2
+  },
+  "screen": {
+    "program": "root = Challenge(\"Select all commits you are about to destroy\", \"This would delete {who:lost}'s {n:lost} commits\", [grid], Action([@Run(answer)]), answer)\n$picked = []\nanswer = Mutation(\"answer\", {picked: $picked})\ngrid = TileGrid([\"c1\",\"l3\",\"l1\",\"k3\",\"c2\",\"l2\",\"k1\",\"k2\",\"c3\"], 3, $picked)",
+    "choice": {
+      "kind": "select-all",
+      "tiles": [
+        "c1",
+        "l3",
+        "l1",
+        "k3",
+        "c2",
+        "l2",
+        "k1",
+        "k2",
+        "c3"
+      ]
+    }
+  },
+  "recordedAt": "2026-12-19T14:03:44.560Z",
+  "model": "default"
+}

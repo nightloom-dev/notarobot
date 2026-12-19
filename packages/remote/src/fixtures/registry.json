@@ -1,0 +1,135 @@
+{
+  "_recorded": "GET https://registry.npmjs.org/<name> and https://api.npmjs.org/downloads/point/last-week/<name> on 2026-12-19, trimmed to the fields lookupPackages reads (full packuments are up to 4 MB).",
+  "packages": {
+    "crossenv": {
+      "packument": {
+        "name": "crossenv",
+        "dist-tags": {
+          "latest": "0.0.2-security"
+        },
+        "time": {
+          "created": "2017-07-19T04:21:00.066Z",
+          "modified": "2023-03-07T23:22:15.505Z",
+          "0.0.2-security": "2017-08-02T17:51:51.323Z"
+        },
+        "repository": {
+          "type": "git",
+          "url": "git+https://github.com/npm/security-holder.git"
+        },
+        "versions": {
+          "0.0.2-security": {
+            "name": "crossenv",
+            "version": "0.0.2-security",
+            "repository": {
+              "type": "git",
+              "url": "git+https://github.com/npm/security-holder.git"
+            }
+          }
+        }
+      },
+      "downloads": {
+        "downloads": 1794,
+        "start": "2026-12-12",
+        "end": "2026-12-18",
+        "package": "crossenv"
+      }
+    },
+    "cross-env": {
+      "packument": {
+        "name": "cross-env",
+        "dist-tags": {
+          "latest": "10.1.0"
+        },
+        "time": {
+          "created": "2015-10-01T23:19:27.453Z",
+          "modified": "2025-09-29T17:34:12.434Z",
+          "10.1.0": "2025-09-29T17:34:12.232Z"
+        },
+        "repository": {
+          "type": "git",
+          "url": "git+https://github.com/kentcdodds/cross-env.git"
+        },
+        "versions": {
+          "10.1.0": {
+            "name": "cross-env",
+            "version": "10.1.0",
+            "scripts": {
+              "build": "zshy",
+              "dev": "zshy --watch",
+              "lint": "eslint .",
+              "lint:fix": "eslint . --fix",
+              "format": "prettier --write .",
+              "format:check": "prettier --check .",
+              "typecheck": "tsc --noEmit",
+              "test": "vitest",
+              "test:ui": "vitest --ui",
+              "test:run": "vitest run",
+              "test:coverage": "vitest run --coverage",
+              "test:e2e": "node e2e/test-cross-env.js && node e2e/test-cross-env-shell.js && node e2e/test-default-values.js",
+              "validate": "npm run build && npm run typecheck && npm run lint && npm run format:check && npm run test:run"
+            },
+            "repository": {
+              "type": "git",
+              "url": "git+https://github.com/kentcdodds/cross-env.git"
+            }
+          }
+        }
+      },
+      "downloads": {
+        "downloads": 39894471,
+        "start": "2026-12-12",
+        "end": "2026-12-18",
+        "package": "cross-env"
+      }
+    },
+    "zod": {
+      "packument": {
+        "name": "zod",
+        "dist-tags": {
+          "latest": "4.6.7"
+        },
+        "time": {
+          "created": "2020-03-07T21:19:15.387Z",
+          "modified": "2026-12-12T03:21:12.710Z",
+          "4.6.7": "2026-10-12T16:29:37.778Z"
+        },
+        "repository": {
+          "url": "git+https://github.com/colinhacks/zod.git",
+          "type": "git"
+        },
+        "versions": {
+          "4.6.7": {
+            "name": "zod",
+            "version": "4.6.7",
+            "scripts": {
+              "test": "nub exec --node vitest run",
+              "build": "nub exec --node zshy --project tsconfig.build.json",
+              "clean": "git clean -xdf . -e node_modules",
+              "postbuild": "nub ../../scripts/write-stub-package-jsons.ts && nub exec --node biome check --write .",
+              "test:watch": "nub exec --node vitest",
+              "prepublishOnly": "nub ../../scripts/check-versions.ts"
+            },
+            "repository": {
+              "url": "git+https://github.com/colinhacks/zod.git",
+              "type": "git"
+            }
+          }
+        }
+      },
+      "downloads": {
+        "downloads": 528175157,
+        "start": "2026-12-12",
+        "end": "2026-12-18",
+        "package": "zod"
+      }
+    }
+  },
+  "missing": {
+    "packument": {
+      "error": "Not found"
+    },
+    "downloads": {
+      "error": "package this-package-does-not-exist-notarobot-xyz not found"
+    }
+  }
+}

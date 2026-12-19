@@ -1,0 +1,95 @@
+{
+  "_docDerived": "From docs, not a live run (no Monid key in the workers' sessions). Envelope: RunCompleted of POST /v1/run in https://monid.ai/openapi.json (status, providerResponse.httpStatus, cost.value in USD, billing.reportedCost in MICRO_DOLLAR). Prices: the catalog cards https://api.monid.ai/public/v1/providers/{litescrape/endpoints/github/repository, litescrape/endpoints/github/user, anyapi/endpoints/github.search_issues}. Litescrape inputs and outputs: https://litescrape.com/docs/github-repository and /docs/github-user (GET, query owner + repo, username; illustrative response shapes). AnyAPI output: the catalog summary 'Returns output.data.issues[] ... Also hasMore, total'; its input field name (body.query) is not documented publicly (U5: confirm with the free monid inspect). Values are illustrative. Replace with live recordings through scripts/record-scenarios.",
+  "litescrape /github/repository": {
+    "runId": "01JH7Q2KX9MDF4ZB1N8RW3TCV1",
+    "provider": "litescrape",
+    "endpoint": "/github/repository",
+    "status": "COMPLETED",
+    "providerResponse": { "httpStatus": 200 },
+    "cost": { "value": 0.00015, "currency": "USD" },
+    "billing": { "reportedCost": { "currency": "USD", "value": 150, "unit": "MICRO_DOLLAR" } },
+    "output": {
+      "search_parameters": { "owner": "kentcdodds", "repo": "cross-env" },
+      "repository": {
+        "id": 44817390,
+        "name": "cross-env",
+        "full_name": "kentcdodds/cross-env",
+        "html_url": "https://github.com/kentcdodds/cross-env",
+        "description": "Set environment variables cross-platform",
+        "language": "TypeScript",
+        "stargazers_count": 6500,
+        "forks_count": 250,
+        "open_issues_count": 4,
+        "archived": false,
+        "topics": [],
+        "created_at": "2015-10-01T23:10:00Z",
+        "updated_at": "2026-11-20T10:00:00Z",
+        "pushed_at": "2026-11-20T09:58:00Z"
+      }
+    }
+  },
+  "litescrape /github/user": {
+    "runId": "01JH7Q2KX9MDF4ZB1N8RW3TCV2",
+    "provider": "litescrape",
+    "endpoint": "/github/user",
+    "status": "COMPLETED",
+    "providerResponse": { "httpStatus": 200 },
+    "cost": { "value": 0.00015, "currency": "USD" },
+    "billing": { "reportedCost": { "currency": "USD", "value": 150, "unit": "MICRO_DOLLAR" } },
+    "output": {
+      "search_parameters": { "username": "kentcdodds" },
+      "user": {
+        "login": "kentcdodds",
+        "id": 1500684,
+        "html_url": "https://github.com/kentcdodds",
+        "name": "Example Name",
+        "company": null,
+        "blog": null,
+        "location": null,
+        "bio": null,
+        "public_repos": 500,
+        "followers": 20000,
+        "following": 0,
+        "created_at": "2012-03-04T22:32:01Z"
+      }
+    }
+  },
+  "anyapi /github.search_issues": {
+    "runId": "01JH7Q2KX9MDF4ZB1N8RW3TCV3",
+    "provider": "anyapi",
+    "endpoint": "/github.search_issues",
+    "status": "COMPLETED",
+    "providerResponse": { "httpStatus": 200 },
+    "cost": { "value": 0.0024, "currency": "USD" },
+    "billing": { "reportedCost": { "currency": "USD", "value": 2400, "unit": "MICRO_DOLLAR" } },
+    "output": {
+      "data": {
+        "issues": [
+          {
+            "author": "example-user",
+            "authorAssociation": "NONE",
+            "authorType": "User",
+            "body": "The package crossenv is a typosquat of cross-env and steals environment variables.",
+            "closedUtc": "2017-08-02T10:00:00Z",
+            "comments": 12,
+            "createdUtc": "2017-08-01T12:00:00Z",
+            "draft": false,
+            "id": 247000001,
+            "isPullRequest": false,
+            "labels": [],
+            "mergedUtc": null,
+            "number": 161,
+            "reactions": 40,
+            "repo": "kentcdodds/cross-env",
+            "state": "closed",
+            "title": "crossenv is a malicious typosquat",
+            "updatedUtc": "2017-08-03T10:00:00Z",
+            "url": "https://github.com/kentcdodds/cross-env/issues/161"
+          }
+        ],
+        "hasMore": true,
+        "total": 3
+      }
+    }
+  }
+}

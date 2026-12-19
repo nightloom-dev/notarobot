@@ -6,6 +6,7 @@ import type { lookupPackages } from "../../../packages/remote/src/index.ts";
 import { gitBranch } from "./git-branch/index.ts";
 import { gitClean } from "./git-clean/index.ts";
 import { gitPush } from "./git-push/index.ts";
+import { sqlite } from "./sqlite/index.ts";
 import { gitReset } from "./git-reset/index.ts";
 
 /** A command the hook could not pass on its own. */
@@ -38,7 +39,7 @@ const ANALYZERS: Record<Exclude<AnalyzerName, "fallback">, Analyzer> = {
   "git-reset": (c, ctx) => gitReset(c, ctx.cwd, ctx.signal),
   "git-branch": (c, ctx) => gitBranch(c, ctx.cwd, ctx.signal),
   "git-clean": (c, ctx) => gitClean(c, ctx.cwd, ctx.signal),
-  sqlite: notYet("sqlite"),
+  sqlite: (c, ctx) => sqlite(c, ctx.cwd, ctx.signal),
   rm: notYet("rm"),
   "npm-publish": notYet("npm-publish"),
   "npm-install": notYet("npm-install"),

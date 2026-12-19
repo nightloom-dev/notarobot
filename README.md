@@ -17,7 +17,7 @@ Status: in development for the Burn The Chat buildathon. Nothing below works yet
 
 ```bash
 git clone https://github.com/nightloom-dev/notarobot && cd notarobot
-npm ci && npm link            # puts `notarobot` on your PATH
+npm ci && npm link -w local   # puts `notarobot` on your PATH
 cp .env.example .env          # add ANTHROPIC_API_KEY and MONID_API_KEY
 notarobot start               # prints a QR code: scan it with your phone
 notarobot hook-config         # prints the hooks block for ~/.claude/settings.json

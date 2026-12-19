@@ -256,14 +256,14 @@ Each has a machine check in `scripts/verify`, a unit test, or e2e.
 
 | ID | Invariant | Check |
 |---|---|---|
-| INV-1 | **Analyzers never mutate the user's data.** Only `local/src/exec` spawns processes; git runs only allowlisted read-only subcommands; SQLite opens the source read-only and writes only the temp copy | dependency-cruiser: `node:child_process` imported only by `local/src/exec`; unit test of the allowlist; AC-06, AC-10, AC-12 compare before and after |
+| INV-1 | **Analyzers never mutate the user's data.** Only `local/src/exec` spawns processes; git runs only allowlisted read-only subcommands; SQLite opens the source read-only and writes only the temp copy | dependency-cruiser: `node:child_process` imported only by `local/src/exec` in product code (tests, `demo/`, `e2e/`, `scripts/` excluded); unit test of the allowlist; AC-06, AC-10, AC-12 compare before and after |
 | INV-2 | **Code computes and checks the answer.** The model output never contains the answer; the answer key is built from facts and the linted choice | `answerKey` and `check` take no model text (types); AC-15, AC-16 |
 | INV-3 | **Fail closed on risky commands.** Unreachable daemon, error, timeout → deny | AC-04; output schema test on every code path |
 | INV-4 | **Ordinary commands are silent and fast.** Empty stdout, exit 0, no network, p95 < 200 ms | AC-01 with a timing assertion |
 | INV-5 | **The agent cannot answer its own captcha.** Answers need the paired cookie; tamper rules in the Bash hook and the guard hook | AC-05, AC-20 |
 | INV-6 | **Every tile and number on screen is bound to a fact.** No digits in model text | Lint (AC-15); DOM check in AC-18 that every number shown equals a fact value |
 | INV-7 | **Hook stdout is empty or one valid JSON object** of the documented shape | zod schema on the output in every hook test |
-| INV-8 | **Private data stays local.** The model brief has no row values, commit messages, author names or file contents; analyzers never read file contents except SQLite on the copy | AC-17; grep: no `readFile` in `local/src/analyzers` outside `sqlite/` |
+| INV-8 | **Private data stays local.** The model brief has no row values, commit messages, author names or file contents; analyzers never read file contents except SQLite on the copy and the project's own `package.json` (npm-install decoys) | AC-17; grep: no `readFile` in `local/src/analyzers` outside `sqlite/` and `npm-install/` |
 | INV-9 | **The core is pure.** `packages/core` uses no network, DOM or Node built-ins | dependency-cruiser; `packages/tsconfig.json` without DOM and Node types (as in Unsaid) |
 | INV-10 | **Every challenge ends in exactly one verdict and one log line** (`allowed`, `denied`, `expired`, `cancelled`, `passed`) | unit test on the challenge store |
 | INV-11 | **No secrets in the repo, `VITE_*` or the bundle** | AC-25; secret-pattern grep over tracked files (Unsaid's `scripts/verify` step) |
@@ -288,7 +288,7 @@ Each has a machine check in `scripts/verify`, a unit test, or e2e.
 - Team rules ("two humans for `main`"), shared logs, an org dashboard.
 - Typo-distance check against popular package names; PyPI and crates.
 - A `ConfigChange` hook that blocks removal of our own hooks.
-- Publishing the CLI to npm (today: clone, `npm ci`, `npm link`).
+- Publishing the CLI to npm (today: clone, `npm ci`, `npm link -w local`).
 
 ## 13. Front end
 

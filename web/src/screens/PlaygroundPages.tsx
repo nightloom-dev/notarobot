@@ -37,7 +37,7 @@ export function ScenarioPage(props: { slug: string; client: PlaygroundClient; ne
         setFresh({ scenario: { ...base, screen: { ...base.screen, program: text } }, done: false });
       });
       const model = done.source === "default" ? "default" : recorded.model;
-      setFresh({ scenario: { ...base, model, screen: { program: done.program, choice: done.choice } }, done: true });
+      setFresh({ scenario: { ...base, model, screen: { program: done.program, choice: done.choice, consequence: done.consequence } }, done: true });
     } catch (err) {
       setFresh(null);
       setError(why(err));
@@ -124,7 +124,7 @@ export function PackagePage({ client }: { client: PlaygroundClient }) {
       if (e.event === "delta") state = { ...state, program: state.program + e.data.text };
       if (e.event === "done" && state.scenario) {
         const model = e.data.source === "default" ? "default" : "model";
-        state = { scenario: { ...state.scenario, model, screen: { program: e.data.program, choice: e.data.choice } }, program: e.data.program, done: true };
+        state = { scenario: { ...state.scenario, model, screen: { program: e.data.program, choice: e.data.choice, consequence: e.data.consequence } }, program: e.data.program, done: true };
       }
       if (e.event === "error") throw new RouteError(e.data.code, e.data.message);
       setCheck(state);

@@ -16,14 +16,14 @@ export function scenario(slug: string, title: string, facts: Facts, program?: st
   const p = plan(facts);
   const linted = program ? lint(program, facts, p) : null;
   if (linted && !linted.ok) throw new Error(linted.errors.join("; "));
-  const screen = linted?.ok ? { program: program!, choice: linted.choice } : defaultScreen(facts, p);
+  const screen = linted?.ok ? { program: program!, ...linted } : defaultScreen(facts, p);
   return {
     slug,
     title,
     command: facts.command.raw,
     facts,
     plan: p,
-    screen: { program: screen.program, choice: screen.choice },
+    screen: { program: screen.program, choice: screen.choice, consequence: screen.consequence },
     recordedAt: "2026-12-19T12:00:00.000Z",
     model: program ? "claude-sonnet-5-5" : "default",
   };
@@ -55,12 +55,12 @@ const sse = (res: ServerResponse, events: PlaygroundEvent[]) => {
   res.end();
 };
 
-/** A screen as the model streams it: the program in chunks, then `done`. */
-export function streamed(program: string, choice: Scenario["screen"]["choice"], chunks = 4): PlaygroundEvent[] {
+/** A screen as the model streams it: the program in chunks, then `done` with the whole screen. */
+export function streamed({ program, choice, consequence }: Scenario["screen"], chunks = 4): PlaygroundEvent[] {
   const size = Math.ceil(program.length / chunks);
   const deltas: PlaygroundEvent[] = [];
   for (let i = 0; i < program.length; i += size) deltas.push({ event: "delta", data: { text: program.slice(i, i + size) } });
-  return [...deltas, { event: "done", data: { program, choice, source: "model" } }];
+  return [...deltas, { event: "done", data: { program, choice, consequence, source: "model" } }];
 }
 
 export async function startFakePlayground(port: number): Promise<FakePlayground> {

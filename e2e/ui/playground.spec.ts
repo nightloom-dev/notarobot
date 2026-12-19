@@ -56,12 +56,16 @@ test("three strikes deny, Stop denies, and Try it again starts over", async ({ p
 
 test("write a new screen streams the model's program; a spent allowance says so", async ({ page, pg }) => {
   const program = forcePush.screen.program.replace("Select all commits", "Pick every commit");
-  pg.screen = streamed(program, forcePush.screen.choice);
+  pg.screen = streamed({ ...forcePush.screen, program });
   await open(page, `${pg.url}/#/s/force-push`);
   await expect(page.getByText(/Recorded screen, written by claude-sonnet-5-5/)).toBeVisible();
   await page.getByRole("button", { name: "Write a new screen" }).click();
   await expect(page.getByText("A new screen, written just now by claude-sonnet-5-5")).toBeVisible();
   await expect(page.locator(".challenge-title")).toHaveText("Pick every commit you are about to destroy");
+  // The retry message repeats the consequence `done` carried.
+  await page.clock.fastForward(3000);
+  await page.getByRole("button", { name: "Verify" }).click();
+  await expect(status(page)).toHaveText("Try again. This would delete Maria's 3 commits.");
   expect(pg.posted).toEqual([{ path: "/api/screen", body: { slug: "force-push" } }]);
 
   pg.screen = null;
@@ -72,7 +76,7 @@ test("write a new screen streams the model's program; a spent allowance says so"
 
 test("check a package streams facts and a screen with the Monid cost", async ({ page, pg }) => {
   const s = scenario("pkg", "", scenes.npmInstall);
-  pg.packages = [{ event: "facts", data: { facts: s.facts, plan: s.plan } }, ...streamed(s.screen.program, s.screen.choice)];
+  pg.packages = [{ event: "facts", data: { facts: s.facts, plan: s.plan } }, ...streamed(s.screen)];
   await open(page, `${pg.url}/#/package`);
   await page.getByLabel(/Up to three npm names/).fill("crossenv, cross-env");
   await page.getByRole("button", { name: "Check" }).click();

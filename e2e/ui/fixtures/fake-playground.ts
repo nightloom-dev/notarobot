@@ -42,6 +42,8 @@ export type FakePlayground = {
   /** What `POST /api/screen` and `POST /api/package-check` stream; null answers allowance-spent. */
   screen: PlaygroundEvent[] | null;
   packages: PlaygroundEvent[] | null;
+  /** True: /scenarios/* are stream D's recorded files as built into the playground, not the fixtures. */
+  recorded: boolean;
   /** Bodies the page posted, by route. */
   posted: { path: string; body: unknown }[];
   close(): Promise<void>;
@@ -66,6 +68,7 @@ export async function startFakePlayground(port: number): Promise<FakePlayground>
     url: `http://127.0.0.1:${port}`,
     screen: null,
     packages: null,
+    recorded: false,
     posted: [],
     close: () =>
       new Promise((done) => {
@@ -75,6 +78,7 @@ export async function startFakePlayground(port: number): Promise<FakePlayground>
   };
   const server = createServer((req, res) => {
     const path = new URL(req.url ?? "/", pg.url).pathname;
+    if (pg.recorded && path.startsWith("/scenarios/")) return serveStatic(req, res, DIST);
     if (path === "/scenarios/index.json") return json(res, 200, SCENARIOS.map(({ slug, title, command }) => ({ slug, title, command })));
     const one = /^\/scenarios\/([a-z0-9-]+)\.json$/.exec(path);
     if (one) {

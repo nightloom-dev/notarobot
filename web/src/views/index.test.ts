@@ -1,6 +1,6 @@
 import { createParser } from "@openuidev/react-lang";
 import { describe, expect, it } from "vitest";
-import { library } from "./index.ts";
+import { library, LOG_SCREEN } from "./index.ts";
 
 // The canonical shape of SPEC 7.1.
 const CANONICAL = `$picked = []
@@ -17,9 +17,15 @@ describe("views library", () => {
     expect(result.mutationStatements.map((m) => m.statementId)).toEqual(["answer"]);
   });
 
-  it("has a renderer for every packages/screen component", () => {
+  it("has a renderer for every packages/screen component, the log screen's included", () => {
     expect(Object.keys(library.components).sort()).toEqual(
-      ["Challenge", "FactList", "Note", "NumberEntry", "TileGrid", "TypeBack", "WarpedNumber"],
+      ["Challenge", "FactList", "LogScreen", "Note", "NumberEntry", "TileGrid", "TypeBack", "WarpedNumber"],
     );
+  });
+
+  it("parses LOG_SCREEN with the same library", () => {
+    const parsed = createParser(library.toJSONSchema(), "Challenge").parse(LOG_SCREEN);
+    expect(parsed.meta.errors).toEqual([]);
+    expect(parsed.root?.typeName).toBe("LogScreen");
   });
 });

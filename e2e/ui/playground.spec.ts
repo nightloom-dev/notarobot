@@ -84,11 +84,26 @@ test("check a package streams facts and a screen with the Monid cost", async ({ 
   await expect(page.getByRole("heading", { name: "You read it. The command runs." })).toBeVisible();
 });
 
-test("AC-23: with every /api request blocked, all five scenarios render and check answers", async ({ page, pg }) => {
+test("a package check with nothing flagged says the install runs unchallenged", async ({ page, pg }) => {
+  const s = scenario("pkg", "", scenes.npmInstall);
+  pg.packages = [{ event: "facts", data: { facts: { ...s.facts, atRisk: 0 }, plan: s.plan } }];
+  await open(page, `${pg.url}/#/package`);
+  await page.getByLabel(/Up to three npm names/).fill("zod");
+  await page.getByRole("button", { name: "Check" }).click();
+  await expect(page.getByRole("heading", { name: "Nothing flagged." })).toBeVisible();
+  await expect(page.locator(".play-verdict")).toContainText("npm install zod would run unchallenged");
+  await expect(page.locator(".tile")).toHaveCount(0);
+});
+
+test("AC-23: with every /api request blocked, the five recorded scenarios render and check answers", async ({ page, pg }) => {
+  pg.recorded = true;
   await page.route("**/api/**", (route) => route.abort());
   await open(page, pg.url);
-  for (const s of SCENARIOS) {
-    await page.goto(`${pg.url}/#/s/${s.slug}`);
+  const cards = page.locator(".card");
+  await expect(cards).toHaveCount(5);
+  const slugs = await cards.evaluateAll((as) => as.map((a) => a.getAttribute("href")!));
+  for (const href of slugs) {
+    await page.goto(`${pg.url}/${href}`);
     await expect(page.locator(".challenge-title")).toBeVisible();
     await page.clock.fastForward(3000);
     await page.getByRole("button", { name: "Verify" }).click();

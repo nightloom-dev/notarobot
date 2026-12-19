@@ -1,6 +1,6 @@
 // The React side of the packages/screen library: one renderer per component, same names and props,
 // root Challenge; and the facts every tile and number is drawn from. Written by stream E.
-import { components, ROOT } from "@notarobot/screen";
+import { components, logComponents, ROOT } from "@notarobot/screen";
 import { createLibrary, defineComponent, type ComponentRenderer } from "@openuidev/react-lang";
 import { ChallengeView } from "./Challenge.tsx";
 import { NoteView, NumberEntryView, TypeBackView, WarpedNumberView } from "./entries.tsx";
@@ -10,7 +10,6 @@ import { TileGridView } from "./TileGrid.tsx";
 
 export { FactsProvider, type ChallengeFrame } from "./context.tsx";
 export { LOG_SCREEN } from "@notarobot/screen";
-export { LogScreenView };
 
 const renderers: Record<string, ComponentRenderer<any>> = {
   Challenge: ChallengeView,
@@ -23,10 +22,13 @@ const renderers: Record<string, ComponentRenderer<any>> = {
   LogScreen: LogScreenView,
 };
 
-/** The library `Renderer` gets: packages/screen's specs with React renderers. */
+/**
+ * The library `Renderer` gets: packages/screen's specs with React renderers. The log screen's
+ * components are added here only, so the model is never offered them; one library renders both.
+ */
 export const library = createLibrary({
   root: ROOT,
-  components: components.map(({ name, description, props }) =>
+  components: [...components, ...logComponents].map(({ name, description, props }) =>
     defineComponent({ name, description, props, component: renderers[name]! }),
   ),
 });

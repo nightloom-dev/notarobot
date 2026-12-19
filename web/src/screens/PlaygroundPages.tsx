@@ -2,6 +2,7 @@
 import { ArrowRight, Package, Sparkle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { type PlaygroundClient, type PlaygroundEvent, RouteError, type Scenario, type ScenarioCard } from "../live/index.ts";
+import { Checkbox } from "../styles/tick.tsx";
 import { Play } from "./Play.tsx";
 
 const SPENT = "Today's allowance is spent. The recorded screens still work; come back tomorrow.";
@@ -86,7 +87,8 @@ export function ScenarioPage(props: { slug: string; client: PlaygroundClient; ne
   );
 }
 
-type Check = { scenario: Scenario | null; program: string; done: boolean };
+/** `clean`: the stream ended after `facts` with nothing at risk, so no challenge comes. */
+type Check = { scenario: Scenario | null; program: string; done: boolean; clean?: boolean };
 
 /** `crossenv, cross-env` → up to 3 names. */
 const namesOf = (text: string) => [...new Set(text.split(/[\s,]+/).filter(Boolean))].slice(0, 3);
@@ -129,6 +131,8 @@ export function PackagePage({ client }: { client: PlaygroundClient }) {
     };
     try {
       await client.checkPackages(names, onEvent);
+      if (!state.done && state.scenario?.facts.atRisk !== 0) throw new RouteError("upstream", "the check ended early");
+      if (!state.done) setCheck({ ...state, clean: true });
     } catch (err) {
       setCheck(null);
       setError(why(err));
@@ -165,7 +169,22 @@ export function PackagePage({ client }: { client: PlaygroundClient }) {
         </p>
       )}
       {check && !scenario && <p className="loading">Asking npm and Monid about {names.join(", ")}…</p>}
-      {scenario && (
+      {check?.clean && (
+        <section className="challenge play-verdict" data-status="allowed" aria-labelledby="clean-title">
+          <div className="challenge-content">
+            <div className="state-mark">
+              <Checkbox checked={false} size={44} />
+            </div>
+            <h2 id="clean-title" className="challenge-title">
+              Nothing flagged.
+            </h2>
+            <p className="challenge-detail">
+              <code>{check.scenario?.command}</code> would run unchallenged: no captcha, no delay.
+            </p>
+          </div>
+        </section>
+      )}
+      {scenario && !check.clean && (
         <Play
           scenario={check.done ? scenario : { ...scenario, screen: { ...scenario.screen, program: check.program } }}
           done={check.done}

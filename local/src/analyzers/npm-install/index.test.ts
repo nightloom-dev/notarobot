@@ -1,9 +1,10 @@
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type PackageFact, plan } from "../../../../packages/core/src/index.ts";
 import { CONFIG_DIR, clearCache, factsOf, type Lookup, NOW, run, useDemo } from "../fixtures/kit.ts";
-import { writeCache } from "./cache.ts";
+import { cacheFile, readCache, writeCache } from "./cache.ts";
 import { packageNames } from "./index.ts";
 
 const { shared, fresh } = useDemo();
@@ -166,6 +167,23 @@ describe("npm install (AC-13)", () => {
     writeFileSync(file, JSON.stringify(stored));
     await run("npm-install", "npm install crossenv", shared.shop, lookup);
     expect(calls.slice(4)).toEqual([{ names: ["crossenv"], maxCostUsd: 0.01 }]);
+  });
+
+  it("the cache follows NOTAROBOT_CONFIG_DIR (never $HOME in tests) and keeps only facts the registry filled in", async () => {
+    expect(cacheFile()).toBe(join(CONFIG_DIR, "packages.json"));
+    expect(cacheFile().startsWith(join(homedir(), ".config"))).toBe(false);
+    const other = mkdtempSync(join(tmpdir(), "nar-config-other-"));
+    process.env.NOTAROBOT_CONFIG_DIR = other;
+    try {
+      const stub: PackageFact = { id: "npm:stub", kind: "package", name: "stub", exists: true, holding: false, installScripts: false, monidUsd: 0 };
+      await writeCache([stub, KNOWN.zod!, { ...stub, id: "npm:gone", name: "gone", exists: false }], NOW.getTime());
+      expect(Object.keys(JSON.parse(readFileSync(join(other, "packages.json"), "utf8"))).sort()).toEqual(["gone", "zod"]);
+      writeFileSync(join(other, "packages.json"), JSON.stringify({ stub: { at: NOW.getTime(), fact: stub } })); // an old stub on disk
+      expect([...(await readCache(NOW.getTime())).keys()]).toEqual([]);
+    } finally {
+      process.env.NOTAROBOT_CONFIG_DIR = CONFIG_DIR;
+      rmSync(other, { recursive: true, force: true });
+    }
   });
 
   it("packageNames keeps registry names and drops versions, paths, git and URLs", () => {

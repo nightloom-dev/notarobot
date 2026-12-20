@@ -4,7 +4,9 @@ A captcha for the human, before a coding agent runs something it cannot undo.
 
 When Claude Code is about to run `git push --force`, `DELETE FROM …` without a `WHERE`, `rm -rf` on unsaved work, or `npm publish` with a `.env` inside, your phone buzzes. Instead of a Yes button you get a captcha whose tiles are the real consequences, read from a dry run: "Select all commits you are about to destroy." One careless tap and it answers: "Try again. This would delete Maria's 3 commits." Ordinary commands never stop.
 
-Status: in development for the Burn The Chat buildathon. The hook, daemon, analyzers and phone screen work end to end locally; the hosted playground is not deployed yet.
+Status: in development for the Burn The Chat buildathon. The hook, daemon, analyzers and phone screen work end to end locally.
+
+**Try it in a browser:** https://notarobot-omega.vercel.app (the five recorded reports, a live package check and screens the model writes live; no install needed).
 
 ## How it works
 

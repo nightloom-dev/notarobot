@@ -8,6 +8,8 @@ Status: in development for the Burn The Chat buildathon. The hook, daemon, analy
 
 **Try it in a browser:** https://notarobot-omega.vercel.app (the five recorded reports, a live package check and screens the model writes live; no install needed).
 
+**Demo video (49 s):** https://youtu.be/x6PGAYppStE
+
 ## How it works
 
 1. A Claude Code `PreToolUse` hook runs `notarobot hook` before every Bash command. Ordinary commands pass at once with no output.

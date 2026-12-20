@@ -1,34 +1,41 @@
-/* Tokens and base. Dark, neutrals tinted toward the accent, one accent: signal orange (SPEC §13).
-   Orange marks only what is at stake: target tiles after a wrong answer, strikes, the Stop button. */
+/* Tokens and base: an incident report on warm paper. Ink for text, one deep red (the stamp) for what
+   is at stake: picked and at-risk tiles, misses, numbers at risk. Green only for passed. Fraunces for
+   headings, Public Sans for text, DM Mono for code, all bundled from npm (main.tsx). */
 :root {
-  --bg: #0e0d0c;
-  --surface: #161412;
-  --surface-2: #1d1a17;
-  --surface-3: #25211d;
-  --line: #2b2723;
-  --line-strong: #3d3731;
-  --text: #f1ede8;
-  --text-2: #b4aba2;
-  --text-3: #938a81;
-  --accent: #ee6a24;
-  --accent-text: #ff8a4c;
-  --accent-ink: #1a0b03;
-  --accent-soft: rgb(238 106 36 / 0.12);
-  --accent-line: rgb(238 106 36 / 0.55);
-  --ok: #5bb27e;
-  --ok-soft: rgb(91 178 126 / 0.12);
-  --idle: #8d857d;
+  --paper: oklch(0.962 0.013 82);
+  --paper-2: oklch(0.984 0.007 85);
+  --paper-3: oklch(0.938 0.017 80);
+  --ink: oklch(0.23 0.018 55);
+  --ink-2: oklch(0.45 0.02 60);
+  --rule: oklch(0.85 0.018 75);
+  --rule-ink: oklch(0.3 0.018 55);
+  --stamp: oklch(0.5 0.165 27);
+  --stamp-wash: oklch(0.5 0.165 27 / 0.07);
+  --ok: oklch(0.47 0.1 150);
+  --term: oklch(0.235 0.016 60);
+  --term-fg: oklch(0.91 0.014 85);
+  --term-dim: oklch(0.72 0.015 75);
 
-  --font: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-  --mono: "Geist Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --serif: "Fraunces Variable", Georgia, serif;
+  --sans: "Public Sans Variable", system-ui, sans-serif;
+  --mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
-  --r-sm: 6px;
-  --r: 10px;
-  --r-lg: 14px;
+  --s-13: 13px;
+  --s-14: 14px;
+  --s-16: 16px;
+  --s-18: 18px;
+  --s-20: 20px;
+  --s-24: 24px;
+  --s-31: 31px;
+  --s-40: 40px;
+  --r: 4px;
   --tap: 44px;
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --pad: 40px;
+  --shadow: 0 0 0 1px oklch(0.3 0.02 60 / 0.09), 0 1px 2px -1px oklch(0.3 0.02 60 / 0.08),
+    0 12px 32px -12px oklch(0.3 0.03 60 / 0.18);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 *,
@@ -40,25 +47,39 @@
 html,
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font);
-  font-size: 15px;
-  line-height: 1.45;
+  overflow-x: clip;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 var(--s-16) / 1.55 var(--sans);
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
-  text-rendering: optimizeLegibility;
 }
 
 #root {
   min-height: 100dvh;
 }
 
+::selection {
+  background: oklch(0.5 0.165 27 / 0.18);
+}
+
 h1,
 h2,
-h3,
+h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  text-wrap: balance;
+}
+
 p {
   margin: 0;
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 3px;
 }
 
 button,
@@ -72,18 +93,25 @@ button {
 }
 
 button:disabled {
-  cursor: default;
+  cursor: not-allowed;
 }
 
 code,
 kbd,
 .mono {
   font-family: var(--mono);
-  font-feature-settings: "zero" 1;
+}
+
+code {
+  font-size: 0.875em;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
 }
 
 :focus-visible {
-  outline: 2px solid var(--text);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 
@@ -96,12 +124,18 @@ kbd,
   white-space: nowrap;
 }
 
+.wrap {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding-inline: var(--pad);
+}
+
 /* The hand-drawn tick: one uneven stroke that draws itself the way a pen does: the short leg
    quickly, a beat at the turn, then the long leg easing out. pathLength is 1 (tick.tsx). */
 .tick path {
   fill: none;
   stroke: currentColor;
-  stroke-width: 2.7;
+  stroke-width: 2.6;
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 1 1.1;
@@ -139,14 +173,10 @@ kbd,
   display: inline-grid;
   place-items: center;
   flex: none;
-  border: 1.5px solid var(--line-strong);
-  border-radius: 7px;
-  background: var(--surface-2);
-  color: var(--text);
-}
-
-.checkbox[data-checked="true"] {
-  border-color: var(--text-2);
+  border: 1.5px solid var(--ink);
+  border-radius: 5px;
+  background: var(--paper-2);
+  color: var(--ink);
 }
 
 .checkbox .tick {
@@ -162,48 +192,73 @@ kbd,
   gap: 8px;
   min-height: var(--tap);
   padding: 0 18px;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--ink);
   border-radius: var(--r);
-  background: var(--surface-2);
-  color: var(--text);
-  font-weight: 560;
-  letter-spacing: -0.005em;
+  background: transparent;
+  color: var(--ink);
+  font: 600 var(--s-14) / 1 var(--sans);
   text-decoration: none;
-  transition: background 120ms, border-color 120ms, opacity 120ms;
+  white-space: nowrap;
+  transition:
+    transform 140ms var(--ease-out),
+    background-color 150ms ease,
+    color 150ms ease;
 }
 
-.btn:hover:not(:disabled) {
-  background: var(--surface-3);
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .btn:disabled {
-  opacity: 0.45;
+  opacity: 0.55;
 }
 
+.btn-ink,
 .btn-primary {
-  border-color: var(--text);
-  background: var(--text);
-  color: var(--bg);
+  background: var(--ink);
+  color: var(--paper-2);
 }
 
-.btn-primary:hover:not(:disabled) {
-  background: #fff;
-}
-
-.btn-stop {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-
-.btn-stop:hover:not(:disabled) {
-  background: #f57a37;
+.btn-small {
+  min-height: 40px;
+  padding: 0 14px;
 }
 
 .btn svg {
   width: 18px;
   height: 18px;
   flex: none;
+  stroke-width: 1.75;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover:not(:disabled) {
+    background: var(--ink);
+    color: var(--paper-2);
+  }
+
+  .btn-ink:hover:not(:disabled),
+  .btn-primary:hover:not(:disabled) {
+    background: oklch(0.32 0.02 55);
+  }
+}
+
+.inline-error {
+  display: block;
+  margin-top: 10px;
+  color: var(--stamp);
+  font-size: var(--s-14);
+  font-weight: 600;
+}
+
+.loading {
+  color: var(--ink-2);
+}
+
+@media (max-width: 640px) {
+  :root {
+    --pad: 18px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -212,5 +267,10 @@ kbd,
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+
+  .btn:active,
+  .tile:active {
+    transform: none;
   }
 }

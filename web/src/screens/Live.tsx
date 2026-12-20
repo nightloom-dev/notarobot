@@ -52,25 +52,35 @@ export function LiveApp() {
 
   return (
     <div className="app">
-      <header className="topbar">
-        <a href="#/" className="logo-link">
-          <Logo />
-        </a>
-        <span className="topbar-right">
-          {s.paired && !open && (
-            <nav className="nav" aria-label="Pages">
-              <a href={route === "log" ? "#/" : "#/log"}>{route === "log" ? "Back" : "Log"}</a>
-            </nav>
-          )}
-          {s.waiting > 0 && s.connection === "open" && (
-            <span className="queue" role="status">
-              {s.waiting} more waiting
-            </span>
-          )}
-          <Status s={s} />
-        </span>
+      <header className="mast">
+        <div className="wrap">
+          <a href="#/" className="brand">
+            <Logo />
+          </a>
+          <span className="mast-right">
+            {s.waiting > 0 && s.connection === "open" && (
+              <span className="queue" role="status">
+                {s.waiting} more waiting
+              </span>
+            )}
+            <Status s={s} />
+            {s.paired && !open && (
+              <nav aria-label="Pages">
+                <a href={route === "log" ? "#/" : "#/log"}>{route === "log" ? "Back" : "Log"}</a>
+              </nav>
+            )}
+          </span>
+        </div>
       </header>
-      <main className="page">{page}</main>
+      <main>
+        {open ? (
+          page
+        ) : (
+          <section className="hero">
+            <div className="wrap">{page}</div>
+          </section>
+        )}
+      </main>
     </div>
   );
 }

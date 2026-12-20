@@ -45,6 +45,7 @@ function Strikes({ left }: { left: number }) {
   const used = max - left;
   return (
     <span className="strikes" role="img" aria-label={`${used} of ${max} wrong answers`}>
+      <span aria-hidden="true">Misses</span>
       {Array.from({ length: max }, (_, i) => (
         <span key={i} className="strike" data-used={i < used} />
       ))}
@@ -66,6 +67,7 @@ export const ChallengeView: ComponentRenderer<Props> = ({ props, renderNode }) =
     answer?.message ??
     (mutation?.status === "error" ? "The answer did not reach notarobot. Try again." : loading ? "Checking…" : "");
 
+  const Title = frame?.nested ? "h2" : "h1";
   const verify = () => trigger("Verify", undefined, props.submit as Parameters<typeof trigger>[2]);
 
   // A form, so Enter in a typed answer verifies; tiles and Stop are type="button".
@@ -88,9 +90,9 @@ export const ChallengeView: ComponentRenderer<Props> = ({ props, renderNode }) =
         </span>
       </header>
       <div className="challenge-content">
-        <h1 id="challenge-title" className="challenge-title">
+        <Title id="challenge-title" className="challenge-title">
           {props.title}
-        </h1>
+        </Title>
         <RevealContext.Provider value={answer?.result === "retry"}>
           <div className="challenge-body">{renderNode(props.body)}</div>
         </RevealContext.Provider>

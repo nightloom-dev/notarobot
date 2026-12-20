@@ -9,8 +9,9 @@
     "build:ui-checks": "vite build && VITE_PLAYGROUND=1 vite build --outDir dist/playground"
   },
   "dependencies": {
-    "@fontsource-variable/geist": "5.3.1",
-    "@fontsource-variable/geist-mono": "5.3.1",
+    "@fontsource-variable/fraunces": "5.3.2",
+    "@fontsource-variable/public-sans": "5.3.1",
+    "@fontsource/dm-mono": "5.3.1",
     "@notarobot/api": "*",
     "@notarobot/core": "*",
     "@notarobot/screen": "*",

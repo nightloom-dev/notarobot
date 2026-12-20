@@ -1,142 +1,201 @@
-/* The challenge card and its tiles. */
+/* The captcha sheet (Fig. 1), the same on the phone and in the playground: the "I'm not a robot"
+   head with the clock and misses, the title and body, the message, Stop and Verify. */
 .challenge {
-  overflow: clip;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--surface);
-  animation: arrive 220ms var(--ease) both;
-}
-
-/* A new challenge or verdict settles in; a streamed screen growing does not replay it. */
-@keyframes arrive {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
+  position: relative;
+  border-radius: 6px;
+  background: var(--paper-2);
+  box-shadow: var(--shadow);
 }
 
 .challenge-head {
   display: flex;
   align-items: center;
-  gap: 11px;
-  padding: 13px 14px;
-  border-bottom: 1px solid var(--line);
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--rule);
 }
 
 .challenge-robot {
-  font-weight: 560;
+  font-weight: 600;
 }
 
 .challenge-meta {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   margin-left: auto;
 }
 
 .clock {
-  color: var(--text-2);
-  font-size: 13px;
+  color: var(--ink-2);
+  font-size: var(--s-14);
   font-variant-numeric: tabular-nums;
 }
 
 .clock[data-low="true"] {
-  color: var(--text);
+  color: var(--stamp);
+  font-weight: 600;
 }
 
 .strikes {
   display: inline-flex;
-  gap: 4px;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-2);
+  font-size: var(--s-13);
 }
 
 .strike {
-  width: 13px;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--line-strong);
+  position: relative;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--ink-2);
+  border-radius: 3px;
 }
 
 .strike[data-used="true"] {
-  background: var(--accent);
+  border-color: var(--stamp);
+}
+
+.strike[data-used="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 5px -2px;
+  border-top: 2px solid var(--stamp);
+  transform: rotate(-45deg);
 }
 
 .challenge-content {
-  padding: 16px 12px 6px;
+  padding: 18px 20px 6px;
 }
 
 .challenge-title {
-  font-size: 22px;
-  line-height: 1.2;
-  font-weight: 640;
-  letter-spacing: -0.024em;
-  text-wrap: balance;
+  margin-bottom: 16px;
+  font: 400 var(--s-24) / 1.2 var(--serif);
+  letter-spacing: -0.015em;
 }
 
 .challenge-detail {
-  margin-top: 8px;
-  color: var(--text-2);
+  margin: -6px 0 12px;
+  color: var(--ink-2);
 }
 
 .challenge-body {
   display: grid;
-  gap: 12px;
-  margin-top: 16px;
+  gap: 14px;
 }
 
 .challenge-message {
-  min-height: 21px;
-  margin: 12px 2px 4px;
-  font-size: 14px;
+  min-height: 50px;
+  padding: 14px 0 12px;
+  font-size: var(--s-14);
+  line-height: 1.45;
 }
 
 .challenge-message[data-tone="stop"] {
-  color: var(--accent-text);
+  color: var(--stamp);
+  font-weight: 600;
 }
 
 .challenge-message[data-tone="ok"] {
   color: var(--ok);
+  font-weight: 600;
 }
 
 .challenge-message[data-tone="idle"] {
-  color: var(--text-3);
+  color: var(--ink-2);
 }
 
 .challenge-actions {
-  position: sticky;
-  bottom: 0;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--line);
-  background: var(--surface);
-}
-
-.challenge-actions:has(> :only-child) {
-  grid-template-columns: 1fr;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--rule);
 }
 
 .challenge-actions .btn {
-  min-height: 48px;
-  padding: 0 10px;
-  white-space: nowrap;
+  min-width: 132px;
 }
 
-@media (min-width: 720px) {
+.challenge-actions .btn-stop {
+  background: transparent;
+  color: var(--ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .challenge-actions .btn-stop:hover:not(:disabled) {
+    background: var(--ink);
+    color: var(--paper-2);
+  }
+}
+
+/* The package check with nothing at risk: the sheet with only a verdict. */
+.play-verdict .challenge-content {
+  padding-bottom: 20px;
+}
+
+.play-verdict .challenge-detail {
+  margin: 0;
+}
+
+/* While the screen is written: nine empty tiles, breathing. */
+.skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 4px 0 14px;
+}
+
+.skeleton-grid span {
+  height: 122px;
+  border: 1px dashed var(--rule);
+  border-radius: var(--r);
+  background: var(--paper);
+  animation: breathe 1.6s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (max-width: 640px) {
   .challenge-head {
-    padding: 14px 18px;
+    padding: 12px 14px;
   }
 
   .challenge-content {
-    padding: 22px 18px 8px;
+    padding: 14px 12px 4px;
   }
 
   .challenge-title {
-    font-size: 25px;
+    font-size: var(--s-20);
   }
 
   .challenge-actions {
-    padding: 14px 18px 18px;
+    padding: 12px;
   }
 
+  /* On the phone page the buttons stay in thumb reach while the tiles scroll. */
+  .report-live .challenge-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+    border-radius: 0 0 6px 6px;
+    background: var(--paper-2);
+  }
+
+  .challenge-actions .btn {
+    flex: 1;
+    min-width: 0;
+    padding: 0 10px;
+    gap: 6px;
+  }
+
+  .skeleton-grid {
+    gap: 6px;
+  }
 }

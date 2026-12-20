@@ -1,100 +1,121 @@
-// A recorded scenario (with "write a new screen" through the model) and the live package check.
-import { ArrowRight, Package, Sparkle } from "lucide-react";
-import { useEffect, useState } from "react";
-import { type PlaygroundClient, type PlaygroundEvent, RouteError, type Scenario, type ScenarioCard } from "../live/index.ts";
+// A recorded report on its own page, and the live package check.
+import { Package } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { type PlaygroundClient, type PlaygroundEvent, RouteError, type Scenario } from "../live/index.ts";
 import { Checkbox } from "../styles/tick.tsx";
+import { Exhibit } from "./Exhibit.tsx";
 import { Play } from "./Play.tsx";
+import { ExhibitB, Report, why } from "./Report.tsx";
 
-const SPENT = "Today's allowance is spent. The recorded screens still work; come back tomorrow.";
-const why = (err: unknown) =>
-  err instanceof RouteError && err.code === "allowance-spent"
-    ? SPENT
-    : `The server did not answer (${err instanceof Error ? err.message : "error"}).`;
+/** A page with only a title and a line: loading, or a report that does not exist. */
+function Notice(props: { title: string; children: ReactNode }) {
+  return (
+    <section className="hero" aria-labelledby="page-title">
+      <div className="wrap notice">
+        <h1 id="page-title">{props.title}</h1>
+        {props.children}
+      </div>
+    </section>
+  );
+}
 
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
-
-export function ScenarioPage(props: { slug: string; client: PlaygroundClient; next?: ScenarioCard }) {
-  const { slug, client, next } = props;
+export function ScenarioPage(props: { slug: string; client: PlaygroundClient; reports: Scenario[] | null | "error" }) {
+  const { slug, client } = props;
   const [recorded, setRecorded] = useState<Scenario | null | "missing">(null);
-  const [fresh, setFresh] = useState<{ scenario: Scenario; done: boolean } | null>(null);
-  const [error, setError] = useState("");
 
   useEffect(() => {
     client.load(slug).then(setRecorded, () => setRecorded("missing"));
   }, [client, slug]);
 
-  if (recorded === "missing") return <p className="inline-error">There is no scenario called {slug}.</p>;
-  if (!recorded) return <p className="loading">Loading the scenario…</p>;
-
-  const regenerate = async () => {
-    setError("");
-    const base: Scenario = { ...recorded, recordedAt: new Date().toISOString(), screen: { ...recorded.screen, program: "" } };
-    setFresh({ scenario: base, done: false });
-    try {
-      let text = "";
-      const done = await client.regenerate(slug, (delta) => {
-        text += delta;
-        setFresh({ scenario: { ...base, screen: { ...base.screen, program: text } }, done: false });
-      });
-      const model = done.source === "default" ? "default" : recorded.model;
-      setFresh({ scenario: { ...base, model, screen: { program: done.program, choice: done.choice, consequence: done.consequence } }, done: true });
-    } catch (err) {
-      setFresh(null);
-      setError(why(err));
-    }
-  };
-
-  const shown = fresh ?? { scenario: recorded, done: true };
-  const source = !fresh
-    ? recorded.model === "default"
-      ? `Recorded default screen, written by code without a model, on ${day(recorded.recordedAt)}`
-      : `Recorded screen, written by ${recorded.model} on ${day(recorded.recordedAt)}`
-    : !fresh.done
-      ? `The model is writing a new screen for the same facts…`
-      : shown.scenario.model === "default"
-        ? "The model did not pass lint, so code wrote the default screen"
-        : `A new screen, written just now by ${shown.scenario.model}`;
-
+  if (recorded === "missing")
+    return (
+      <Notice title="No such report">
+        <p>
+          There is no report called <code>{slug}</code>. <a href="#/">See all reports</a>.
+        </p>
+      </Notice>
+    );
+  if (!recorded)
+    return (
+      <Notice title="Report">
+        <p className="loading" role="status">
+          Loading the report…
+        </p>
+      </Notice>
+    );
+  const list = Array.isArray(props.reports) ? props.reports : [];
+  const i = list.findIndex((r) => r.slug === slug);
   return (
-    <>
-      <h1 className="page-title">{recorded.title}</h1>
-      <Play
-        scenario={shown.scenario}
-        done={shown.done}
-        client={client}
-        next={
-          next && next.slug !== slug ? (
-            <a className="btn btn-primary" href={`#/s/${next.slug}`}>
-              Next scenario <ArrowRight aria-hidden="true" />
-            </a>
-          ) : undefined
-        }
-      >
-        <div className="source">
-          <p>{source}</p>
-          <button type="button" className="btn" onClick={regenerate} disabled={fresh?.done === false}>
-            <Sparkle aria-hidden="true" />
-            Write a new screen
-          </button>
-          {error && (
-            <p className="inline-error" role="alert">
-              {error}
-            </p>
-          )}
-        </div>
-      </Play>
-    </>
+    <Report
+      scenario={recorded}
+      client={client}
+      no={i >= 0 ? i + 1 : undefined}
+      of={i >= 0 ? list.length : undefined}
+      next={list.length ? list[(i + 1) % list.length] : undefined}
+      reports={list}
+    />
   );
 }
-
-/** `clean`: the stream ended after `facts` with nothing at risk, so no challenge comes. */
-type Check = { scenario: Scenario | null; program: string; done: boolean; clean?: boolean };
 
 /** `crossenv, cross-env` → up to 3 names. */
 const namesOf = (text: string) => [...new Set(text.split(/[\s,]+/).filter(Boolean))].slice(0, 3);
 
-export function PackagePage({ client }: { client: PlaygroundClient }) {
-  const [text, setText] = useState("crossenv cross-env");
+/** The names and the Check button. `describedBy`: the ids of the lede and hint around it. */
+export function PackageForm(props: { onSubmit: (names: string[]) => void; busy?: boolean; describedBy: string; initial?: string }) {
+  const [text, setText] = useState(props.initial || "crossenv, cross-env");
+  const names = namesOf(text);
+  return (
+    <form
+      className="check"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (names.length) props.onSubmit(names);
+      }}
+    >
+      <input
+        className="mono"
+        aria-label="Up to three npm names"
+        aria-describedby={props.describedBy}
+        placeholder="crossenv, left-pad"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        autoCapitalize="off"
+        autoComplete="off"
+        spellCheck={false}
+      />
+      <button type="submit" className="btn btn-ink" disabled={props.busy || names.length === 0}>
+        <Package aria-hidden="true" /> Check
+      </button>
+    </form>
+  );
+}
+
+/** What the check reads, beside the form until a check runs. */
+function Reads() {
+  return (
+    <div className="exhibit">
+      <span className="label">What the server reads for each name</span>
+      <dl className="facts">
+        <dt>npm registry</dt>
+        <dd>
+          Whether the name exists, when it was created, its latest version (npm swaps a removed package for a{" "}
+          <code>-security</code> version), weekly downloads and install scripts
+        </dd>
+        <dt>GitHub, via Monid</dt>
+        <dd>The repository's stars and age, its owner, and issues that call the package malicious or a typosquat. What Monid charged is on each tile</dd>
+        <dt>Flagged when</dt>
+        <dd>npm holds it for security, it is under 30 days old, or it runs install scripts with under 100 downloads a week</dd>
+        <dt>Then</dt>
+        <dd>A model writes the captcha for what was flagged. Nothing flagged, no captcha</dd>
+      </dl>
+    </div>
+  );
+}
+
+/** `clean`: the stream ended after `facts` with nothing at risk, so no challenge comes. */
+type Check = { scenario: Scenario | null; program: string; done: boolean; clean?: boolean; names: string[] };
+
+export function PackagePage({ client, initial }: { client: PlaygroundClient; initial?: string }) {
   const [check, setCheck] = useState<Check | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -102,7 +123,7 @@ export function PackagePage({ client }: { client: PlaygroundClient }) {
   const run = async (names: string[]) => {
     setError("");
     setBusy(true);
-    let state: Check = { scenario: null, program: "", done: false };
+    let state: Check = { scenario: null, program: "", done: false, names };
     setCheck(state);
     const command = `npm install ${names.join(" ")}`;
     const onEvent = (e: PlaygroundEvent) => {
@@ -124,7 +145,8 @@ export function PackagePage({ client }: { client: PlaygroundClient }) {
       if (e.event === "delta") state = { ...state, program: state.program + e.data.text };
       if (e.event === "done" && state.scenario) {
         const model = e.data.source === "default" ? "default" : "model";
-        state = { scenario: { ...state.scenario, model, screen: { program: e.data.program, choice: e.data.choice, consequence: e.data.consequence } }, program: e.data.program, done: true };
+        const screen = { program: e.data.program, choice: e.data.choice, consequence: e.data.consequence };
+        state = { ...state, scenario: { ...state.scenario, model, screen }, program: e.data.program, done: true };
       }
       if (e.event === "error") throw new RouteError(e.data.code, e.data.message);
       setCheck(state);
@@ -141,56 +163,88 @@ export function PackagePage({ client }: { client: PlaygroundClient }) {
     }
   };
 
-  const names = namesOf(text);
+  // From the home page's form: #/package/<names> runs at once.
+  useEffect(() => {
+    if (initial) void run(namesOf(initial));
+  }, []);
+
   const scenario = check?.scenario;
   return (
     <>
-      <h1 className="page-title">Check a package before an agent installs it</h1>
-      <form
-        className="package-form"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (names.length) void run(names);
-        }}
-      >
-        <label htmlFor="names" className="entry-label">
-          Up to three npm names. The server asks the npm registry, and Monid what GitHub knows.
-        </label>
-        <div className="package-row">
-          <input id="names" className="entry-input mono" value={text} onChange={(e) => setText(e.target.value)} autoCapitalize="off" spellCheck={false} />
-          <button type="submit" className="btn btn-primary" disabled={busy || names.length === 0}>
-            <Package aria-hidden="true" /> Check
-          </button>
-        </div>
-      </form>
-      {error && (
-        <p className="inline-error" role="alert">
-          {error}
-        </p>
-      )}
-      {check && !scenario && <p className="loading">Asking npm and Monid about {names.join(", ")}…</p>}
-      {check?.clean && (
-        <section className="challenge play-verdict" data-status="allowed" aria-labelledby="clean-title">
-          <div className="challenge-content">
-            <div className="state-mark">
-              <Checkbox checked={false} size={44} />
-            </div>
-            <h2 id="clean-title" className="challenge-title">
-              Nothing flagged.
-            </h2>
-            <p className="challenge-detail">
-              <code>{check.scenario?.command}</code> would run unchallenged: no captcha, no delay.
+      <section className="hero" aria-labelledby="page-title">
+        <div className="wrap report">
+          <p className="meta-line">
+            <span>
+              <b>Live check</b>
+            </span>
+            <span>registry.npmjs.org and, through Monid, GitHub</span>
+          </p>
+          <div className="head">
+            <h1 id="page-title">Check a package before an agent installs it</h1>
+            <p id="pkg-lede">
+              Type up to three npm names. The server asks the npm registry and, through Monid, GitHub, then streams a
+              captcha with the cost on each tile.
             </p>
+            <PackageForm onSubmit={run} busy={busy} describedBy="pkg-lede pkg-hint" initial={initial} />
+            <p className="hint" id="pkg-hint">
+              Live, with a daily limit. When it is spent, the recorded reports still work.
+            </p>
+            {error && (
+              <p className="inline-error" role="alert">
+                {error}
+              </p>
+            )}
+            {check && !scenario && (
+              <p className="loading" role="status">
+                Asking npm and Monid about {check.names.join(", ")}…
+              </p>
+            )}
           </div>
-        </section>
-      )}
-      {scenario && !check.clean && (
-        <Play
-          scenario={check.done ? scenario : { ...scenario, screen: { ...scenario.screen, program: check.program } }}
-          done={check.done}
-          client={client}
-        />
-      )}
+          {!scenario && (
+            <div className="figure">
+              <Reads />
+            </div>
+          )}
+          {scenario && check.clean && (
+            <>
+              <Exhibit facts={scenario.facts} command={scenario.command} />
+              <figure className="figure">
+                <section className="challenge play-verdict" aria-labelledby="clean-title">
+                  <header className="challenge-head">
+                    <Checkbox checked size={26} />
+                    <span className="challenge-robot">I'm not a robot</span>
+                  </header>
+                  <div className="challenge-content">
+                    <h2 id="clean-title" className="challenge-title">
+                      Nothing flagged.
+                    </h2>
+                    <p className="challenge-detail">
+                      <code>{scenario.command}</code> would run unchallenged: no captcha, no delay.
+                    </p>
+                  </div>
+                </section>
+                <figcaption>
+                  <i>Fig. 1.</i> No screen: the check found nothing at risk, so the phone would stay quiet.
+                </figcaption>
+              </figure>
+            </>
+          )}
+          {scenario && !check.clean && (
+            <Play
+              scenario={check.done ? scenario : { ...scenario, screen: { ...scenario.screen, program: check.program } }}
+              done={check.done}
+              client={client}
+            >
+              {!check.done
+                ? "The model is writing the screen for these packages, live."
+                : scenario.model === "default"
+                  ? "The model did not pass lint, so code wrote the default screen."
+                  : "Written just now by the model in OpenUI Lang, from what npm and GitHub said."}
+            </Play>
+          )}
+        </div>
+      </section>
+      {check?.done && scenario && <ExhibitB scenario={scenario} />}
     </>
   );
 }

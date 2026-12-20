@@ -1,13 +1,18 @@
 // Two builds: live (served by the daemon) and playground (VITE_PLAYGROUND=1, on Vercel).
-import "@fontsource-variable/geist";
-import "@fontsource-variable/geist-mono";
+// Fonts are bundled from npm: the phone loads this page from the daemon on the LAN, offline from any CDN.
+import "@fontsource-variable/fraunces/opsz.css";
+import "@fontsource-variable/fraunces/opsz-italic.css";
+import "@fontsource-variable/public-sans/wght.css";
+import "@fontsource/dm-mono/400.css";
 import "./styles/tokens.css";
 import "./styles/app.css";
-import "./styles/command.css";
+import "./styles/report.css";
+import "./styles/figure.css";
 import "./styles/challenge.css";
 import "./styles/tiles.css";
 import "./styles/entries.css";
 import "./styles/playground.css";
+import "./styles/program.css";
 import "./styles/log.css";
 import { createRoot } from "react-dom/client";
 import { App } from "./screens/index.tsx";

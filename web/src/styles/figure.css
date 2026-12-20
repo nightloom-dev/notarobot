@@ -1,0 +1,100 @@
+/* Fig. 1 around the captcha sheet: its caption, the "write a new screen" tools, the verdict after
+   an answer, and the stamp pressed over the sheet. */
+.figure {
+  grid-area: sheet;
+  min-width: 0;
+  margin: 0;
+}
+
+.sheet-frame {
+  position: relative;
+}
+
+.figure figcaption {
+  margin-top: 14px;
+  color: var(--ink-2);
+  font-size: var(--s-14);
+  line-height: 1.5;
+}
+
+.figure figcaption i {
+  color: var(--ink);
+  font-family: var(--serif);
+}
+
+.fig-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 14px;
+}
+
+.fig-verdict {
+  padding-left: 16px;
+  border-left: 3px solid var(--stamp);
+}
+
+.fig-verdict[data-status="allowed"] {
+  border-color: var(--ok);
+}
+
+.fig-verdict-title {
+  color: var(--ink);
+  font-size: var(--s-24);
+  line-height: 1.2;
+}
+
+.fig-verdict p {
+  margin-top: 6px;
+}
+
+.fig-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.stamp {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  z-index: 2;
+  padding: 10px 22px 8px;
+  border: 3px solid currentColor;
+  border-radius: 6px;
+  background: oklch(0.984 0.007 85 / 0.82);
+  color: var(--stamp);
+  font: 600 38px / 1 var(--serif);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translate(-50%, -50%) rotate(-8deg);
+  pointer-events: none;
+  animation: press 260ms var(--ease-out) both;
+}
+
+.stamp small {
+  display: block;
+  margin-top: 6px;
+  font: 600 12px / 1.2 var(--sans);
+  letter-spacing: 0.04em;
+}
+
+.stamp[data-tone="ok"] {
+  color: var(--ok);
+}
+
+@keyframes press {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(-8deg) scale(1.12);
+  }
+}
+
+@media (max-width: 640px) {
+  .stamp {
+    font-size: 28px;
+  }
+}

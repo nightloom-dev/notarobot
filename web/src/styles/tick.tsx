@@ -35,7 +35,7 @@ export function Logo() {
   return (
     <span className="logo">
       <Checkbox checked size={22} className="logo-box" />
-      <span className="logo-name">notarobot</span>
+      <span className="logo-name">I'm Not a Robot</span>
     </span>
   );
 }

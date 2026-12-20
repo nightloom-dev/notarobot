@@ -1,0 +1,224 @@
+/* A report: the meta line and title, Exhibit A (the terminal clipping and what the dry run read)
+   beside Fig. 1 (the captcha), the stamp and the verdict. The phone page uses the same grid. */
+.hero {
+  padding-block: 44px 64px;
+}
+
+.report {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 584px;
+  grid-template-rows: auto auto auto 1fr;
+  grid-template-areas: "meta sheet" "head sheet" "exhibit sheet" "more sheet";
+  column-gap: 72px;
+  row-gap: 28px;
+  align-items: start;
+}
+
+.report-live {
+  grid-template-rows: auto 1fr;
+  grid-template-areas: "meta sheet" "exhibit sheet";
+}
+
+.meta-line {
+  grid-area: meta;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink-2);
+  font-size: var(--s-14);
+}
+
+.meta-line b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.meta-line code {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.head {
+  grid-area: head;
+}
+
+.head h1 {
+  font-size: clamp(44px, 4.6vw, 70px);
+  line-height: 1.04;
+  letter-spacing: -0.008em;
+  font-variation-settings: "opsz" 110;
+}
+
+.head h1 + p {
+  max-width: 34em;
+  margin-top: 22px;
+  color: var(--ink-2);
+  font-size: var(--s-18);
+  line-height: 1.6;
+}
+
+.head b,
+.head h1 + p code {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.head .check {
+  max-width: 34rem;
+}
+
+.exhibit {
+  grid-area: exhibit;
+  min-width: 0;
+}
+
+.label {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--ink-2);
+  font: italic 400 var(--s-16) / 1.3 var(--serif);
+}
+
+.term {
+  margin: 0;
+  padding: 16px 18px;
+  border-radius: var(--r);
+  background: var(--term);
+  color: var(--term-fg);
+  font: 400 var(--s-14) / 1.65 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.term-dot {
+  color: oklch(0.74 0.12 150);
+}
+
+.term-dim {
+  color: var(--term-dim);
+}
+
+.term-deny {
+  color: oklch(0.8 0.1 35);
+}
+
+.term-allow {
+  color: oklch(0.82 0.1 150);
+}
+
+dl.facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  margin: 18px 0 0;
+  font-size: var(--s-14);
+}
+
+dl.facts dt,
+dl.facts dd {
+  margin: 0;
+  padding: 9px 0;
+  border-top: 1px solid var(--rule);
+}
+
+dl.facts dt {
+  padding-right: 24px;
+  font-weight: 600;
+}
+
+dl.facts dd {
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+dl.facts dd b {
+  color: var(--stamp);
+  font-weight: 600;
+}
+
+/* Beside a report page's own: every report, the open one marked. */
+.more {
+  grid-area: more;
+  min-width: 0;
+}
+
+.more-list {
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--rule);
+  list-style: none;
+}
+
+.more-list a {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 2px 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--rule);
+  color: var(--ink-2);
+  text-decoration: none;
+}
+
+.more-list .no {
+  grid-row: span 2;
+  padding-top: 2px;
+  font: 400 var(--s-20) / 1 var(--serif);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.more-list code {
+  font-size: var(--s-13);
+  overflow-wrap: anywhere;
+}
+
+.more-list a[aria-current] {
+  color: var(--ink);
+}
+
+.more-list a[aria-current] .more-title {
+  font-weight: 600;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .more-list a:hover {
+    color: var(--ink);
+  }
+}
+
+@media (max-width: 1180px) {
+  .report {
+    grid-template-columns: minmax(0, 1fr) 520px;
+    column-gap: 48px;
+  }
+}
+
+@media (max-width: 960px) {
+  .report {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas: "meta" "head" "sheet" "exhibit" "more";
+  }
+
+  .report-live {
+    grid-template-areas: "meta" "sheet" "exhibit";
+  }
+}
+
+@media (max-width: 640px) {
+  .hero {
+    padding-block: 24px 48px;
+  }
+
+  .report {
+    row-gap: 22px;
+  }
+
+  .head h1 {
+    font-size: 40px;
+  }
+
+  .head h1 + p {
+    font-size: var(--s-16);
+  }
+}

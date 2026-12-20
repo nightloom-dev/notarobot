@@ -7,6 +7,7 @@ import { useFacts } from "./context.tsx";
 import { age, count, firstName, size } from "./tiles.tsx";
 
 function Line({ fact }: { fact: Fact }) {
+  const { now } = useFacts();
   switch (fact.kind) {
     case "commit":
       return (
@@ -14,7 +15,7 @@ function Line({ fact }: { fact: Fact }) {
           <span className="line-lead">{fact.you ? "You" : firstName(fact.author)}</span>
           <span className="line-main">{fact.subject}</span>
           <span className="line-meta mono">
-            {fact.sha.slice(0, 7)} · {age(fact.date)}
+            {fact.sha.slice(0, 7)} · {age(fact.date, now)}
           </span>
         </>
       );
@@ -42,7 +43,7 @@ function Line({ fact }: { fact: Fact }) {
       return (
         <>
           <span className="line-main mono">{fact.name}</span>
-          {fact.createdAt && <span className="line-meta">created {age(fact.createdAt)} ago</span>}
+          {fact.createdAt && <span className="line-meta">created {age(fact.createdAt, now)} ago</span>}
         </>
       );
     case "table":

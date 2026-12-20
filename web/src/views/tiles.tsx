@@ -1,6 +1,7 @@
 // Tile cards, one per fact kind (SPEC §13). Drawn by code from the fact: the model only names ids.
 import type { CommitFact, Fact, FileFact, PackageFact, RowFact } from "@notarobot/core";
 import { File, FileKey, Folder, Package, Table } from "lucide-react";
+import { useFacts } from "./context.tsx";
 
 /** "3h", "2d", "5w", "4mo", "2y" since an ISO time. */
 export function age(iso: string, now = Date.now()): string {
@@ -39,7 +40,9 @@ export function firstName(author: string): string {
 }
 
 function CommitCard({ fact }: { fact: CommitFact }) {
+  const { now } = useFacts();
   const name = fact.you ? "You" : firstName(fact.author);
+  const ago = age(fact.date, now);
   return (
     <>
       <span className="tile-head">
@@ -52,7 +55,7 @@ function CommitCard({ fact }: { fact: CommitFact }) {
       <span className="tile-meta mono">
         {fact.sha.slice(0, 7)}
         <span className="dot" aria-hidden="true" />
-        <span aria-label={`${age(fact.date)} ago`}>{age(fact.date)}</span>
+        <span aria-label={`${ago} ago`}>{ago}</span>
       </span>
     </>
   );
@@ -113,8 +116,9 @@ function RowCard({ fact }: { fact: RowFact }) {
 }
 
 function PackageCard({ fact }: { fact: PackageFact }) {
+  const { now } = useFacts();
   const facts: string[] = [];
-  if (fact.createdAt) facts.push(`created ${age(fact.createdAt)} ago`);
+  if (fact.createdAt) facts.push(`created ${age(fact.createdAt, now)} ago`);
   if (fact.weeklyDownloads !== undefined) facts.push(`${count(fact.weeklyDownloads)}/wk`);
   if (fact.repo?.stars !== undefined) facts.push(`${count(fact.repo.stars)} stars`);
   if (fact.flaggedIssues) facts.push(`${fact.flaggedIssues} issues call it malicious`);

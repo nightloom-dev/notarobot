@@ -1,147 +1,142 @@
 // The playground build (VITE_PLAYGROUND=1, on Vercel): what the judge opens by link (SPEC §4.2).
-// Routes: #/, #/s/<slug>, #/package, #/log.
-import { ArrowRight, Database, GitCommitHorizontal, Package, Trash2, Upload } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+// Routes: #/, #/s/<slug>, #/package, #/package/<names>, #/log.
+import { useEffect, useState } from "react";
 import { useRoute } from "./hash.ts";
-import { localLog, playground, type ScenarioCard } from "../live/index.ts";
-import { Checkbox, Logo } from "../styles/tick.tsx";
+import { localLog, playground, type Scenario } from "../live/index.ts";
+import { Logo } from "../styles/tick.tsx";
 import { LogPage } from "./LogPage.tsx";
-import { PackagePage, ScenarioPage } from "./PlaygroundPages.tsx";
+import { PackageForm, PackagePage, ScenarioPage } from "./PlaygroundPages.tsx";
+import { HOME_TITLE, Report } from "./Report.tsx";
+import { ReportsIndex } from "./Reports.tsx";
 
 const client = playground();
 const logTools = { log: async (args: Record<string, unknown>) => localLog(typeof args.limit === "number" ? args.limit : undefined) };
+const SOURCE = "https://github.com/nightloom-dev/notarobot";
 
-const ICONS: Record<string, ReactNode> = {
-  git: <GitCommitHorizontal aria-hidden="true" />,
-  sqlite3: <Database aria-hidden="true" />,
-  rm: <Trash2 aria-hidden="true" />,
-  publish: <Upload aria-hidden="true" />,
-  npm: <Package aria-hidden="true" />,
-};
-const iconFor = (command: string) => {
-  const [verb, sub] = command.split(/\s+/);
-  return (verb === "npm" && sub === "publish" ? ICONS.publish : ICONS[verb ?? ""]) ?? ICONS.npm;
-};
+type Reports = Scenario[] | null | "error";
 
-function Home({ cards }: { cards: ScenarioCard[] | null | "error" }) {
+/** The live package check and the honest limits, at the foot of the home page. */
+function Lower() {
   return (
-    <div className="home">
-      <section className="hero">
-        <Checkbox checked size={44} className="hero-mark" />
-        <h1 className="hero-title">
-          Prove you are not a robot <span>who presses Yes.</span>
-        </h1>
-        <p className="hero-text">
-          Before Claude Code runs a command it cannot undo, your phone shows a captcha. Its tiles are the real
-          consequences, read from a dry run: the commits a force push erases, the rows a DELETE removes, the
-          secret file an upload carries. Solve one.
-        </p>
-      </section>
+    <section className="lower">
+      <div className="wrap lower-grid">
+        <div>
+          <h2>Check a package before an agent installs it</h2>
+          <p className="lede" id="home-pkg-lede">
+            Type up to three npm names. The server asks registry.npmjs.org and, through Monid, GitHub, then streams a
+            captcha with the cost on each tile.
+          </p>
+          <PackageForm
+            describedBy="home-pkg-lede home-pkg-hint"
+            onSubmit={(names) => (location.hash = `#/package/${encodeURIComponent(names.join(", "))}`)}
+          />
+          <p className="hint" id="home-pkg-hint">
+            Live, with a daily limit. When it is spent, the recorded reports still work.
+          </p>
+        </div>
+        <div>
+          <h2>Honest limits</h2>
+          <ol className="notes">
+            <li>It stops a human who approves without reading. It does not stop an agent that wants to cheat.</li>
+            <li>The phone talks to your machine over plain HTTP on your Wi-Fi. Use a network you trust.</li>
+            <li>
+              A force push is checked against your last fetch and <code>git ls-remote</code>. When the remote has commits
+              this machine never saw, the screen says so.
+            </li>
+            <li>These reports were recorded on a demo repo with made-up people. Answers are checked in your browser.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  );
+}
 
-      <section aria-labelledby="scenarios-title">
-        <h2 id="scenarios-title" className="section-title">
-          Five commands an agent should not run on a whim
-        </h2>
-        {cards === "error" ? (
-          <p className="inline-error">The scenarios did not load. Reload the page.</p>
-        ) : (
-          <ul className="cards">
-            {(cards ?? []).map((c) => (
-              <li key={c.slug}>
-                <a className="card" href={`#/s/${c.slug}`}>
-                  <span className="card-icon">{iconFor(c.command)}</span>
-                  <span className="card-title">{c.title}</span>
-                  <code className="card-command">{c.command}</code>
-                  <span className="card-go">
-                    Solve it <ArrowRight aria-hidden="true" />
-                  </span>
-                </a>
-              </li>
-            ))}
-            {cards === null && <li className="card card-loading" aria-hidden="true" />}
-          </ul>
-        )}
-      </section>
-
-      <section className="how" aria-labelledby="how-title">
-        <h2 id="how-title" className="section-title">
-          How it works, in twenty seconds
-        </h2>
-        <ol className="steps">
-          <li>
-            <b>A hook sees every Bash command.</b> Ordinary ones pass in silence: no prompt, no delay.
-          </li>
-          <li>
-            <b>A read-only dry run</b> collects what a risky one would destroy: commits, rows, files, packages.
-          </li>
-          <li>
-            <b>A model writes the captcha</b> in OpenUI Lang. Code binds every tile and number to a fact and checks
-            your answer. The model never sees the answer, names or row values.
-          </li>
-          <li>
-            <b>Your phone buzzes.</b> Answer right and the command runs. Stop, or miss three times, and Claude Code
-            gets the reason.
-          </li>
-        </ol>
-        <a className="btn" href="#/package">
-          <Package aria-hidden="true" /> Check any npm package live
-        </a>
-      </section>
-
-      <section className="limits" aria-labelledby="limits-title">
-        <h2 id="limits-title" className="section-title">
-          Honest limits
-        </h2>
-        <ul>
-          <li>It stops a human who approves without reading. It does not stop an agent that wants to cheat.</li>
-          <li>The phone talks to your machine over plain HTTP on your Wi-Fi. Use a network you trust.</li>
-          <li>These scenarios were recorded on a demo repo with made-up people. Answers are checked in your browser.</li>
-        </ul>
-      </section>
-    </div>
+function Home({ reports }: { reports: Reports }) {
+  const list = Array.isArray(reports) ? reports : [];
+  return (
+    <>
+      {list[0] ? (
+        <Report scenario={list[0]} client={client} no={1} of={list.length} next={list[1]} home>
+          <ReportsIndex reports={list} />
+        </Report>
+      ) : (
+        <section className="hero" aria-labelledby="page-title">
+          <div className="wrap notice">
+            <h1 id="page-title">{HOME_TITLE}</h1>
+            {reports === "error" ? (
+              <p className="inline-error">The reports did not load. Reload the page.</p>
+            ) : (
+              <p className="loading" role="status">
+                Loading the reports…
+              </p>
+            )}
+          </div>
+        </section>
+      )}
+      <Lower />
+    </>
   );
 }
 
 export function PlaygroundApp() {
   const route = useRoute();
-  const [cards, setCards] = useState<ScenarioCard[] | null | "error">(null);
+  const [reports, setReports] = useState<Reports>(null);
   useEffect(() => {
-    client.scenarios().then(setCards, () => setCards("error"));
+    client
+      .scenarios()
+      .then((cards) => Promise.all(cards.map((c) => client.load(c.slug))))
+      .then(setReports, () => setReports("error"));
   }, []);
 
-  const next = (slug: string) => {
-    const list = Array.isArray(cards) ? cards : [];
-    const i = list.findIndex((c) => c.slug === slug);
-    return list[(i + 1) % Math.max(1, list.length)];
-  };
-
+  const onPackage = route === "package" || route.startsWith("package/");
   let page;
   if (route.startsWith("s/")) {
     const slug = decodeURIComponent(route.slice(2));
-    page = <ScenarioPage key={slug} slug={slug} client={client} next={next(slug)} />;
-  } else if (route.startsWith("package")) page = <PackagePage client={client} />;
-  else if (route === "log") page = <LogPage tools={logTools} />;
-  else page = <Home cards={cards} />;
+    page = <ScenarioPage key={slug} slug={slug} client={client} reports={reports} />;
+  } else if (onPackage) page = <PackagePage key={route} client={client} initial={decodeURIComponent(route.slice(8))} />;
+  else if (route === "log")
+    page = (
+      <section className="hero">
+        <div className="wrap">
+          <LogPage tools={logTools} />
+        </div>
+      </section>
+    );
+  else page = <Home reports={reports} />;
 
+  const current = (on: boolean) => (on ? "page" : undefined);
   return (
     <div className="app">
-      <header className="topbar">
-        <a href="#/" className="logo-link">
-          <Logo />
-        </a>
-        <nav className="nav" aria-label="Playground">
-          <a href="#/" aria-current={route === "" ? "page" : undefined}>
-            Scenarios
+      <header className="mast">
+        <div className="wrap">
+          <a href="#/" className="brand">
+            <Logo />
           </a>
-          <a href="#/package" aria-current={route.startsWith("package") ? "page" : undefined}>
-            Package
-          </a>
-          <a href="#/log" aria-current={route === "log" ? "page" : undefined}>
-            Your log
-          </a>
-        </nav>
+          <nav aria-label="Playground">
+            <a href="#/" aria-current={current(route === "" || route.startsWith("s/"))}>
+              Reports
+            </a>
+            <a href="#/package" aria-label="Check a package" aria-current={current(onPackage)}>
+              <span className="long">Check a </span>package
+            </a>
+            <a href="#/log" aria-label="Your log" aria-current={current(route === "log")}>
+              <span className="long">Your </span>log
+            </a>
+            <a className="opt" href={SOURCE}>
+              Source
+            </a>
+          </nav>
+        </div>
       </header>
-      <main className="page">{page}</main>
+      <main>{page}</main>
+      <footer className="colophon">
+        <div className="wrap">
+          <span>I'm Not a Robot. A captcha for the human, before a coding agent runs something it cannot undo.</span>
+          <span>
+            Source: <a href={SOURCE}>nightloom-dev/notarobot</a>
+          </span>
+        </div>
+      </footer>
     </div>
   );
 }

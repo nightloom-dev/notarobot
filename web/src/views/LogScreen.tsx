@@ -77,7 +77,7 @@ export function LogScreenView({ props }: ComponentRenderProps<{ title: string; l
           </div>
           <div className="log-saved">
             <dt>Saved</dt>
-            <dd>{saved.length ? saved.map(([u, c]) => n(c!, u)).join(", ") : "nothing yet"}</dd>
+            <dd data-empty={saved.length === 0}>{saved.length ? saved.map(([u, c]) => n(c!, u)).join(", ") : "nothing yet"}</dd>
           </div>
         </dl>
       )}

@@ -15,7 +15,7 @@ import { z } from "zod";
 import type { PlaygroundClient, ToolProvider } from "./index.ts";
 
 const MAX_ATTEMPTS = 3;
-const MIN_SOLVE_MS = 1500;
+export const MIN_SOLVE_MS = 1500;
 const LOG_KEY = "notarobot.log";
 
 const ScenarioCard = Scenario.pick({ slug: true, title: true, command: true });
@@ -88,6 +88,42 @@ export function localLog(limit = 50): LogResponse {
 }
 
 const sentence = (s: string) => (s === "" || /[.!?]$/.test(s) ? s : `${s}.`);
+
+/**
+ * What code made of a screen, for the page around it: the consequence filled from the facts (and
+ * split around what is at stake, `3 commits`, so the page can mark it), each placeholder's value, and
+ * the answer key as text. `key` is null when the choice does not fit the plan (a screen streaming).
+ */
+export function explain(scenario: Scenario) {
+  const { facts, plan, screen } = scenario;
+  const template = screen.consequence ?? "";
+  const consequence = sentence(fill(template, facts));
+  const placeholders = [...new Set(template.match(/\{(?:n|who|what):[^}]+\}/g))].map((p) => ({ p, value: fill(p, facts) }));
+  const m = /\{n:([^}]+)\}(?:[^{]*\{what:\1\})?/.exec(template);
+  const stake = m ? fill(m[0], facts) : "";
+  const at = stake ? consequence.indexOf(stake) : -1;
+  const parts = at < 0 ? [consequence, "", ""] : [consequence.slice(0, at), stake, consequence.slice(at + stake.length)];
+  let key: string | null = null;
+  try {
+    const k = answerKey(facts, plan, screen.choice);
+    key = k.kind === "select-all" ? k.ids.join(", ") : k.kind === "type-number" ? k.value.toLocaleString("en-US") : k.text;
+  } catch {
+    key = null;
+  }
+  return { consequence, parts: parts as [string, string, string], placeholders, key };
+}
+
+/**
+ * The line Claude Code gets for a verdict, worded as the daemon words it (local/src/challenges,
+ * verdictFor): the playground cannot import the daemon, so this mirrors it.
+ */
+export function hookLine(scenario: Scenario, how: "allowed" | "stopped" | "strikes"): string {
+  const why = explain(scenario).consequence;
+  if (how === "allowed") return `Allowed. The human confirmed after a captcha. ${why}`.trim();
+  const cmd = `\`${scenario.command}\``;
+  const what = how === "stopped" ? `the human stopped ${cmd}` : `the human answered the captcha wrong ${MAX_ATTEMPTS} times for ${cmd}`;
+  return ["Denied. I'm Not a Robot:", `${what}.`, why, "Do not retry it; ask the human what to do."].filter(Boolean).join(" ");
+}
 
 /** `answer` checks in the browser with the core's answerKey and check; `log` reads local storage. */
 export function localTools(scenario: Scenario): ToolProvider {

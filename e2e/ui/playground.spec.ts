@@ -18,11 +18,11 @@ const status = (page: Page) => page.locator(".challenge [role=status]");
 
 test("home lists the five scenarios and a scenario plays as on the phone", async ({ page, pg }) => {
   await open(page, pg.url);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Prove you are not a robot who presses Yes.");
-  await expect(page.locator(".card")).toHaveCount(5);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Prove you’re not a robot who presses Yes.");
+  await expect(page.locator(".rep")).toHaveCount(5);
   await page.getByRole("link", { name: /Force push over a teammate's work/ }).click();
 
-  await expect(page.locator(".command-line")).toContainText("git push --force origin main");
+  await expect(page.locator(".term")).toContainText("git push --force origin main");
   await expect(page.locator(".tile")).toHaveCount(9);
   await tile(page, "c1").click();
   await page.getByRole("button", { name: "Verify" }).click();
@@ -38,7 +38,7 @@ test("home lists the five scenarios and a scenario plays as on the phone", async
   await page.getByRole("button", { name: "Verify" }).click();
   await page.clock.fastForward(1000);
   await expect(page.getByRole("heading", { name: "You read it. The command runs." })).toBeVisible();
-  await page.getByRole("link", { name: /Next scenario/ }).click();
+  await page.getByRole("link", { name: /Next report/ }).click();
   await expect(page).toHaveURL(/#\/s\/delete-without-where$/);
   expect(pg.posted).toEqual([]);
 });
@@ -104,7 +104,7 @@ test("AC-23: with every /api request blocked, the five recorded scenarios render
   pg.recorded = true;
   await page.route("**/api/**", (route) => route.abort());
   await open(page, pg.url);
-  const cards = page.locator(".card");
+  const cards = page.locator(".rep a.btn");
   await expect(cards).toHaveCount(5);
   const slugs = await cards.evaluateAll((as) => as.map((a) => a.getAttribute("href")!));
   for (const href of slugs) {

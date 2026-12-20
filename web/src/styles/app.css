@@ -1,38 +1,70 @@
-/* The shell: top bar, page, the honest states, and the command panel beside the challenge. */
+/* The shell: masthead, footer, and the honest states of the phone page (SPEC §13). */
 .app {
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
 }
 
-.topbar {
+.app > main {
+  flex: 1;
+}
+
+.mast {
+  border-bottom: 1px solid var(--rule-ink);
+}
+
+.mast .wrap {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  height: 56px;
-  padding: 0 max(16px, env(safe-area-inset-left));
-  border-bottom: 1px solid var(--line);
+  gap: 24px;
+  min-height: 60px;
+}
+
+.brand {
+  text-decoration: none;
 }
 
 .logo {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  font-weight: 620;
-  letter-spacing: -0.015em;
+  gap: 10px;
+  font: 600 var(--s-20) / 1 var(--serif);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 
-.logo-box {
-  color: var(--accent);
+.mast nav {
+  display: flex;
+  gap: 28px;
+  font-size: var(--s-14);
 }
 
-.topbar-right {
+.mast nav a {
+  padding: 12px 0;
+  color: var(--ink-2);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.mast nav a:hover,
+.mast nav a[aria-current] {
+  color: var(--ink);
+}
+
+.mast nav a[aria-current] {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+
+/* The phone page: queue, connection, Log. */
+.mast-right {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  font-size: 13px;
-  color: var(--text-2);
+  gap: 16px;
+  font-size: var(--s-14);
+  color: var(--ink-2);
 }
 
 .status {
@@ -42,10 +74,10 @@
 }
 
 .status-dot {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  background: var(--idle);
+  background: var(--ink-2);
 }
 
 .status[data-state="open"] .status-dot {
@@ -55,82 +87,98 @@
 .status[data-state="unpaired"] .status-dot,
 .status[data-state="offline"] .status-dot {
   background: transparent;
-  box-shadow: inset 0 0 0 1.5px var(--idle);
+  box-shadow: inset 0 0 0 1.5px var(--ink-2);
 }
 
 .queue {
-  padding: 3px 9px;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  color: var(--text);
+  padding: 2px 9px;
+  border: 1px solid var(--stamp);
+  border-radius: var(--r);
+  color: var(--stamp);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
-.page {
-  flex: 1;
-  width: 100%;
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 14px 12px calc(24px + env(safe-area-inset-bottom));
+.colophon {
+  border-top: 1px solid var(--rule-ink);
 }
 
-/* ---- states ---- */
+.colophon .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 32px;
+  padding-block: 20px 28px;
+  color: var(--ink-2);
+  font-size: var(--s-13);
+}
+
+.colophon a {
+  color: var(--ink);
+}
+
+/* A page with only a title: loading, missing. */
+.notice h1 {
+  font-size: clamp(40px, 4.6vw, 64px);
+  line-height: 1.04;
+  font-variation-settings: "opsz" 110;
+}
+
+.notice p {
+  margin-top: 18px;
+  font-size: var(--s-18);
+}
+
+/* ---- the phone's states ---- */
 .state {
-  max-width: 460px;
-  margin: 9vh auto 0;
-  animation: arrive 220ms var(--ease) both;
+  max-width: 34em;
+  margin: 6vh 0 0;
 }
 
 .state-mark {
   display: grid;
   place-items: center;
-  width: 56px;
-  height: 56px;
+  width: 52px;
+  height: 52px;
   margin-bottom: 22px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-lg);
-  background: var(--surface);
-  color: var(--text-2);
+  border: 1px solid var(--rule-ink);
+  border-radius: var(--r);
+  color: var(--ink);
 }
 
 .state-mark:has(> .checkbox) {
   width: auto;
   height: auto;
   border: 0;
-  background: none;
   place-items: start;
 }
 
 .state-mark > svg {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
+  stroke-width: 1.75;
 }
 
 .state-title {
-  font-size: 28px;
-  line-height: 1.15;
-  font-weight: 640;
-  letter-spacing: -0.028em;
-  text-wrap: balance;
+  font-size: clamp(34px, 5vw, 52px);
+  line-height: 1.06;
+  font-variation-settings: "opsz" 110;
 }
 
 .state-text {
-  margin-top: 12px;
-  color: var(--text-2);
+  margin-top: 14px;
+  color: var(--ink-2);
+  font-size: var(--s-18);
 }
 
 .state-text code {
-  padding: 1px 5px;
-  border: 1px solid var(--line);
-  border-radius: 5px;
-  background: var(--surface);
-  color: var(--text);
-  font-size: 0.92em;
+  color: var(--ink);
 }
 
 .verdict {
-  margin-top: 4px;
-  padding-left: 14px;
-  border-left: 2px solid var(--idle);
+  margin-top: 8px;
+  padding-left: 16px;
+  border-left: 3px solid var(--ink-2);
 }
 
 .verdict[data-status="allowed"] {
@@ -138,15 +186,11 @@
 }
 
 .verdict[data-status="denied"] {
-  border-color: var(--accent);
+  border-color: var(--stamp);
 }
 
-.verdict .state-text {
-  margin-top: 8px;
-}
-
-.verdict .command-line {
-  margin-top: 10px;
+.verdict .term {
+  margin-top: 12px;
 }
 
 .btn-arm {
@@ -159,51 +203,40 @@
   align-items: center;
   gap: 8px;
   margin-top: 28px;
-  color: var(--text-2);
-  font-size: 14px;
+  color: var(--ink-2);
 }
 
 .armed svg {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
 }
 
-@media (min-width: 720px) {
-  .page {
-    padding: 28px 24px 40px;
+@media (max-width: 640px) {
+  .mast .wrap {
+    min-height: 54px;
+    gap: 12px;
   }
-}
 
-@media (min-width: 1040px) {
-  .topbar {
-    padding: 0 28px;
+  .mast nav {
+    gap: 16px;
+    font-size: var(--s-13);
   }
-}
 
-/* Top bar links: the logo goes home; the playground and log pages. */
-.logo-link {
-  color: inherit;
-  text-decoration: none;
-}
+  .mast nav .opt,
+  .mast nav .long {
+    display: none;
+  }
 
-.nav {
-  display: flex;
-  gap: 2px;
-  font-size: 14px;
-}
+  .mast nav a:not(.opt) {
+    text-transform: capitalize;
+  }
 
-.nav a {
-  padding: 8px 10px;
-  border-radius: var(--r-sm);
-  color: var(--text-2);
-  text-decoration: none;
-}
+  .logo {
+    font-size: var(--s-18);
+  }
 
-.nav a:hover {
-  color: var(--text);
-}
-
-.nav a[aria-current="page"] {
-  background: var(--surface-2);
-  color: var(--text);
+  .mast-right {
+    gap: 12px;
+    font-size: var(--s-13);
+  }
 }

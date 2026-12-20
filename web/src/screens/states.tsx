@@ -81,9 +81,11 @@ export function Waiting(props: { last: ChallengeView | null; armed: boolean; onA
       {verdict && last && (
         <div className="verdict" data-status={last.status}>
           <p className="state-text">{verdict.text}</p>
-          <pre className="command-line mono">
-            <span aria-hidden="true">$ </span>
-            {last.command}
+          <pre className="term">
+            <span className="term-dot" aria-hidden="true">
+              ●
+            </span>{" "}
+            Bash({last.command})
           </pre>
         </div>
       )}

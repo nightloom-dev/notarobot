@@ -1,9 +1,10 @@
-/* Tiles: one card per fact, picked with the hand-drawn tick. */
+/* Tiles: one card per fact, picked with the hand-drawn tick. Picked and, after a wrong answer, at
+   risk are the only places the stamp red shows inside the grid. */
 .tile-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-auto-rows: 1fr;
-  gap: 7px;
+  gap: 8px;
 }
 
 .tile-grid[data-columns="2"] {
@@ -16,55 +17,63 @@
   flex-direction: column;
   gap: 6px;
   min-width: 0;
-  min-height: 118px;
-  padding: 9px 9px 8px;
-  border: 1px solid var(--line);
+  min-height: 122px;
+  padding: 10px 11px 9px;
+  border: 1px solid var(--rule);
   border-radius: var(--r);
-  background: var(--surface-2);
+  background: var(--paper);
+  color: var(--ink);
   text-align: left;
-  transition: border-color 120ms, background 120ms, transform 90ms var(--ease);
+  transition:
+    transform 120ms var(--ease-out),
+    border-color 150ms ease,
+    background-color 150ms ease;
 }
 
 .tile:active:not(:disabled) {
-  transform: scale(0.985);
-}
-
-.tile:hover:not(:disabled) {
-  border-color: var(--line-strong);
-}
-
-.tile[aria-pressed="true"] {
-  border-color: var(--text-2);
-  background: var(--surface-3);
-}
-
-.tile[data-at-risk="true"] {
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
+  transform: scale(0.97);
 }
 
 .tile:disabled {
-  opacity: 0.8;
+  cursor: default;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tile:hover:not(:disabled):not([aria-pressed="true"]) {
+    border-color: var(--ink-2);
+  }
+}
+
+.tile[aria-pressed="true"] {
+  border-color: var(--stamp);
+  background: var(--stamp-wash);
+  box-shadow: inset 0 0 0 1px var(--stamp);
+}
+
+.tile[data-at-risk="true"] {
+  outline: 1.5px dashed var(--stamp);
+  outline-offset: 3px;
 }
 
 .tile-check {
   position: absolute;
-  top: 7px;
-  right: 7px;
-  border-radius: 6px;
+  top: 9px;
+  right: 9px;
+  border-width: 1.25px;
+  border-radius: 4px;
   background: transparent;
 }
 
 .tile[aria-pressed="true"] .tile-check {
-  border-color: var(--text);
-  background: var(--text);
-  color: var(--bg);
+  border-color: var(--stamp);
+  background: var(--stamp);
+  color: var(--paper-2);
 }
 
 .tile-head {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   min-width: 0;
   min-height: 20px;
   padding-right: 24px;
@@ -76,21 +85,22 @@
   flex: none;
   width: 20px;
   height: 20px;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--ink-2);
   border-radius: 50%;
-  background: var(--surface-3);
-  font-size: 10.5px;
-  font-weight: 650;
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .avatar[data-you="true"] {
-  border-color: var(--text-2);
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper-2);
 }
 
 .tile-who {
   overflow: hidden;
-  font-size: 12.5px;
-  font-weight: 580;
+  font-size: var(--s-13);
+  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -99,13 +109,14 @@
   flex: none;
   width: 16px;
   height: 16px;
-  color: var(--text-2);
+  color: var(--ink-2);
+  stroke-width: 1.75;
 }
 
 .tile-main {
   min-width: 0;
-  font-size: 13px;
-  line-height: 1.3;
+  font-size: var(--s-14);
+  line-height: 1.35;
   overflow-wrap: anywhere;
 }
 
@@ -120,15 +131,10 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 5px;
+  gap: 4px 6px;
   margin-top: auto;
-  color: var(--text-3);
-  font-size: 11px;
-}
-
-.tile-meta svg {
-  width: 12px;
-  height: 12px;
+  color: var(--ink-2);
+  font: 400 12px / 1.2 var(--mono);
 }
 
 .dot {
@@ -140,15 +146,15 @@
 
 .file-base {
   display: block;
+  font-size: var(--s-13);
+  font-weight: 600;
   overflow-wrap: break-word;
-  font-size: 12.5px;
-  font-weight: 560;
 }
 
 .file-dir {
   display: block;
-  color: var(--text-3);
-  font-size: 11px;
+  color: var(--ink-2);
+  font-size: 12px;
 }
 
 .tile-cells,
@@ -156,8 +162,8 @@
   display: grid;
   gap: 2px;
   min-width: 0;
-  font-size: 11.5px;
-  color: var(--text-2);
+  color: var(--ink-2);
+  font-size: 12.5px;
 }
 
 .cell {
@@ -168,11 +174,13 @@
 
 .cell-col {
   flex: none;
-  color: var(--text-3);
+  color: var(--ink-2);
+  font-size: 12px;
 }
 
 .cell-val {
   overflow: hidden;
+  color: var(--ink);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -180,17 +188,24 @@
 .chip {
   display: inline-block;
   padding: 0 6px;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  color: var(--text-2);
-  font-size: 10.5px;
-  line-height: 16px;
+  border: 1px solid var(--rule-ink);
+  border-radius: 3px;
+  color: var(--ink-2);
+  font: 400 11px / 17px var(--sans);
   white-space: nowrap;
 }
 
+.chip[data-git="modified"],
+.chip[data-git="untracked"],
+.chip[data-git="ignored"] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
 .chip-secret {
-  border-color: var(--accent-line);
-  color: var(--accent-text);
+  border-color: var(--stamp);
+  color: var(--stamp);
+  font-weight: 600;
 }
 
 .chip-monid {
@@ -199,32 +214,46 @@
   font-family: var(--mono);
 }
 
-.skeleton-grid {
-  height: 250px;
-  margin-top: 16px;
-  border-radius: var(--r);
-  background:
-    linear-gradient(var(--surface) 0 0) 33.33% 0 / 7px 100% no-repeat,
-    linear-gradient(var(--surface) 0 0) 66.66% 0 / 7px 100% no-repeat,
-    linear-gradient(var(--surface) 0 0) 0 33.33% / 100% 7px no-repeat,
-    linear-gradient(var(--surface) 0 0) 0 66.66% / 100% 7px no-repeat,
-    var(--surface-2);
-  animation: breathe 1.6s ease-in-out infinite;
-}
-
-@keyframes breathe {
-  50% {
-    opacity: 0.55;
-  }
-}
-
-@media (min-width: 720px) {
+@media (max-width: 640px) {
   .tile-grid {
-    gap: 9px;
+    gap: 6px;
   }
 
   .tile {
     min-height: 132px;
-    padding: 11px;
+    padding: 8px;
+    gap: 5px;
+  }
+
+  .tile-check {
+    top: 7px;
+    right: 7px;
+  }
+
+  .tile-head {
+    gap: 5px;
+    padding-right: 18px;
+  }
+
+  .avatar {
+    width: 18px;
+    height: 18px;
+    font-size: 10px;
+  }
+
+  .tile-who {
+    font-size: 12px;
+  }
+
+  .tile-main {
+    font-size: var(--s-13);
+  }
+
+  .tile-main.clamp-3 {
+    -webkit-line-clamp: 4;
+  }
+
+  .tile-meta {
+    font-size: 11px;
   }
 }

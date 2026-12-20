@@ -14,18 +14,31 @@ export type ChallengeFrame = {
   onStop?: () => void;
   /** Set once the challenge has a verdict; the buttons then stay disabled. */
   closed?: boolean;
+  /** The screen sits in a page with its own h1 (the playground): its title is then an h2. */
+  nested?: boolean;
 };
 
-type FactsContext = { facts: Facts; byId: Map<string, Fact>; frame: ChallengeFrame | null };
+type FactsContext = {
+  facts: Facts;
+  byId: Map<string, Fact>;
+  frame: ChallengeFrame | null;
+  /** The clock ages are counted from: the recording's time for a recorded screen, else now. */
+  now: number | undefined;
+};
 
 const Ctx = createContext<FactsContext | null>(null);
 
 /** Gives the tiles, warped numbers and type-backs inside it the facts their ids point at. */
-export function FactsProvider(props: { facts: Facts; frame?: ChallengeFrame; children: ReactNode }) {
-  const { facts, frame } = props;
+export function FactsProvider(props: { facts: Facts; frame?: ChallengeFrame; asOf?: string; children: ReactNode }) {
+  const { facts, frame, asOf } = props;
   const value = useMemo(
-    () => ({ facts, byId: new Map(facts.facts.map((f) => [f.id, f])), frame: frame ?? null }),
-    [facts, frame],
+    () => ({
+      facts,
+      byId: new Map(facts.facts.map((f) => [f.id, f])),
+      frame: frame ?? null,
+      now: asOf ? Date.parse(asOf) : undefined,
+    }),
+    [facts, frame, asOf],
   );
   return <Ctx.Provider value={value}>{props.children}</Ctx.Provider>;
 }

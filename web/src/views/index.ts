@@ -10,6 +10,7 @@ import { TileGridView } from "./TileGrid.tsx";
 
 export { FactsProvider, type ChallengeFrame } from "./context.tsx";
 export { LOG_SCREEN } from "@notarobot/screen";
+export { age, count, size } from "./tiles.tsx";
 
 const renderers: Record<string, ComponentRenderer<any>> = {
   Challenge: ChallengeView,

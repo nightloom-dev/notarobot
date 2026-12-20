@@ -47,4 +47,4 @@ export type PlaygroundClient = {
   checkPackages(names: string[], onEvent: (e: PlaygroundEvent) => void): Promise<void>;
 };
 
-export { localLog, playground, RouteError } from "./playground.ts";
+export { explain, hookLine, localLog, MIN_SOLVE_MS, playground, RouteError } from "./playground.ts";

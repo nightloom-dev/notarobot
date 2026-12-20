@@ -1,0 +1,189 @@
+/* Exhibit B (the program behind Fig. 1 and the placeholders code filled in), the package check
+   and the honest limits as footnotes. */
+.program {
+  padding-block: 56px;
+  background: var(--paper-3);
+}
+
+.program-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 56px;
+  align-items: start;
+}
+
+.program h2 {
+  grid-column: 1 / -1;
+  max-width: 26ch;
+  font-size: var(--s-31);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+.program-code {
+  margin: 0;
+  padding: 20px 22px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
+  background: var(--paper-2);
+  color: var(--ink);
+  font: 400 var(--s-13) / 1.75 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.program-code .ph {
+  border-radius: 2px;
+  background: oklch(0.5 0.165 27 / 0.1);
+  color: var(--stamp);
+}
+
+.program-code .id {
+  text-decoration: underline;
+  text-decoration-color: var(--rule-ink);
+  text-underline-offset: 3px;
+}
+
+.program .small {
+  margin-top: 10px;
+  color: var(--ink-2);
+  font-size: var(--s-14);
+}
+
+.fill {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--s-14);
+}
+
+.fill th {
+  padding: 8px 12px 8px 0;
+  border-bottom: 1px solid var(--rule-ink);
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.fill td {
+  padding: 10px 12px 10px 0;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+
+.fill td:first-child {
+  color: var(--stamp);
+  font: 400 var(--s-13) / 1.5 var(--mono);
+  white-space: nowrap;
+}
+
+.filled {
+  margin-top: 18px;
+  font: 400 var(--s-20) / 1.35 var(--serif);
+}
+
+/* ---- the package check and the honest limits ---- */
+.lower {
+  padding-block: 56px 48px;
+}
+
+.lower-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 64px;
+}
+
+.lower h2 {
+  font-size: var(--s-31);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+.lower .lede {
+  max-width: 52ch;
+  margin-top: 10px;
+  color: var(--ink-2);
+}
+
+.check {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.check .btn {
+  flex: none;
+  min-height: 48px;
+}
+
+.hint {
+  margin-top: 10px;
+  color: var(--ink-2);
+  font-size: var(--s-13);
+}
+
+.head .hint,
+.head .inline-error,
+.head .loading {
+  max-width: 34rem;
+}
+
+.head .loading {
+  margin-top: 14px;
+}
+
+.notes {
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: fn;
+}
+
+.notes li {
+  position: relative;
+  padding: 12px 0 12px 34px;
+  border-top: 1px solid var(--rule);
+  line-height: 1.5;
+  counter-increment: fn;
+}
+
+.notes li:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+.notes li::before {
+  content: counter(fn);
+  position: absolute;
+  top: 10px;
+  left: 0;
+  color: var(--ink-2);
+  font: italic 400 var(--s-20) / 1.2 var(--serif);
+}
+
+@media (max-width: 960px) {
+  .program-grid,
+  .lower-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+}
+
+@media (max-width: 640px) {
+  .program {
+    padding-block: 40px;
+  }
+
+  .program h2,
+  .lower h2 {
+    font-size: var(--s-24);
+  }
+
+  .fill th,
+  .fill td:first-child {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .lower {
+    padding-block: 40px;
+  }
+}

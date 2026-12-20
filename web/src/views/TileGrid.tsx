@@ -39,7 +39,7 @@ export const TileGridView: ComponentRenderer<Props> = ({ props }) => {
             onClick={() => toggle(id)}
           >
             <TileCard fact={fact} />
-            <Checkbox checked={on} size={20} className="tile-check" />
+            <Checkbox checked={on} size={18} className="tile-check" />
           </button>
         );
       })}
